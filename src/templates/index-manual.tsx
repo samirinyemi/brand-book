@@ -416,12 +416,47 @@ function MisusePage(props: PageProps) {
   );
 }
 
+function ColoursPage(props: PageProps) {
+  const { client } = props;
+  const [first] = client.colours;
+  const bands: { id: string; name: string; hex: string; lead?: boolean; edge?: boolean }[] = [
+    ...client.colours.map((c, i) => ({ ...c, lead: i === 0 })),
+    { id: 'light', name: 'Light', hex: client.light, edge: true },
+    { id: 'dark', name: 'Dark', hex: client.dark },
+  ];
+  return (
+    <Shell {...props} title="Colour" intro={<>Every colour here comes from the logo. {first.name} leads, and the rest support it. Text on a colour is always Light or Dark, whichever reads better.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-xs') }}>
+        {bands.map((b) => {
+          const ink = textOn(b.hex, client.light, client.dark);
+          return (
+            <div key={b.id} style={{
+              ...grid(9), flex: b.lead ? 3 : 1, minHeight: 0, background: b.hex, color: ink,
+              padding: `${tokens.space.s}px ${tokens.space.m}px`, alignItems: b.lead ? 'stretch' : 'center',
+              boxShadow: b.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none',
+            }}>
+              <span style={{ ...head(b.lead ? 'title' : 'heading'), gridColumn: 'span 4', alignSelf: b.lead ? 'start' : 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.name}</span>
+              {[['HEX', b.hex], ['RGB', rgbLabel(b.hex)], ['CMYK', cmykLabel(b.hex)]].map(([k, val], i) => (
+                <span key={k} style={{ ...text('small'), gridColumn: i === 0 ? 'span 1' : 'span 2', alignSelf: b.lead ? 'end' : 'center', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                  <span style={{ ...label, opacity: 0.7 }}>{k}</span>
+                  <span style={{ whiteSpace: 'nowrap' }}>{val}</span>
+                </span>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
   { id: 'construction', title: 'Construction', section: 'Logo', Page: ConstructionPage },
   { id: 'clear-space', title: 'Clear space', section: 'Logo', Page: ClearSpacePage },
   { id: 'misuse', title: 'Wrong ways', section: 'Logo', Page: MisusePage },
+  { id: 'colours', title: 'Colour', section: 'Colour', Page: ColoursPage },
 ];
 
 export const indexManual: Template = {
