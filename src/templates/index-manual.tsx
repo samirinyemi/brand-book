@@ -235,8 +235,40 @@ function Cover({ client, total }: PageProps) {
   );
 }
 
+function LogoPage(props: PageProps) {
+  const { client } = props;
+  const c = bookColours(client);
+  const p = logoPanel(client);
+  const primaryName = client.colours[0]?.name ?? 'Primary';
+  const versions = [
+    { name: `On ${primaryName}`, bg: c.primary, ink: c.onPrimary, edge: false },
+    { name: 'On Dark', bg: c.dark, ink: c.light, edge: false },
+    { name: 'On Light', bg: c.light, ink: c.dark, edge: true },
+  ];
+  return (
+    <Shell {...props} title="Logo" intro={<>The {client.name} logo in full colour, and in one colour for when full colour won't print or read. Always use the supplied files.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-s') }}>
+        <div style={{ ...panel, flex: 3, background: p.bg }}>
+          <LogoMark logo={client.logo} {...fitLogo(client.logo, tokens.logo.feature.width, tokens.logo.feature.height)} />
+          <span style={{ ...label, position: 'absolute', left: v('space-s'), top: v('space-s'), color: p.ink }}>A · Full colour</span>
+          <span style={{ ...text('small'), position: 'absolute', right: v('space-s'), bottom: v('space-s'), color: p.ink }}>{client.logo.fileName}</span>
+        </div>
+        <div style={{ ...grid(3), flex: 2, minHeight: 0 }}>
+          {versions.map((ver, i) => (
+            <div key={ver.name} style={{ ...panel, background: ver.bg, boxShadow: ver.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+              <LogoMark logo={client.logo} {...fitLogo(client.logo, tokens.logo.tile.width, tokens.logo.tile.height)} colour={ver.ink} />
+              <span style={{ ...label, position: 'absolute', left: v('space-s'), top: v('space-s'), color: ver.ink }}>{String.fromCharCode(66 + i)} · {ver.name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
+  { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
 ];
 
 export const indexManual: Template = {
@@ -248,4 +280,4 @@ export const indexManual: Template = {
 };
 
 // Kept for the pages still to come.
-void [Shell, X, bookColours, cmykLabel, contrast, rgbLabel, textOn, panel, Fact, contentHeight];
+void [X, bookColours, cmykLabel, contrast, rgbLabel, textOn, panel, Fact, contentHeight];
