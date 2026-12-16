@@ -10,7 +10,19 @@
 
 **When it works:** a stranger opens the live link with a real logo and, without help, downloads a brand book they would send a client, in under 15 minutes.
 
-**Stage we are on:** planning is done; stage 1 (Wednesday 16 December) is next. The stages are in docs/05-build-plan.md.
+**Stage we are on:** stage 1 is done and live (16 December). Stage 2 (Friday 18 December) is next: sign-up and saved clients, Add a page, logo assets, PNG downloads and the "Made with Brand Book" mark. The stages are in docs/05-build-plan.md.
+
+**Where it lives:** the code is at github.com/samirinyemi/brand-book (public), and the app is live at brand-book-nine.vercel.app. Every push to `main` deploys to Vercel on its own.
+
+## What the app has now
+
+- **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
+- **Colours from the logo:** bright colours come first, then greys and black. The designer can rename, change, add (up to five) or remove colours. Light and Dark are the two text colours.
+- **Fonts:** four pairings to pick from, all bundled with the app.
+- **Template 1, "Studio" (src/templates/studio.tsx):** 11 pages: cover, logo, construction, clear space, wrong ways, colours, colour in use, typography, type sizes, business card and social posts.
+- **The brand book screen:** direction A, docked panel, with a layout for each screen size.
+- **PDF download:** "Download brand book" saves 11 A4 landscape pages, made in the browser.
+- **Saving:** one client, kept in this browser only (localStorage) until sign-up comes in stage 2. No watermark yet.
 
 ## Rules for how it is built
 
@@ -24,13 +36,18 @@
 - **Colours:** read the SVG's fill colours. Suggest them as the client's colours, and let the designer change any of them. If text on a colour would be hard to read, switch it to the light or dark colour.
 - Bundle every font with the app, so the PDF never falls back to another font.
 - Lucide icons everywhere. Hide every scroll bar.
+- **Screen sizes:** on laptops and tablets the brand book screen fits the window, and the page stays in view while the colour and font controls scroll. The layouts for each size are in docs/06-design-system.md, section 7.
+- **Brand book pages** follow the fable-editorial-design skill: a 12-column grid, a small section label above each title, and items sized by importance.
+- **PDF:** made in the browser. Each page is captured at 300 dpi onto A4 landscape, in the bundled fonts, and the PDF code loads only when someone downloads.
+- **Light logos:** a logo that is mostly white is shown on a dark background wherever it would vanish on a light one.
+- **Public repository:** the "Image references." folder holds other designers' work. It stays out of git and is never pushed.
 - **The app's own look** follows docs/06-design-system.md: its colours, fonts, type sizes, spacing, corners, buttons and the brand book screen's layout. It is not the look of the brand book pages, which come from the templates.
 
 ## Before you say it is done
 
 1. Run the type check and the build. Both must pass.
 2. Open the page in the browser at laptop size and run that stage's "Done when" checks from docs/05-build-plan.md.
-3. Open it at phone size: every screen opens and nothing is cut off.
+3. Open it at small laptop (1280 × 800), landscape tablet (1024 × 768), portrait tablet (768 × 1024) and phone (375 × 812): every screen opens, nothing is cut off, and on all but the phone the page stays in view.
 4. If you touched a download, open the file and check that the fonts and colours match the screen.
 5. Say which checks you ran, and which you could not.
 
