@@ -53,7 +53,7 @@ const tokens: TemplateTokens = {
   ],
   proportions: { light: 50, primary: 30, secondary: 15, rest: 5 },
   card: { widthMm: 90, heightMm: 55, padding: 16, name: 15, detail: 8, logo: 34 },
-  post: { square: 1080, storyWidth: 1080, storyHeight: 1920, padding: 72, headline: 150, body: 32, logo: 56 },
+  post: { square: 1080, storyWidth: 1080, storyHeight: 1920, padding: 72, headline: 150, body: 32, logo: 96 },
   tint: 5,
 };
 
@@ -643,6 +643,66 @@ function BusinessCardPage(props: PageProps) {
   );
 }
 
+function SocialPage(props: PageProps) {
+  const { client, pairing } = props;
+  const k = tokens.post;
+  const capH = tokens.type.label.line + tokens.space.xs;
+  const storyShare = k.storyWidth / k.storyHeight;
+  // The square and the story side by side across the content width.
+  const squareDisplay = Math.min((span(9) - tokens.gutter) / (1 + storyShare), contentHeight * 0.72 - capH);
+  const storyDisplay = squareDisplay * storyShare;
+  const site = webName(client.name);
+  const n = client.name.length;
+  const fit = n > 20 ? 0.55 : n > 12 ? 0.75 : 1;
+  const headline: CSSProperties = { fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: k.headline * fit, lineHeight: 0.95, letterSpacing: '-0.04em', margin: 0, overflowWrap: 'break-word' };
+  const square = (
+    <div style={{ width: k.square, height: k.square, background: v('light'), color: v('dark'), display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, padding: k.padding, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderTop: `${k.body / 4}px solid ${v('dark')}`, paddingTop: k.padding / 3 }}>
+          <LogoMark logo={client.logo} {...fitLogo(client.logo, k.square / 2.5, k.logo)} colour={client.logo.tone === 'light' ? 'var(--bb-dark)' : undefined} />
+          <span style={{ fontSize: k.body, letterSpacing: '0.08em', textTransform: 'uppercase' }}>New</span>
+        </div>
+        <p style={headline}>Say hello to {client.name}.</p>
+      </div>
+      <div style={{ background: v('primary'), color: v('on-primary'), padding: `${k.padding / 2}px ${k.padding}px`, fontSize: k.body, display: 'flex', justifyContent: 'space-between' }}>
+        <span>{site}</span>
+        <span>→</span>
+      </div>
+    </div>
+  );
+  const story = (
+    <div style={{ width: k.storyWidth, height: k.storyHeight, background: v('primary'), color: v('on-primary'), padding: k.padding, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div style={{ borderTop: `${k.body / 4}px solid currentColor`, paddingTop: k.padding / 3 }}>
+        <LogoMark logo={client.logo} {...fitLogo(client.logo, k.storyWidth / 2.5, k.logo)} colour="var(--bb-on-primary)" />
+      </div>
+      <p style={{ ...headline, fontSize: k.headline * 1.15 }}>Something new is on the way.</p>
+      <span style={{ alignSelf: 'stretch', background: v('dark'), color: v('light'), fontSize: k.body, lineHeight: 1, padding: `${k.body}px ${k.body * 1.2}px`, display: 'flex', justifyContent: 'space-between' }}>
+        <span>Find out more</span><span>→</span>
+      </span>
+    </div>
+  );
+  return (
+    <Shell {...props} title="Social posts" intro={<>A square post and a story. The logo sits under a heavy rule at the top, and the headline is set large in {pairing.heading.name}.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: v('space-m') }}>
+        <div style={{ display: 'flex', gap: v('gutter') }}>
+          {[{ name: `Post · ${k.square} × ${k.square}`, el: square, w: k.square, h: k.square, d: squareDisplay, edge: true },
+            { name: `Story · ${k.storyWidth} × ${k.storyHeight}`, el: story, w: k.storyWidth, h: k.storyHeight, d: storyDisplay, edge: false }].map((post) => (
+            <div key={post.name} style={{ display: 'flex', flexDirection: 'column', gap: v('space-xs') }}>
+              <Scaled width={post.w} height={post.h} display={post.d} edge={post.edge}>{post.el}</Scaled>
+              <span style={{ ...label, color: v('muted'), whiteSpace: 'nowrap' }}>{post.name}</span>
+            </div>
+          ))}
+        </div>
+        <div style={grid(3)}>
+          <Fact title="Logo">Top left, under a heavy rule, with clear space from the edges.</Fact>
+          <Fact title="Headline">Short and large, three lines at most, in {pairing.heading.name}.</Fact>
+          <Fact title="Colour">Light or {client.colours[0]?.name ?? 'Primary'} behind, with a block of the other to finish.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -654,6 +714,7 @@ const pageList: PageDef[] = [
   { id: 'typography', title: 'Typography', section: 'Type', Page: TypePage },
   { id: 'type-sizes', title: 'Type sizes', section: 'Type', Page: TypeSizesPage },
   { id: 'business-card', title: 'Business card', section: 'Applications', Page: BusinessCardPage },
+  { id: 'social', title: 'Social posts', section: 'Applications', Page: SocialPage },
 ];
 
 export const indexManual: Template = {
@@ -664,5 +725,3 @@ export const indexManual: Template = {
   pages: pageList,
 };
 
-// Kept for the pages still to come.
-void [bookColours, cmykLabel, contrast, rgbLabel, textOn, panel, Fact, contentHeight];
