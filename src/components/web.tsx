@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react';
 import type { Client, Logo } from '../lib/client';
 import { visibleSections, type ResolvedSection } from '../lib/sections';
 import { svgDataUrl } from '../lib/svg';
@@ -35,10 +35,14 @@ export function jumpTo(id: string) {
   document.getElementById(sectionDomId(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-export function WebBook({ template, client, pairing, onJump, assets, tools }: {
+export function WebBook({ template, client, pairing, onJump, assets, tools, insert, edit }: {
   template: Template; client: Client; pairing: Pairing; onJump: (id: string) => void; assets: WebAsset[];
   /** Controls drawn at the top of each section while the designer customises. */
   tools?: (section: ResolvedSection, index: number, count: number) => ReactNode;
+  /** A control drawn between sections while customising, to add one there. */
+  insert?: (after: ResolvedSection) => ReactNode;
+  /** While customising: saves words the designer changes on the page. */
+  edit?: (key: string, field: string, value: string) => void;
 }) {
   const book = visibleSections(client, template.web.book);
   const sections = book.map((s) => ({ id: s.key, title: s.title }));
@@ -54,7 +58,10 @@ export function WebBook({ template, client, pairing, onJump, assets, tools }: {
         return (
           <section key={section.key} id={sectionDomId(section.key)} className="wb-section" data-section={section.key}>
             {tools?.(section, i, book.length)}
-            <Section client={client} pairing={pairing} number={i + 1} section={section} sections={sections} jump={onJump} assets={assets} />
+            <EditContext.Provider value={edit ? { editing: true, save: (field, value) => edit(section.key, field, value) } : null}>
+              <Section client={client} pairing={pairing} number={i + 1} section={section} sections={sections} jump={onJump} assets={assets} />
+            </EditContext.Provider>
+            {insert && i < book.length - 1 && insert(section)}
           </section>
         );
       })}
@@ -267,4 +274,42 @@ export function colourShares(client: Client, pr: TemplateTokens['proportions']) 
   const each = Math.floor(pr.rest / tail.length);
   tail.forEach((k, i) => out.push({ ...k, share: each + (i === 0 ? pr.rest - each * tail.length : 0), edge: false }));
   return out;
+}
+
+const EditContext = createContext<{ editing: boolean; save: (field: string, value: string) => void } | null>(null);
+
+/**
+ * Words on the page the designer can change. While customising, a click
+ * puts the cursor in them; the change is saved when the cursor leaves.
+ * The section keeps the words by field name, and shows the fallback
+ * (the template's own words) until they are changed.
+ */
+export function Editable({ section, field, fallback, as = 'span', style, multiline = false, className }: {
+  section: ResolvedSection; field: string; fallback: string; as?: ElementType;
+  style?: CSSProperties; multiline?: boolean; className?: string;
+}) {
+  const ctx = useContext(EditContext);
+  const value = field === 'title' ? section.title : section.text?.[field] ?? fallback;
+  if (!ctx) return createElement(as, { style, className }, value);
+  return createElement(as, {
+    // Remount when the saved words change, so the browser's own editing never fights React.
+    key: value,
+    style: { ...style, whiteSpace: multiline ? 'pre-wrap' : undefined },
+    className: `wb-edit${className ? ` ${className}` : ''}`,
+    contentEditable: 'plaintext-only',
+    suppressContentEditableWarning: true,
+    spellCheck: true,
+    role: 'textbox',
+    'aria-multiline': multiline || undefined,
+    'aria-label': `Edit ${field === 'title' ? 'title' : field}`,
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.key === 'Escape') { e.currentTarget.textContent = value; e.currentTarget.blur(); e.stopPropagation(); }
+      if (e.key === 'Enter' && !multiline) { e.preventDefault(); e.currentTarget.blur(); }
+    },
+    onBlur: (e: React.FocusEvent<HTMLElement>) => {
+      const next = (e.currentTarget.textContent ?? '').replace(/\u00a0/g, ' ');
+      if (next.trim() === '') { e.currentTarget.textContent = value; return; }
+      if (next !== value) ctx.save(field, next);
+    },
+  }, value);
 }

@@ -11,7 +11,12 @@ export type SectionType =
   | 'colour'
   | 'typography'
   | 'applications'
-  | 'assets';
+  | 'assets'
+  | 'statement'
+  | 'principles'
+  | 'voice'
+  | 'misuse'
+  | 'text';
 
 export interface SectionLayout {
   id: string;
@@ -28,13 +33,34 @@ export interface SectionKind {
   layouts?: SectionLayout[];
   /** Only one of this kind makes sense in a book. */
   once?: boolean;
+  /** Where it sits in the section library. */
+  group: 'Foundations' | 'Logo' | 'Words' | 'Blank';
 }
 
 export const SECTION_KINDS: Record<SectionType, SectionKind> = {
-  introduction: { title: 'Introduction', blurb: 'The opening: the name, the logo and a few facts, in the main colour.', once: true },
-  logo: { title: 'Logo', blurb: 'The logo in full colour and one colour, its clear space and smallest size.' },
+  introduction: {
+    title: 'Introduction', group: 'Foundations', once: true,
+    blurb: 'The opening: the name, the logo and a few facts, in the main colour.',
+  },
+  logo: {
+    title: 'Logo', group: 'Logo',
+    blurb: 'The logo in full colour and one colour, its clear space and smallest size.',
+    layouts: [
+      { id: 'showcase', name: 'Showcase', hint: 'The logo large, the one-colour versions beside it, then clear space.' },
+      { id: 'grid', name: 'Grid', hint: 'Every version in an even grid, the same size.' },
+      { id: 'stage', name: 'Stage', hint: 'The logo alone, full width, then the versions in a row.' },
+    ],
+  },
+  misuse: {
+    title: 'Wrong ways', group: 'Logo',
+    blurb: 'Six common mistakes with the logo, drawn with the client\'s own logo.',
+    layouts: [
+      { id: 'grid', name: 'Grid', hint: 'Six tiles, three across.' },
+      { id: 'row', name: 'Row', hint: 'One row that runs off the edge and scrolls.' },
+    ],
+  },
   colour: {
-    title: 'Colour',
+    title: 'Colour', group: 'Foundations',
     blurb: 'Every colour with codes that copy on click, and how much of each to use.',
     layouts: [
       { id: 'mosaic', name: 'Mosaic', hint: 'The palette packed into one field, the main colour largest.' },
@@ -42,10 +68,56 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'sheet', name: 'Sheet', hint: 'The main colour beside equal spec tiles.' },
     ],
   },
-  typography: { title: 'Typography', blurb: 'The two fonts, large, and the type sizes to use.' },
-  applications: { title: 'Applications', blurb: 'The brand at work: a business card and social posts.' },
-  assets: { title: 'Assets', blurb: 'The files to download: the PDF, the logo, the colours and the brand data.', once: true },
+  typography: {
+    title: 'Typography', group: 'Foundations',
+    blurb: 'The two fonts, large, and the type sizes to use.',
+    layouts: [
+      { id: 'specimen', name: 'Specimen', hint: 'Both fonts large, then the sizes.' },
+      { id: 'scale', name: 'Scale', hint: 'The sizes first, each set in its real size.' },
+    ],
+  },
+  applications: { title: 'Applications', group: 'Foundations', blurb: 'The brand at work: a business card and social posts.' },
+  statement: {
+    title: 'Statement', group: 'Words',
+    blurb: 'One big sentence: the promise, the mission or a line to remember.',
+    layouts: [
+      { id: 'large', name: 'Large', hint: 'The sentence large, on the page.' },
+      { id: 'colour', name: 'On colour', hint: 'The sentence on a full-width block of the main colour.' },
+      { id: 'centred', name: 'Centred', hint: 'The sentence in the middle, with room around it.' },
+    ],
+  },
+  principles: {
+    title: 'Principles', group: 'Words',
+    blurb: 'Three ideas the brand lives by, each with a line on what it means.',
+    layouts: [
+      { id: 'columns', name: 'Columns', hint: 'Three columns side by side.' },
+      { id: 'list', name: 'List', hint: 'Large numbered rows, one under the other.' },
+    ],
+  },
+  voice: {
+    title: 'Tone of voice', group: 'Words',
+    blurb: 'How the brand sounds: what it is, what it is not, and an example.',
+    layouts: [
+      { id: 'pairs', name: 'Pairs', hint: 'We are, and we are not, side by side.' },
+      { id: 'cards', name: 'Cards', hint: 'Each trait on its own card.' },
+    ],
+  },
+  text: {
+    title: 'New section', group: 'Blank',
+    blurb: 'A title and your own words, for anything the other sections don\'t cover.',
+    layouts: [
+      { id: 'columns', name: 'Two columns', hint: 'A lead on the left, the words on the right.' },
+      { id: 'wide', name: 'Wide', hint: 'One wide column of words.' },
+    ],
+  },
+  assets: {
+    title: 'Assets', group: 'Foundations', once: true,
+    blurb: 'The files to download: the PDF, the logo, the colours and the brand data.',
+  },
 };
+
+/** The order kinds appear in the section library. */
+export const LIBRARY: SectionType[] = ['statement', 'principles', 'voice', 'text', 'logo', 'misuse', 'colour', 'typography', 'applications', 'introduction', 'assets'];
 
 /** One section in a client's book, as saved. */
 export interface BookSection {
@@ -91,4 +163,40 @@ export function newSection(type: SectionType, book: BookSection[]): BookSection 
 
 export function updateSection(client: Client, defaults: SectionType[], key: string, change: Partial<BookSection>): Client {
   return { ...client, book: bookOf(client, defaults).map((s) => (s.key === key ? { ...s, ...change } : s)) };
+}
+
+export function setSectionText(client: Client, defaults: SectionType[], key: string, field: string, value: string): Client {
+  if (field === 'title') return updateSection(client, defaults, key, { title: value.trim() || undefined });
+  const book = bookOf(client, defaults);
+  const s = book.find((k) => k.key === key);
+  return updateSection(client, defaults, key, { text: { ...s?.text, [field]: value } });
+}
+
+/** Adds a section of a kind at a place in the book (by its index in the whole book, hidden ones included). */
+export function addSection(client: Client, defaults: SectionType[], type: SectionType, at?: number): { client: Client; key: string } {
+  const book = bookOf(client, defaults);
+  const s = newSection(type, book);
+  // By default a new section goes before Assets, which closes the book.
+  const end = book.length && book[book.length - 1].type === 'assets' ? book.length - 1 : book.length;
+  const i = Math.max(0, Math.min(at ?? end, book.length));
+  return { client: { ...client, book: [...book.slice(0, i), s, ...book.slice(i)] }, key: s.key };
+}
+
+export function moveSection(client: Client, defaults: SectionType[], key: string, by: -1 | 1): Client {
+  const book = [...bookOf(client, defaults)];
+  const i = book.findIndex((s) => s.key === key);
+  const j = i + by;
+  if (i < 0 || j < 0 || j >= book.length) return client;
+  [book[i], book[j]] = [book[j], book[i]];
+  return { ...client, book };
+}
+
+export function removeSection(client: Client, defaults: SectionType[], key: string): Client {
+  const book = bookOf(client, defaults).filter((s) => s.key !== key);
+  return book.length ? { ...client, book } : client;
+}
+
+/** A kind can be added unless it is one-only and already in the book. */
+export function canAdd(client: Client, defaults: SectionType[], type: SectionType) {
+  return !SECTION_KINDS[type].once || !bookOf(client, defaults).some((s) => s.type === type);
 }

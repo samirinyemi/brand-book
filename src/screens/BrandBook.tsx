@@ -1,8 +1,8 @@
-import { ArrowLeft, Check, Download, Link2, Loader2, Plus, SlidersHorizontal, Trash2, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Download, Eye, EyeOff, Link2, Loader2, Plus, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BookPage } from '../components/book';
 import { saveText, useCurrentSection, WebBook } from '../components/web';
-import { SECTION_KINDS, updateSection, visibleSections } from '../lib/sections';
+import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
 import { brandJson, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
@@ -27,6 +27,11 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   const pages = template.pages;
   const sections = visibleSections(client, template.web.book).map((s) => ({ id: s.key, title: s.title }));
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<'sections' | 'style'>('style');
+  // Where the section library is open on the page: after this section's key.
+  const [inserting, setInserting] = useState<string | null>(null);
+  const defaults = template.web.book;
+  const book = bookOf(client, defaults);
   const download = usePdfDownload(template, client, pairing);
   const { current, jump } = useCurrentSection(sections.map((s) => s.id));
   const stripRef = useRef<HTMLDivElement>(null);
@@ -49,6 +54,14 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
+
+  const add = (type: SectionType, at?: number) => {
+    const r = addSection(client, defaults, type, at);
+    onChange(r.client);
+    setInserting(null);
+    // Let the new section draw, then bring it into view.
+    requestAnimationFrame(() => requestAnimationFrame(() => jump(r.key)));
+  };
 
   const name = slug(client.name, 'client');
   const assets: WebAsset[] = [
@@ -100,25 +113,27 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
           </div>
         </nav>
         <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets}
-          tools={open ? (section) => {
-            const layouts = SECTION_KINDS[section.type].layouts;
-            return (
-              <div className="st" role="group" aria-label={`${section.title} section`}>
-                <span className="st-name">{section.title}</span>
-                {layouts && (
-                  <div className="st-seg" role="radiogroup" aria-label="Layout">
-                    {layouts.map((l) => (
-                      <button key={l.id} role="radio" aria-checked={section.layout === l.id} title={l.hint}
-                        className={`st-opt${section.layout === l.id ? ' is-on' : ''}`}
-                        onClick={() => onChange(updateSection(client, template.web.book, section.key, { layout: l.id }))}>
-                        {l.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
+          edit={open ? (key, field, value) => onChange(setSectionText(client, defaults, key, field, value)) : undefined}
+          tools={open ? (section, i, count) => (
+            <SectionTools section={section} first={i === 0} last={i === count - 1}
+              onLayout={(layout) => onChange(updateSection(client, defaults, section.key, { layout }))}
+              onMove={(by) => { onChange(moveSection(client, defaults, section.key, by)); requestAnimationFrame(() => jump(section.key)); }}
+              onHide={() => onChange(updateSection(client, defaults, section.key, { hidden: true }))}
+              onReset={section.text && Object.keys(section.text).length ? () => onChange(updateSection(client, defaults, section.key, { text: undefined })) : undefined} />
+          ) : undefined}
+          insert={open ? (after) => (
+            inserting === after.key ? (
+              <div className="wb-insert-panel">
+                <SectionLibrary client={client} defaults={defaults} onPick={(type) => add(type, book.findIndex((s) => s.key === after.key) + 1)} onClose={() => setInserting(null)} />
               </div>
-            );
-          } : undefined} />
+            ) : (
+              <div className="wb-insert">
+                <button className="wb-insert-btn" onClick={() => setInserting(after.key)}>
+                  <Plus size={14} strokeWidth={2} aria-hidden />Add a section here
+                </button>
+              </div>
+            )
+          ) : undefined} />
       </main>
 
       {/* The designer's tools: one small bar that floats over the page. */}
@@ -144,6 +159,21 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
             <X size={20} strokeWidth={1.75} aria-hidden />
           </button>
         </div>
+        <div className="dw-tabs" role="tablist" aria-label="Customise">
+          {(['style', 'sections'] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} className={`bb-tab${tab === t ? ' is-on' : ''}`} onClick={() => setTab(t)}>
+              {t === 'style' ? 'Style' : 'Sections'}
+            </button>
+          ))}
+        </div>
+        {tab === 'sections' ? (
+          <SectionList book={book} current={current}
+            onJump={(key) => jump(key)}
+            onMove={(key, by) => onChange(moveSection(client, defaults, key, by))}
+            onToggle={(key, hidden) => onChange(updateSection(client, defaults, key, { hidden }))}
+            onRemove={(key) => onChange(removeSection(client, defaults, key))}
+            library={<SectionLibrary client={client} defaults={defaults} onPick={(type) => add(type)} />} />
+        ) : (<>
         <TemplateSwitch current={template} onPick={(t) => {
           // Keep the pairing when the new template has it; otherwise start on its first.
           const pairingId = t.pairings.some((p) => p.id === client.pairingId) ? client.pairingId : t.pairings[0].id;
@@ -152,6 +182,7 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
         <ColourControls client={client} onChange={onChange} />
         <div className="bb-rule" />
         <FontControls template={template} pairing={pairing} onPick={(p) => onChange({ ...client, pairingId: p.id })} />
+        </>)}
       </aside>
 
       {/* The PDF's A4 pages at full size, off screen, drawn only while the PDF is made. */}
@@ -331,9 +362,9 @@ function ColourEditor({ name, hex, canRename, canRemove, onHex, onName, onRemove
 
 function TemplateSwitch({ current, onPick }: { current: Template; onPick: (t: Template) => void }) {
   return (
-    <section className="tp" aria-label="Template">
-      <span className="t-label t-muted">Template</span>
-      <div className="tp-switch" role="group" aria-label="Template">
+    <section className="tp" aria-label="Look">
+      <span className="t-label t-muted">Look</span>
+      <div className="tp-switch" role="group" aria-label="Look">
         {templates.map((t) => (
           <button key={t.id} className={`bb-tab${t.id === current.id ? ' is-on' : ''}`} aria-pressed={t.id === current.id} onClick={() => onPick(t)}>
             {t.name}
@@ -367,5 +398,107 @@ function FontControls({ template, pairing, onPick }: {
         })}
       </div>
     </section>
+  );
+}
+
+/** On the page while customising: the section's name, its layouts, and moving or hiding it. */
+function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset }: {
+  section: ResolvedSection; first: boolean; last: boolean;
+  onLayout: (id: string) => void; onMove: (by: -1 | 1) => void; onHide: () => void; onReset?: () => void;
+}) {
+  const layouts = SECTION_KINDS[section.type].layouts;
+  return (
+    <div className="st" role="group" aria-label={`${section.title} section`}>
+      <span className="st-name">{section.title}</span>
+      {layouts && (
+        <div className="st-seg" role="radiogroup" aria-label="Layout">
+          {layouts.map((l) => (
+            <button key={l.id} role="radio" aria-checked={section.layout === l.id} title={l.hint}
+              className={`st-opt${section.layout === l.id ? ' is-on' : ''}`} onClick={() => onLayout(l.id)}>
+              {l.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="st-acts">
+        <button className="st-icon" onClick={() => onMove(-1)} disabled={first} aria-label="Move up" title="Move up"><ArrowUp size={15} strokeWidth={1.75} aria-hidden /></button>
+        <button className="st-icon" onClick={() => onMove(1)} disabled={last} aria-label="Move down" title="Move down"><ArrowDown size={15} strokeWidth={1.75} aria-hidden /></button>
+        {onReset && <button className="st-icon" onClick={onReset} aria-label="Put back the original words" title="Put back the original words"><RotateCcw size={15} strokeWidth={1.75} aria-hidden /></button>}
+        <button className="st-icon" onClick={onHide} aria-label="Hide section" title="Hide section"><EyeOff size={15} strokeWidth={1.75} aria-hidden /></button>
+      </div>
+    </div>
+  );
+}
+
+/** Customise, Sections tab: every section in the book, in order, then the library to add more. */
+function SectionList({ book, current, onJump, onMove, onToggle, onRemove, library }: {
+  book: BookSection[]; current: string | null;
+  onJump: (key: string) => void; onMove: (key: string, by: -1 | 1) => void;
+  onToggle: (key: string, hidden: boolean) => void; onRemove: (key: string) => void; library: ReactNode;
+}) {
+  let n = 0;
+  return (
+    <section className="sl">
+      <h2 className="t-heading">Sections</h2>
+      <p className="t-small t-muted cc-note">Click a title on the page to change it. Hidden sections stay here, out of the book.</p>
+      <ol className="sl-list">
+        {book.map((raw, i) => {
+          const s = resolveSection(raw);
+          if (!s.hidden) n += 1;
+          return (
+            <li key={s.key} className={`sl-row${s.hidden ? ' is-hidden' : ''}${current === s.key ? ' is-current' : ''}`}>
+              <button className="sl-title" onClick={() => !s.hidden && onJump(s.key)} disabled={s.hidden}>
+                <span className="bb-toc-num">{s.hidden ? '—' : String(n).padStart(2, '0')}</span>
+                <span className="sl-name">{s.title}</span>
+              </button>
+              <button className="st-icon is-light" onClick={() => onMove(s.key, -1)} disabled={i === 0} aria-label={`Move ${s.title} up`}><ArrowUp size={15} strokeWidth={1.75} aria-hidden /></button>
+              <button className="st-icon is-light" onClick={() => onMove(s.key, 1)} disabled={i === book.length - 1} aria-label={`Move ${s.title} down`}><ArrowDown size={15} strokeWidth={1.75} aria-hidden /></button>
+              <button className="st-icon is-light" onClick={() => onToggle(s.key, !s.hidden)} aria-label={s.hidden ? `Show ${s.title}` : `Hide ${s.title}`} title={s.hidden ? 'Show' : 'Hide'}>
+                {s.hidden ? <Eye size={15} strokeWidth={1.75} aria-hidden /> : <EyeOff size={15} strokeWidth={1.75} aria-hidden />}
+              </button>
+              <button className="st-icon is-light cc-remove" onClick={() => onRemove(s.key)} disabled={book.length < 2} aria-label={`Remove ${s.title}`} title="Remove"><Trash2 size={15} strokeWidth={1.75} aria-hidden /></button>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="bb-rule" />
+      {library}
+    </section>
+  );
+}
+
+/** The kinds of section that can be added, grouped, each with what it is for. */
+function SectionLibrary({ client, defaults, onPick, onClose }: {
+  client: Client; defaults: SectionType[]; onPick: (type: SectionType) => void; onClose?: () => void;
+}) {
+  const groups = ['Words', 'Logo', 'Foundations', 'Blank'] as const;
+  return (
+    <div className="lib">
+      <div className="lib-head">
+        <h3 className="t-heading">Add a section</h3>
+        {onClose && <button className="btn-icon" onClick={onClose} aria-label="Close"><X size={18} strokeWidth={1.75} aria-hidden /></button>}
+      </div>
+      {groups.map((g) => {
+        const kinds = LIBRARY.filter((t) => SECTION_KINDS[t].group === g);
+        return (
+          <div key={g} className="lib-group">
+            <span className="t-label t-muted">{g}</span>
+            <div className="lib-grid">
+              {kinds.map((t) => {
+                const k = SECTION_KINDS[t];
+                const ok = canAdd(client, defaults, t);
+                return (
+                  <button key={t} className="lib-card" onClick={() => onPick(t)} disabled={!ok} title={ok ? undefined : 'Already in the book'}>
+                    <span className="lib-name"><Plus size={14} strokeWidth={2} aria-hidden />{k.title}</span>
+                    <span className="t-small t-muted">{k.blurb}</span>
+                    {k.layouts && <span className="lib-layouts t-small">{k.layouts.length} layouts</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }

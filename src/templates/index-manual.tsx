@@ -11,7 +11,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
-import { clearSpaceBox, colourShares, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
+import { extraSections } from '../components/web-sections';
+import { clearSpaceBox, colourShares, Editable, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { Client } from '../lib/client';
 import type { PageDef, PageProps, Pairing, Template, TemplateTokens, WebSectionProps, WebTokens } from './types';
 
@@ -787,7 +788,7 @@ function WebFact({ title, children }: { title: string; children: ReactNode }) {
  * on the right.
  */
 function WebShell({ client, number, sections, section, intro, children }: WebSectionProps & {
-  intro: ReactNode; children: ReactNode;
+  intro: string; children: ReactNode;
 }) {
   const title = section.title;
   // The title is as big as the token allows, but never wider than its nine columns.
@@ -800,11 +801,11 @@ function WebShell({ client, number, sections, section, intro, children }: WebSec
       </div>
       <div className="wb-grid" style={{ marginTop: 'clamp(32px, 5cqi, 64px)', alignItems: 'end' }}>
         <span {...cell(3, undefined, { ...wHead('title'), fontSize: titleSize, color: v('primary-ink') })}>{two(number)}</span>
-        <h2 {...cell(9, 4, { ...wHead('title'), fontSize: titleSize })}>{title}</h2>
+        <div {...cell(9, 4)}><Editable as="h2" section={section} field="title" fallback={title} style={{ ...wHead('title'), fontSize: titleSize }} /></div>
       </div>
       <div className="wb-grid" style={{ marginTop: 'clamp(20px, 3cqi, 36px)', borderTop: hair, paddingTop: 'var(--bb-space-s)' }}>
         <aside {...cell(3)}>
-          <p style={{ margin: 0, color: v('muted'), maxWidth: '28em' }}>{intro}</p>
+          <Editable as="p" section={section} field="intro" fallback={intro} multiline style={{ margin: 0, color: v('muted'), maxWidth: '28em' }} />
         </aside>
         <div {...cell(9, 4, { display: 'flex', flexDirection: 'column', gap: w('gutter') })}>{children}</div>
       </div>
@@ -852,7 +853,7 @@ function WebIntro({ client, sections, jump }: WebSectionProps) {
 }
 
 function WebLogo(props: WebSectionProps) {
-  const { client } = props;
+  const { client, section } = props;
   const c = bookColours(client);
   const p = logoPanel(client);
   const primaryName = client.colours[0]?.name ?? 'Primary';
@@ -868,7 +869,33 @@ function WebLogo(props: WebSectionProps) {
     <span style={{ ...(small ? wText('small') : wLabel), position: 'absolute', color: ink, ...pos }}>{children}</span>
   );
   return (
-    <WebShell {...props} intro={<>The {client.name} logo in full colour, and in one colour for when full colour won't print or read. Always use the supplied files.</>}>
+    <WebShell {...props} intro={`The ${client.name} logo in full colour, and in one colour for when full colour won't print or read. Always use the supplied files.`}>
+      {section.layout === 'grid' ? (
+        <div className="wb-tiles" data-keep="" style={{ '--cols': 2 } as CSSProperties}>
+          {[{ name: 'Full colour', bg: p.bg, ink: p.ink, edge: p.bg === c.light, full: true }, ...versions.map((ver) => ({ ...ver, full: false }))].map((ver, i) => (
+            <div key={ver.name} style={{ ...panel, aspectRatio: '4 / 3', background: ver.bg, boxShadow: ver.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+              <div style={{ width: '52%', height: '34%' }}><FitLogo logo={client.logo} colour={ver.full ? undefined : ver.ink} /></div>
+              {tag({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, ver.ink, `${String.fromCharCode(65 + i)} · ${ver.name}`)}
+            </div>
+          ))}
+        </div>
+      ) : section.layout === 'stage' ? (
+        <>
+          <div style={{ ...panel, aspectRatio: '21 / 9', background: p.bg, borderTop: heavy }}>
+            <div style={{ width: '44%', height: '40%' }}><FitLogo logo={client.logo} /></div>
+            {tag({ right: 'var(--bb-space-s)', bottom: 'var(--bb-space-s)' }, p.ink, client.logo.fileName, true)}
+          </div>
+          <div style={{ display: 'flex', borderTop: heavy, borderBottom: heavy }}>
+            {versions.map((ver) => (
+              <div key={ver.name} style={{ ...panel, flex: 1, aspectRatio: '3 / 2', background: ver.bg }}>
+                <div style={{ width: '50%', height: '30%' }}><FitLogo logo={client.logo} colour={ver.ink} /></div>
+                {tag({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, ver.ink, ver.name)}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
       <div style={{ ...panel, aspectRatio: '16 / 8', background: p.bg }}>
         <div style={{ width: '50%', height: '42%' }}><FitLogo logo={client.logo} /></div>
         {tag({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, p.ink, 'A · Full colour')}
@@ -882,6 +909,8 @@ function WebLogo(props: WebSectionProps) {
           </div>
         ))}
       </div>
+        </>
+      )}
       <div className="wb-grid" style={{ marginTop: 'clamp(24px, 4cqi, 48px)' }}>
         <div {...cell(7, undefined, { ...panel, aspectRatio: '4 / 3', background: p.bg, containerType: 'size' })}>
           <div style={{ width: cs.fit(60, 64) }}>
@@ -1023,7 +1052,7 @@ function WebColour(props: WebSectionProps) {
     );
   }
   return (
-    <WebShell {...props} intro={<>Every colour comes from the logo. {first.name} leads, and the rest support it. Click any code to copy it.</>}>
+    <WebShell {...props} intro={`Every colour comes from the logo. ${first.name} leads, and the rest support it. Click any code to copy it.`}>
       {palette}
       <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
 
@@ -1060,7 +1089,7 @@ function WebColour(props: WebSectionProps) {
 }
 
 function WebType(props: WebSectionProps) {
-  const { client, pairing } = props;
+  const { client, pairing, section } = props;
   const firstWord = client.name.split(' ')[0];
   const displaySample = client.name.length <= 7 ? client.name : firstWord.length <= 7 ? firstWord : 'Aa 123';
   const specimen = (role: string, family: string, weight: number, fontName: string, weights: string, use: string) => (
@@ -1074,11 +1103,15 @@ function WebType(props: WebSectionProps) {
       </div>
     </div>
   );
-  return (
-    <WebShell {...props} intro={<>{pairing.heading.name} gives {client.name} its voice in headings and big numbers. {pairing.body.name} keeps longer text easy to read.</>}>
+  const specimens = (
+    <>
       {specimen('Headings', v('head'), pairing.heading.weight, pairing.heading.name, `Weight ${pairing.heading.weight}`, 'titles, headlines and numbers')}
       <div style={{ height: 'var(--bb-space-l)' }} />
       {specimen('Body', v('body'), pairing.body.weight, pairing.body.name, `Weights ${pairing.body.weight} and ${pairing.body.strongWeight}`, 'text, captions and labels')}
+    </>
+  );
+  const sizes = (
+    <>
       <WebSub title="Type sizes">Seven sizes cover everything. Pick a size by the job it does, and keep to the list so every piece feels related.</WebSub>
       <div style={{ borderBottom: heavy }}>
         {tokens.scale.map((row, i) => {
@@ -1105,6 +1138,11 @@ function WebType(props: WebSectionProps) {
           );
         })}
       </div>
+    </>
+  );
+  return (
+    <WebShell {...props} intro={`${pairing.heading.name} gives ${client.name} its voice in headings and big numbers. ${pairing.body.name} keeps longer text easy to read.`}>
+      {section.layout === 'scale' ? <>{sizes}<WebSub title="Typefaces">The two fonts behind every size above.</WebSub>{specimens}</> : <>{specimens}{sizes}</>}
     </WebShell>
   );
 }
@@ -1117,7 +1155,7 @@ function WebApplications(props: WebSectionProps) {
   const p = tokens.post;
   const caption = (text: string) => <span style={{ ...wLabel, display: 'block', marginTop: 'var(--bb-space-xs)' }}>{text}</span>;
   return (
-    <WebShell {...props} intro={<>The brand at work. Each piece uses only the logo, colours and type in this guide.</>}>
+    <WebShell {...props} intro={`The brand at work. Each piece uses only the logo, colours and type in this guide.`}>
       <div style={{ borderTop: heavy, paddingTop: 'var(--bb-space-xs)' }}>
         <h3 style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.5)` }}>Business card</h3>
         <p style={{ margin: 'var(--bb-space-xs) 0 var(--bb-space-m)', color: v('muted'), maxWidth: '36em' }}>{k.widthMm} × {k.heightMm} mm, shown larger here. Dark on the front with a strip of {client.colours[0]?.name ?? 'Primary'}; the details sit on the back.</p>
@@ -1144,7 +1182,7 @@ function WebAssets(props: WebSectionProps) {
   const { client, assets } = props;
   return (
     <div style={{ paddingBottom: 'clamp(96px, 14cqi, 200px)' }}>
-      <WebShell {...props} intro={<>Everything in this guide, ready to download. Files are made from the brand as it is now.</>}>
+      <WebShell {...props} intro={`Everything in this guide, ready to download. Files are made from the brand as it is now.`}>
         <div style={{ borderTop: heavy, borderBottom: heavy }}>
           {assets.map((a, i) => (
             <div key={a.id} className="wb-grid" style={{ alignItems: 'center', borderTop: i === 0 ? 'none' : hair, padding: 'var(--bb-space-s) 0' }}>
@@ -1173,6 +1211,11 @@ function WebAssets(props: WebSectionProps) {
   );
 }
 
+/** Wraps an added section in Index's opening. */
+function WebFrame({ intro, children, ...props }: WebSectionProps & { intro: string; children: ReactNode }) {
+  return <WebShell {...props} intro={intro}>{children}</WebShell>;
+}
+
 export const indexManual: Template = {
   id: 'index',
   name: 'Index',
@@ -1188,6 +1231,7 @@ export const indexManual: Template = {
       typography: WebType,
       applications: WebApplications,
       assets: WebAssets,
+      ...extraSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
     },
     book: ['introduction', 'logo', 'colour', 'typography', 'applications', 'assets'],
   },

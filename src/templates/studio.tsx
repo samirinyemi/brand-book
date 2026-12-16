@@ -9,7 +9,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
-import { clearSpaceBox, colourShares, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
+import { extraSections } from '../components/web-sections';
+import { clearSpaceBox, colourShares, Editable, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { BrandColour, Client } from '../lib/client';
 import type { PageProps, Pairing, Template, TemplateTokens, WebSectionProps, WebTokens } from './types';
 
@@ -711,7 +712,7 @@ const cell = (n: number, start?: number, style?: CSSProperties) => ({
 });
 
 /** The opening of every section after the first: a thin rule, the number, a big title and a short line. */
-function WebOpener({ client, number, sections, section, intro }: WebSectionProps & { intro: ReactNode }) {
+function WebOpener({ client, number, sections, section, intro }: WebSectionProps & { intro: string }) {
   const title = section.title;
   return (
     <>
@@ -720,9 +721,9 @@ function WebOpener({ client, number, sections, section, intro }: WebSectionProps
         <span>{two(number)} / {two(sections.length)}</span>
       </div>
       <span style={{ ...wLabel, color: v('muted'), display: 'block', margin: 'clamp(40px, 7cqi, 88px) 0 var(--bb-space-s)' }}>{two(number)}</span>
-      <h2 style={{ ...wHead('title'), fontSize: `min(${w('title-size')}, ${(92 / (title.length * 0.56)).toFixed(2)}cqi)` }}>{title}</h2>
+      <Editable as="h2" section={section} field="title" fallback={title} style={{ ...wHead('title'), fontSize: `min(${w('title-size')}, ${(92 / (title.length * 0.56)).toFixed(2)}cqi)` }} />
       <div className="wb-grid" style={{ marginTop: 'clamp(16px, 2.4cqi, 28px)' }}>
-        <p {...cell(7, undefined, { ...wText('lead'), margin: 0, color: v('muted') })}>{intro}</p>
+        <div {...cell(7)}><Editable as="p" section={section} field="intro" fallback={intro} multiline style={{ ...wText('lead'), margin: 0, color: v('muted') }} /></div>
       </div>
     </>
   );
@@ -771,7 +772,7 @@ function WebIntro({ client, sections }: WebSectionProps) {
 }
 
 function WebLogo(props: WebSectionProps) {
-  const { client } = props;
+  const { client, section } = props;
   const c = bookColours(client);
   const p = logoPanel(client);
   const primaryName = client.colours[0]?.name ?? 'Primary';
@@ -788,22 +789,53 @@ function WebLogo(props: WebSectionProps) {
   );
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
-      <WebOpener {...props} intro={<>This is the {client.name} logo. Use the file as supplied, in full colour wherever you can. Where one colour is needed, use one of these.</>} />
-      <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>
-        <div {...cell(8, undefined, { ...tile, aspectRatio: '16 / 10', background: p.bg })}>
-          <div style={{ width: '56%', height: '44%' }}><FitLogo logo={client.logo} /></div>
-          {corner({ left: 'var(--bb-space-m)', top: 'var(--bb-space-m)' }, p.ink, 'Full colour')}
-          {corner({ left: 'var(--bb-space-m)', bottom: 'var(--bb-space-m)' }, p.ink, client.logo.fileName, true)}
-        </div>
-        <div {...cell(4, undefined, { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: w('gutter') })}>
+      <WebOpener {...props} intro={`This is the ${client.name} logo. Use the file as supplied, in full colour wherever you can. Where one colour is needed, use one of these.`} />
+      {section.layout === 'grid' ? (
+        <div className="wb-tiles" data-keep="" style={{ '--cols': 2, marginTop: 'clamp(28px, 5cqi, 56px)' } as CSSProperties}>
+          <div style={{ ...tile, aspectRatio: '4 / 3', background: p.bg, boxShadow: p.bg === c.light ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+            <div style={{ width: '52%', height: '34%' }}><FitLogo logo={client.logo} /></div>
+            {corner({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, p.ink, 'Full colour')}
+          </div>
           {versions.map((ver) => (
-            <div key={ver.name} style={{ ...tile, minHeight: 120, background: ver.bg, boxShadow: ver.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
-              <div style={{ width: '50%', height: '34%' }}><FitLogo logo={client.logo} colour={ver.ink} /></div>
+            <div key={ver.name} style={{ ...tile, aspectRatio: '4 / 3', background: ver.bg, boxShadow: ver.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+              <div style={{ width: '52%', height: '34%' }}><FitLogo logo={client.logo} colour={ver.ink} /></div>
               {corner({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, ver.ink, ver.name)}
             </div>
           ))}
         </div>
-      </div>
+      ) : section.layout === 'stage' ? (
+        <>
+          <div style={{ ...tile, marginTop: 'clamp(28px, 5cqi, 56px)', aspectRatio: '21 / 9', background: p.bg }}>
+            <div style={{ width: '46%', height: '40%' }}><FitLogo logo={client.logo} /></div>
+            {corner({ left: 'var(--bb-space-m)', bottom: 'var(--bb-space-m)' }, p.ink, client.logo.fileName, true)}
+          </div>
+          <div className="wb-tiles" style={{ '--cols': 3, marginTop: w('gutter') } as CSSProperties}>
+            {versions.map((ver) => (
+              <div key={ver.name} style={{ ...tile, aspectRatio: '3 / 2', background: ver.bg, boxShadow: ver.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+                <div style={{ width: '50%', height: '30%' }}><FitLogo logo={client.logo} colour={ver.ink} /></div>
+                {corner({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, ver.ink, ver.name)}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>
+          <div {...cell(8, undefined, { ...tile, aspectRatio: '16 / 10', background: p.bg })}>
+            <div style={{ width: '56%', height: '44%' }}><FitLogo logo={client.logo} /></div>
+            {corner({ left: 'var(--bb-space-m)', top: 'var(--bb-space-m)' }, p.ink, 'Full colour')}
+            {corner({ left: 'var(--bb-space-m)', bottom: 'var(--bb-space-m)' }, p.ink, client.logo.fileName, true)}
+          </div>
+          <div {...cell(4, undefined, { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: w('gutter') })}>
+            {versions.map((ver) => (
+              <div key={ver.name} style={{ ...tile, minHeight: 120, background: ver.bg, boxShadow: ver.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+                <div style={{ width: '50%', height: '34%' }}><FitLogo logo={client.logo} colour={ver.ink} /></div>
+                {corner({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, ver.ink, ver.name)}
+              </div>
+            ))}
+          </div>
+        </div>
+
+      )}
 
       <div className="wb-grid" style={{ marginTop: 'clamp(56px, 9cqi, 112px)' }}>
         <div {...cell(7, undefined, { ...tile, aspectRatio: '4 / 3', background: p.bg, containerType: 'size' })}>
@@ -903,7 +935,7 @@ function WebColour(props: WebSectionProps) {
       {codeList(c, size === 'l' ? 4 : size === 'm' ? 3 : 2)}
     </div>
   );
-  const intro = <>Every colour comes from the logo. {first.name} leads; the others support it. Click any code to copy it.</>;
+  const intro = `Every colour comes from the logo. ${first.name} leads; the others support it. Click any code to copy it.`;
   const contrastTiles = (
     <div className="wb-tiles" style={{ '--cols': 4, marginTop: 'clamp(32px, 5cqi, 56px)' } as CSSProperties}>
       {pairs.map((pair) => {
@@ -992,7 +1024,7 @@ function WebColour(props: WebSectionProps) {
 }
 
 function WebType(props: WebSectionProps) {
-  const { client, pairing } = props;
+  const { client, pairing, section } = props;
   const specimen = (role: string, family: string, weight: number, fontName: string, weights: string) => (
     <div {...cell(6, undefined, { display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', borderTop: `1px solid ${v('dark')}`, paddingTop: 'var(--bb-space-s)' })}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--bb-space-s)' }}>
@@ -1004,13 +1036,14 @@ function WebType(props: WebSectionProps) {
       <p style={{ fontFamily: family, fontWeight: weight, margin: 0, color: v('muted'), maxWidth: '30em', overflowWrap: 'anywhere' }}>{ALPHABET}</p>
     </div>
   );
-  return (
-    <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
-      <WebOpener {...props} intro={<>Two fonts do all the work. {pairing.heading.name} gives {client.name} its voice in headings; {pairing.body.name} keeps longer text easy to read.</>} />
+  const specimens = (
       <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)', rowGap: 'clamp(40px, 6cqi, 64px)' }}>
         {specimen('Headings', v('head'), pairing.heading.weight, pairing.heading.name, `Weight ${pairing.heading.weight}`)}
         {specimen('Body', v('body'), pairing.body.weight, pairing.body.name, `Weights ${pairing.body.weight} and ${pairing.body.strongWeight}`)}
       </div>
+  );
+  const sizes = (
+    <>
       <WebSub title="Type sizes">Seven sizes cover everything. Pick a size by the job it does, and keep to the list so every piece feels related.</WebSub>
       <div>
         {tokens.scale.map((row, i) => {
@@ -1037,6 +1070,12 @@ function WebType(props: WebSectionProps) {
           );
         })}
       </div>
+    </>
+  );
+  return (
+    <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
+      <WebOpener {...props} intro={`Two fonts do all the work. ${pairing.heading.name} gives ${client.name} its voice in headings; ${pairing.body.name} keeps longer text easy to read.`} />
+      {section.layout === 'scale' ? <>{sizes}<WebSub title="Typefaces">The two fonts behind every size above.</WebSub>{specimens}</> : <>{specimens}{sizes}</>}
     </div>
   );
 }
@@ -1050,7 +1089,7 @@ function WebApplications(props: WebSectionProps) {
   const caption = (text: string) => <span style={{ ...wLabel, color: v('muted'), display: 'block', marginTop: 'var(--bb-space-xs)' }}>{text}</span>;
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
-      <WebOpener {...props} intro={<>The brand at work. Each piece uses only the logo, colours and type above.</>} />
+      <WebOpener {...props} intro={`The brand at work. Each piece uses only the logo, colours and type above.`} />
       <WebSub title="Business card">{k.widthMm} × {k.heightMm} mm, shown larger here. {client.colours[0]?.name ?? 'Primary'} on the front; the details sit on the back.</WebSub>
       <div className="wb-tiles" style={{ '--cols': 2 } as CSSProperties}>
         <div><ScaleBox width={cw} height={ch} style={{ borderRadius: w('radius') }}>{front}</ScaleBox>{caption('Front')}</div>
@@ -1074,7 +1113,7 @@ function WebAssets(props: WebSectionProps) {
   const { client, assets } = props;
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap'), paddingBottom: 'clamp(96px, 14cqi, 200px)' }}>
-      <WebOpener {...props} intro={<>Everything in this guide, ready to download. Files are made from the brand as it is now.</>} />
+      <WebOpener {...props} intro={`Everything in this guide, ready to download. Files are made from the brand as it is now.`} />
       <div style={{ marginTop: 'clamp(28px, 5cqi, 56px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
         {assets.map((a) => (
           <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 2.4cqi, 28px)', padding: 'clamp(16px, 2.2cqi, 24px)', background: v('tint'), borderRadius: w('radius') }}>
@@ -1096,6 +1135,16 @@ function WebAssets(props: WebSectionProps) {
         <span>{client.name} brand guidelines · Version 1.0</span>
         <span>{monthYear()}</span>
       </div>
+    </div>
+  );
+}
+
+/** Wraps an added section in Studio's opening. */
+function WebFrame({ intro, children, ...props }: WebSectionProps & { intro: string; children: ReactNode }) {
+  return (
+    <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
+      <WebOpener {...props} intro={intro} />
+      <div style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>{children}</div>
     </div>
   );
 }
@@ -1127,6 +1176,7 @@ export const studio: Template = {
       typography: WebType,
       applications: WebApplications,
       assets: WebAssets,
+      ...extraSections({ Frame: WebFrame, rule: `1px solid ${v('rule')}`, misuse: tokens.misuse }),
     },
     book: ['introduction', 'logo', 'colour', 'typography', 'applications', 'assets'],
   },

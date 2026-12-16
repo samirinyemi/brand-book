@@ -233,3 +233,64 @@
   .site-main { transition: margin-right 220ms var(--ease, ease); }
   .is-customising .site-main { margin-right: min(380px, 100vw); }
 }
+
+/* Section tools: moving, hiding and putting words back. */
+.st-acts { display: flex; gap: 2px; margin-left: var(--space-1); }
+.st-icon {
+  width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-on-dark-muted); cursor: pointer; padding: 0;
+}
+.st-icon:hover:not(:disabled) { color: var(--ink-on-dark); background: #2A2A2E; }
+.st-icon:disabled { opacity: 0.35; cursor: default; }
+.st-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.st-icon.is-light { color: var(--ink-muted); }
+.st-icon.is-light:hover:not(:disabled) { color: var(--ink); background: var(--surface-sunken); }
+
+/* Customise tabs. */
+.dw-tabs { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-pill); background: var(--surface-sunken); flex: none; }
+.dw-tabs .bb-tab { flex: 1; }
+
+/* Customise, Sections tab. */
+.sl { display: flex; flex-direction: column; gap: var(--space-2); }
+.sl h2 { margin: 0; }
+.sl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.sl-row { display: flex; align-items: center; gap: 2px; border-radius: var(--radius-sm); padding-right: 4px; }
+.sl-row:hover, .sl-row.is-current { background: var(--surface-sunken); }
+.sl-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); border: 0; background: none; font: inherit; color: var(--ink); text-align: left; padding: 10px 12px; cursor: pointer; }
+.sl-title:disabled { cursor: default; }
+.sl-row.is-hidden .sl-name { color: var(--ink-muted); text-decoration: line-through; }
+.sl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+
+/* The section library. */
+.lib { display: flex; flex-direction: column; gap: var(--space-4); }
+.lib-head { display: flex; align-items: center; justify-content: space-between; }
+.lib-head h3 { margin: 0; }
+.lib-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-2); }
+.lib-card {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  padding: var(--space-3); border: 1px solid var(--border, rgba(24, 24, 27, 0.12)); border-radius: var(--radius-md); background: var(--surface);
+}
+.lib-card:hover:not(:disabled) { border-color: var(--ink); }
+.lib-card:disabled { opacity: 0.45; cursor: default; }
+.lib-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.lib-name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.lib-layouts { color: var(--ink-muted); }
+
+/* Between sections while customising: a line with "Add a section here", and the library when it is open. */
+.wb-insert { position: relative; display: flex; justify-content: center; margin-top: var(--bw-section-gap, 96px); margin-bottom: calc(-1 * var(--bw-section-gap, 96px)); height: 0; z-index: 3; }
+.wb-insert::before { content: ''; position: absolute; left: 8%; right: 8%; top: 0; border-top: 1px dashed rgba(24, 24, 27, 0.25); opacity: 0; transition: opacity 120ms; }
+.wb-insert:hover::before, .wb-insert:focus-within::before { opacity: 1; }
+.wb-insert-btn {
+  position: relative; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px;
+  border: 0; border-radius: var(--radius-pill); background: var(--ink); color: var(--ink-on-dark); font: 500 13px/1 var(--font-body); cursor: pointer;
+  opacity: 0.0; transition: opacity 120ms;
+}
+.wb-insert:hover .wb-insert-btn, .wb-insert-btn:focus-visible { opacity: 1; }
+.wb-insert-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: none) { .wb-insert-btn { opacity: 1; } }
+.wb-insert-panel {
+  position: relative; z-index: 3; margin: var(--bw-section-gap, 96px) auto 0; width: min(920px, calc(100% - 32px));
+  padding: var(--space-6, 24px); background: var(--surface); color: var(--ink); border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.08), 0 24px 48px -16px rgba(24, 24, 27, 0.25); font-family: var(--font-body);
+}
