@@ -377,11 +377,51 @@ function ClearSpacePage(props: PageProps) {
   );
 }
 
+function MisusePage(props: PageProps) {
+  const { client } = props;
+  const p = logoPanel(client);
+  const c = bookColours(client);
+  const m = tokens.misuse;
+  const tile = tokens.logo.tile;
+  const base = fitLogo(client.logo, tile.width, tile.height);
+  const narrow = fitLogo(client.logo, tile.width / m.stretch, tile.height);
+  const cases: { says: string; bg: string; logo: ReactNode }[] = [
+    { says: 'stretch or squash it', bg: p.bg, logo: <LogoMark logo={client.logo} {...narrow} style={{ transform: `scaleX(${m.stretch})` }} /> },
+    { says: 'tilt or turn it', bg: p.bg, logo: <LogoMark logo={client.logo} {...base} style={{ transform: `rotate(${m.rotate}deg)` }} /> },
+    { says: 'change its colours', bg: p.bg, logo: <LogoMark logo={client.logo} {...base} style={{ filter: `hue-rotate(${m.hue}deg)` }} /> },
+    { says: 'add shadows or effects', bg: p.bg, logo: <LogoMark logo={client.logo} {...base} style={{ filter: `drop-shadow(${m.shadow / 3}px ${m.shadow / 3}px ${m.shadow / 3}px ${c.dark})` }} /> },
+    { says: 'put it where it gets lost', bg: p.onDark ? c.light : c.primary, logo: <LogoMark logo={client.logo} {...base} /> },
+    {
+      says: 'box it in', bg: p.bg,
+      logo: <div style={{ padding: tokens.space.xs, boxShadow: `inset 0 0 0 2px ${v('dark')}` }}><LogoMark logo={client.logo} {...base} /></div>,
+    },
+  ];
+  return (
+    <Shell {...props} title="Wrong ways" intro={<>Keep the logo as it is. These six mistakes are the most common, and each one makes the brand look careless.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateRows: 'repeat(2, minmax(0, 1fr))', gap: `${v('space-m')} ${v('gutter')}` }}>
+        {cases.map((k, i) => (
+          <div key={k.says} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+            <div style={{ ...panel, flex: 1, background: k.bg }}>
+              {k.logo}
+              <span style={{ ...label, position: 'absolute', left: v('space-s'), top: v('space-s'), color: k.bg === c.primary ? c.onPrimary : p.ink }}>{two(i + 1)}</span>
+            </div>
+            <span style={{ ...text('small'), display: 'flex', alignItems: 'center', gap: v('space-xs'), borderTop: heavy, paddingTop: v('space-xs') }}>
+              <X size={tokens.type.small.line} strokeWidth={2.5} aria-hidden="true" />
+              Don't {k.says}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
   { id: 'construction', title: 'Construction', section: 'Logo', Page: ConstructionPage },
   { id: 'clear-space', title: 'Clear space', section: 'Logo', Page: ClearSpacePage },
+  { id: 'misuse', title: 'Wrong ways', section: 'Logo', Page: MisusePage },
 ];
 
 export const indexManual: Template = {
@@ -393,4 +433,4 @@ export const indexManual: Template = {
 };
 
 // Kept for the pages still to come.
-void [X, bookColours, cmykLabel, contrast, rgbLabel, textOn, panel, Fact, contentHeight];
+void [bookColours, cmykLabel, contrast, rgbLabel, textOn, panel, Fact, contentHeight];
