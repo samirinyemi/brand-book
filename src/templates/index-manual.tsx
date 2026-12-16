@@ -450,6 +450,70 @@ function ColoursPage(props: PageProps) {
   );
 }
 
+function rating(ratio: number): string {
+  if (ratio >= 7) return 'AAA · any text';
+  if (ratio >= 4.5) return 'AA · any text';
+  if (ratio >= 3) return 'Large text only';
+  return 'Not for text';
+}
+
+function ColourUsePage(props: PageProps) {
+  const { client } = props;
+  const c = bookColours(client);
+  const pr = tokens.proportions;
+  const [first, second, ...others] = client.colours;
+  const name = (hex: string) => hex === c.light ? 'Light' : hex === c.dark ? 'Dark' : client.colours.find((k) => k.hex === hex)?.name ?? hex;
+  const parts = [
+    { name: 'Light', hex: c.light, share: pr.light, edge: true },
+    { name: first.name, hex: first.hex, share: pr.primary + (second ? 0 : pr.secondary) },
+    ...(second ? [{ name: second.name, hex: second.hex, share: pr.secondary }] : []),
+    { name: others.length ? 'The rest' : 'Dark', hex: others[0]?.hex ?? c.dark, share: pr.rest },
+  ];
+  const pairs = [
+    { ink: c.dark, bg: c.light, edge: true },
+    { ink: c.onPrimary, bg: c.primary },
+    second ? { ink: c.onSecondary, bg: c.secondary } : { ink: c.light, bg: c.dark },
+    { ink: c.primary, bg: c.light, edge: true },
+  ];
+  const row: CSSProperties = { ...grid(9), alignItems: 'center', borderTop: hair, padding: `${tokens.space.xs}px 0` };
+  return (
+    <Shell {...props} title="Colour in use" intro={<>Half of a layout is Light. {first.name} carries the brand{second ? <>, {second.name} backs it up</> : null}, and the rest is kept for small details.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-l') }}>
+        <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+          {parts.map((part) => {
+            const ink = textOn(part.hex, c.light, c.dark);
+            return (
+              <div key={part.name} style={{ flex: `${part.share} 1 0`, minWidth: 0, background: part.hex, color: ink, boxShadow: part.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none', padding: v('space-s'), display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}>
+                <span style={{ ...label, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{part.name}</span>
+                <span style={{ ...head(part.share >= 15 ? 'title' : 'heading'), whiteSpace: 'nowrap' }}>{part.share}%</span>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', borderBottom: heavy }}>
+          <div style={{ ...row, ...label, borderTop: heavy }}>
+            <span style={{ gridColumn: 'span 2' }}>Sample</span>
+            <span style={{ gridColumn: 'span 3' }}>Text on background</span>
+            <span style={{ gridColumn: 'span 2' }}>Contrast</span>
+            <span style={{ gridColumn: 'span 2' }}>Use</span>
+          </div>
+          {pairs.map((pair) => {
+            const ratio = contrast(pair.ink, pair.bg);
+            return (
+              <div key={`${pair.ink}${pair.bg}`} style={row}>
+                <span style={{ gridColumn: 'span 2', background: pair.bg, color: pair.ink, boxShadow: pair.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none', padding: `0 ${tokens.space.s}px`, ...head('heading'), lineHeight: `${tokens.type.heading.line + tokens.space.s}px` }}>Aa</span>
+                <span style={{ gridColumn: 'span 3' }}>{name(pair.ink)} on {name(pair.bg)}</span>
+                <span style={{ gridColumn: 'span 2', ...head('heading') }}>{round1(ratio)}:1</span>
+                <span style={{ gridColumn: 'span 2', ...label }}>{rating(ratio)}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -457,6 +521,7 @@ const pageList: PageDef[] = [
   { id: 'clear-space', title: 'Clear space', section: 'Logo', Page: ClearSpacePage },
   { id: 'misuse', title: 'Wrong ways', section: 'Logo', Page: MisusePage },
   { id: 'colours', title: 'Colour', section: 'Colour', Page: ColoursPage },
+  { id: 'colour-use', title: 'Colour in use', section: 'Colour', Page: ColourUsePage },
 ];
 
 export const indexManual: Template = {
