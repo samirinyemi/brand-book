@@ -31,7 +31,7 @@
 .wb-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* The colour mosaic: 12 columns of rows the same height; each tile spans what mosaicTiles() gives it. */
-.wb-mosaic { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: var(--mosaic-row); grid-auto-flow: row dense; }
+.wb-mosaic { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(var(--mosaic-row), auto); grid-auto-flow: row dense; }
 .wb-mosaic-tile { grid-column: span var(--c); grid-row: span var(--r); min-width: 0; display: flex; container: tile / inline-size; }
 .wb-mosaic-tile > * { flex: 1; min-width: 0; }
 @container (max-width: 599px) {

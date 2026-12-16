@@ -294,3 +294,20 @@
   padding: var(--space-6, 24px); background: var(--surface); color: var(--ink); border-radius: var(--radius-lg);
   box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.08), 0 24px 48px -16px rgba(24, 24, 27, 0.25); font-family: var(--font-body);
 }
+
+/* Preview size, while customising: the book at tablet or phone width, so its layouts can be checked. */
+.dw-device { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex: none; }
+.dw-device-seg { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.dw-device-btn { width: 36px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-muted); cursor: pointer; }
+.dw-device-btn:hover { color: var(--ink); }
+.dw-device-btn.is-on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08); }
+.dw-device-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.site-main[data-device='tablet'], .site-main[data-device='phone'] { background: var(--canvas); padding: var(--space-6) var(--space-4) 96px; }
+.site-main[data-device='tablet'] .wb, .site-main[data-device='phone'] .wb {
+  margin: 0 auto; border-radius: 20px; overflow-x: clip;
+  box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.08), 0 24px 60px -24px rgba(24, 24, 27, 0.3);
+}
+.site-main[data-device='tablet'] .wb { max-width: 768px; }
+.site-main[data-device='phone'] .wb { max-width: 390px; }
+/* Below a laptop the window is already small: no preview sizes there. */
+@media (max-width: 1023px) { .dw-device { display: none; } }

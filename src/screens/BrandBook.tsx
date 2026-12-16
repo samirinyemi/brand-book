@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowUp, Check, Download, Eye, EyeOff, Link2, Loader2, Plus, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Download, Eye, EyeOff, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BookPage } from '../components/book';
 import { saveText, useCurrentSection, WebBook } from '../components/web';
@@ -28,6 +28,8 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   const sections = visibleSections(client, template.web.book).map((s) => ({ id: s.key, title: s.title }));
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<'sections' | 'style'>('style');
+  // While customising: how wide to show the book, to check it on smaller screens.
+  const [device, setDevice] = useState<'desktop' | 'tablet' | 'phone'>('desktop');
   // Where the section library is open on the page: after this section's key.
   const [inserting, setInserting] = useState<string | null>(null);
   const defaults = template.web.book;
@@ -99,7 +101,7 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
         <span className="bb-saved t-small t-muted site-saved"><Check size={16} strokeWidth={1.75} color="var(--success)" aria-hidden />Saved in this browser</span>
       </aside>
 
-      <main className="site-main">
+      <main className="site-main" data-device={open ? device : 'desktop'}>
         {/* Below a laptop: the contents as a row of chips that stays at the top of the page. */}
         <nav className="site-strip" aria-label="Contents">
           <button className="site-strip-back" onClick={onNewClient} aria-label="Clients"><ArrowLeft size={18} strokeWidth={1.75} aria-hidden /></button>
@@ -158,6 +160,17 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
           <button className="btn-icon" aria-label="Close" onClick={() => { setOpen(false); customiseRef.current?.focus(); }}>
             <X size={20} strokeWidth={1.75} aria-hidden />
           </button>
+        </div>
+        <div className="dw-device" role="radiogroup" aria-label="Preview size">
+          <span className="t-label t-muted">Preview</span>
+          <div className="dw-device-seg">
+            {([['desktop', Monitor, 'Desktop'], ['tablet', Tablet, 'Tablet'], ['phone', Smartphone, 'Phone']] as const).map(([id, Icon, label]) => (
+              <button key={id} role="radio" aria-checked={device === id} aria-label={label} title={label}
+                className={`dw-device-btn${device === id ? ' is-on' : ''}`} onClick={() => setDevice(id)}>
+                <Icon size={16} strokeWidth={1.75} aria-hidden />
+              </button>
+            ))}
+          </div>
         </div>
         <div className="dw-tabs" role="tablist" aria-label="Customise">
           {(['style', 'sections'] as const).map((t) => (
