@@ -1,10 +1,10 @@
-import { ArrowDown, ArrowLeft, ArrowUp, Check, Download, Eye, EyeOff, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, FileDown, Eye, EyeOff, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { BookPage } from '../components/book';
+import { BookPage, LogoMark } from '../components/book';
 import { saveText, useCurrentSection, WebBook } from '../components/web';
 import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
 import { brandJson, coloursCss, slug } from '../lib/brand-files';
-import { isHex, normaliseHex } from '../lib/colour';
+import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
 import { getTemplate, templates } from '../templates';
 import type { Pairing, Template, WebAsset } from '../templates/types';
@@ -25,8 +25,11 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   const template = getTemplate(client.templateId);
   const pairing = template.pairings.find((p) => p.id === client.pairingId) ?? template.pairings[0];
   const pages = template.pages;
-  const sections = visibleSections(client, template.web.book).map((s) => ({ id: s.key, title: s.title }));
+  const visible = visibleSections(client, template.web.book);
+  const sections = visible.map((s) => ({ id: s.key, title: s.title }));
   const [open, setOpen] = useState(false);
+  const [indexOpen, setIndexOpen] = useState(false);
+  const progress = useScrollProgress();
   const [tab, setTab] = useState<'sections' | 'style'>('style');
   // While customising: how wide to show the book, to check it on smaller screens.
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'phone'>('desktop');
@@ -36,18 +39,17 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   const book = bookOf(client, defaults);
   const download = usePdfDownload(template, client, pairing);
   const { current, jump } = useCurrentSection(sections.map((s) => s.id));
-  const stripRef = useRef<HTMLDivElement>(null);
   const customiseRef = useRef<HTMLButtonElement>(null);
 
-  // Keep the current section's chip in view in the contents strip.
-  useEffect(() => {
-    const strip = stripRef.current;
-    const chip = strip?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return;
-    strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
-  }, [current]);
 
   // Escape closes the drawer and hands focus back to the button that opened it.
+  useEffect(() => {
+    if (!indexOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIndexOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [indexOpen]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -75,45 +77,8 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
 
   return (
     <div className={`site${open ? ' is-customising' : ''}`}>
-      <aside className="site-toc" aria-label="Contents">
-        <button className="site-back t-small" onClick={onNewClient}>
-          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />Clients
-        </button>
-        <div className="site-name">
-          <h1>{client.name}</h1>
-          <span className="t-small t-muted">Brand guidelines</span>
-        </div>
-        <div className="site-list">
-          <span className="t-small t-muted">Contents</span>
-          <ol className="bb-toc">
-            {sections.map((s, i) => (
-              <li key={s.id}>
-                <button className={`bb-toc-item${current === s.id ? ' is-current' : ''}`} aria-current={current === s.id ? 'true' : undefined} onClick={() => jump(s.id)}>
-                  <span className="bb-toc-num">{two(i + 1)}</span>
-                  <span className="bb-toc-title">{s.title}</span>
-                  <span className="bb-toc-dash" aria-hidden />
-                </button>
-              </li>
-            ))}
-          </ol>
-          <span className="t-small t-muted">{two(sections.length)} sections</span>
-        </div>
-        <span className="bb-saved t-small t-muted site-saved"><Check size={16} strokeWidth={1.75} color="var(--success)" aria-hidden />Saved in this browser</span>
-      </aside>
 
       <main className="site-main" data-device={open ? device : 'desktop'}>
-        {/* Below a laptop: the contents as a row of chips that stays at the top of the page. */}
-        <nav className="site-strip" aria-label="Contents">
-          <button className="site-strip-back" onClick={onNewClient} aria-label="Clients"><ArrowLeft size={18} strokeWidth={1.75} aria-hidden /></button>
-          {/* The chips scroll in their own lane, which stops short of the floating tools. */}
-          <div className="site-strip-chips" ref={stripRef}>
-            {sections.map((s, i) => (
-              <button key={s.id} className={`bb-chip${current === s.id ? ' is-current' : ''}`} aria-current={current === s.id ? 'true' : undefined} onClick={() => jump(s.id)}>
-                <span className="bb-toc-num">{two(i + 1)}</span>{s.title}
-              </button>
-            ))}
-          </div>
-        </nav>
         <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets}
           edit={open ? (key, field, value) => onChange(setSectionText(client, defaults, key, field, value)) : undefined}
           tools={open ? (section, i, count) => (
@@ -138,19 +103,62 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
           ) : undefined} />
       </main>
 
-      {/* The designer's tools: one small bar that floats over the page. */}
-      <div className="site-bar" role="toolbar" aria-label="Brand book tools">
-        <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" onClick={() => setOpen((o) => !o)}>
-          <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden />Customise
+      {/* The top bar: the client, where you are in the book, and the tools. The section name opens the index. */}
+      <header className="site-top">
+        <button className="site-top-back" onClick={onNewClient} aria-label="All clients" title="All clients">
+          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden />
         </button>
-        <button className="site-bar-btn" disabled title="Share links come with accounts">
-          <Link2 size={16} strokeWidth={1.75} aria-hidden />Share
+        <span className="site-top-client">{client.name}</span>
+        <span className="site-top-sep" aria-hidden>/</span>
+        <button className={`site-top-where${indexOpen ? ' is-on' : ''}`} aria-expanded={indexOpen} aria-controls="book-index" onClick={() => setIndexOpen((o) => !o)}>
+          <span className="site-top-num">{two(Math.max(1, sections.findIndex((s) => s.id === current) + 1))}</span>
+          <span className="site-top-title">{sections.find((s) => s.id === current)?.title ?? sections[0]?.title}</span>
+          <ChevronDown size={16} strokeWidth={1.75} aria-hidden className="site-top-chev" />
         </button>
-        <button className="site-bar-btn is-primary" onClick={download.start} disabled={download.busy} aria-live="polite">
-          {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
-          <span>{download.busy ? 'Getting your files ready…' : 'Download PDF'}</span>
-        </button>
-      </div>
+        <div className="site-top-tools" role="toolbar" aria-label="Brand book tools">
+          <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" onClick={() => { setIndexOpen(false); setOpen((o) => !o); }}>
+            <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
+          </button>
+          <button className="site-bar-btn" disabled title="Share links come with accounts">
+            <Link2 size={16} strokeWidth={1.75} aria-hidden /><span>Share</span>
+          </button>
+          <button className="site-bar-btn is-primary" onClick={download.start} disabled={download.busy} aria-live="polite">
+            {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
+            <span>{download.busy ? 'Getting your files ready…' : 'Download PDF'}</span>
+          </button>
+        </div>
+        <span className="site-top-progress" aria-hidden style={{ transform: `scaleX(${progress})` }} />
+      </header>
+
+      {/* The index: every section, large, with a small preview of each. */}
+      {indexOpen && (
+        <div id="book-index" className="site-index" role="dialog" aria-modal="true" aria-label="Index">
+          <div className="site-index-head">
+            <div>
+              <span className="t-label t-muted">Index</span>
+              <h2 className="site-index-name">{client.name}</h2>
+            </div>
+            <button className="btn-icon" aria-label="Close index" onClick={() => setIndexOpen(false)} autoFocus>
+              <X size={20} strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
+          <ol className="site-index-grid">
+            {visible.map((s, i) => (
+              <li key={s.key}>
+                <button className={`site-index-card${current === s.key ? ' is-current' : ''}`} onClick={() => { setIndexOpen(false); jump(s.key); }}>
+                  <IndexPreview type={s.type} client={client} pairing={pairing} />
+                  <span className="site-index-label">
+                    <span className="site-top-num">{two(i + 1)}</span>
+                    <span className="site-index-title">{s.title}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <span className="bb-saved t-small t-muted"><Check size={16} strokeWidth={1.75} color="var(--success)" aria-hidden />Saved in this browser</span>
+        </div>
+      )}
+
       {download.failed && <p className="t-small site-error" role="alert">The download didn't finish. Try again.</p>}
 
       {/* Customise: the controls, in a drawer over the page so every change shows as it happens. */}
@@ -514,4 +522,65 @@ function SectionLibrary({ client, defaults, onPick, onClose }: {
       })}
     </div>
   );
+}
+
+/** How far through the book the reader is, from 0 to 1. */
+function useScrollProgress() {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setP(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
+  return p;
+}
+
+/** A small picture of what a section holds, for the index. Drawn in the client's colours and fonts. */
+function IndexPreview({ type, client, pairing }: { type: SectionType; client: Client; pairing: Pairing }) {
+  const primary = client.colours[0]?.hex ?? client.dark;
+  const head = { fontFamily: pairing.heading.family, fontWeight: pairing.heading.weight };
+  const logo = (h: number) => <LogoMark logo={client.logo} height={h} />;
+  const box = (bg: string, children?: ReactNode, edge = false) => (
+    <span className="ip" style={{ background: bg, boxShadow: edge ? 'inset 0 0 0 1px var(--line)' : undefined }}>{children}</span>
+  );
+  const light = client.logo.tone === 'light' ? client.dark : client.light;
+  switch (type) {
+    case 'introduction':
+      return box(primary, <span className="ip-name" style={{ ...head, color: textOn(primary, client.light, client.dark) }}>{client.name}</span>);
+    case 'logo':
+      return box(light, logo(40), true);
+    case 'misuse':
+      return box(light, <span style={{ transform: 'scaleX(1.6) rotate(-8deg)', display: 'inline-flex' }}>{logo(30)}</span>, true);
+    case 'colour':
+      return (
+        <span className="ip ip-row">
+          {[...client.colours.map((k) => k.hex), client.light, client.dark].map((hex, i) => (
+            <span key={i} style={{ flex: i === 0 ? 3 : 1, background: hex, boxShadow: hex === client.light ? 'inset 0 0 0 1px var(--line)' : undefined }} />
+          ))}
+        </span>
+      );
+    case 'typography':
+      return box(client.light, <span style={{ ...head, fontSize: 44, lineHeight: 1, color: client.dark }}>Aa</span>, true);
+    case 'motion':
+      return box(client.light, (
+        <svg viewBox="0 0 100 60" width="70%" aria-hidden><path d="M5 55 C 40 55, 45 5, 95 5" fill="none" stroke={primary} strokeWidth="3" /></svg>
+      ), true);
+    case 'statement':
+      return box(client.dark, <span style={{ ...head, color: client.light, fontSize: 20, lineHeight: 1.1, padding: '0 14%' }}>“ ”</span>);
+    case 'principles':
+      return box(client.light, <span style={{ ...head, color: primary, fontSize: 22, letterSpacing: '0.1em' }}>01 02 03</span>, true);
+    case 'voice':
+      return box(client.light, <span style={{ ...head, color: client.dark, fontSize: 18 }}>Clear, <s style={{ opacity: 0.5 }}>cold</s></span>, true);
+    case 'applications':
+      return box(client.light, <span className="ip-card" style={{ background: client.dark }}><span style={{ background: primary }} /></span>, true);
+    case 'assets':
+      return box(client.light, <FileDown size={30} strokeWidth={1.5} color={client.dark} aria-hidden />, true);
+    default:
+      return box(client.light, <span className="ip-lines"><span /><span /><span /></span>, true);
+  }
 }
