@@ -64,3 +64,16 @@
 /* A row of tiles that runs past the edge and scrolls sideways. */
 .wb-scroll-row { display: flex; gap: var(--bw-gutter); overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .wb-scroll-row::-webkit-scrollbar { display: none; }
+
+/* Motion: the logo stage, the curve demo, and the style picker while customising. */
+.wb-anim-logo svg { width: 100%; height: 100%; display: block; }
+.wb-replay { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; opacity: 0.7; padding: 6px 8px; }
+.wb-replay:hover { opacity: 1; }
+.wb-ease-track { position: relative; height: 2px; border-radius: 2px; margin: 10px 0; }
+.wb-ease-track span { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; animation: wb-ease var(--ms) var(--ease) infinite alternate; }
+@keyframes wb-ease { from { left: 0; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .wb-ease-track span { animation: none; left: 100%; } }
+.wb-presets { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: var(--bb-space-m); border-radius: 999px; background: #18181B; font: 500 13px/1 'Inter', system-ui, sans-serif; }
+.wb-presets button { border: 0; background: none; color: #A1A1A6; padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; }
+.wb-presets button:hover { color: #FFFFFF; }
+.wb-presets button.is-on { background: #FFFFFF; color: #18181B; }

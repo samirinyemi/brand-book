@@ -276,6 +276,9 @@ export function colourShares(client: Client, pr: TemplateTokens['proportions']) 
   return out;
 }
 
+/** While customising: saves a field of the section being drawn. Null when reading. */
+export function useEditing() { return useContext(EditContext); }
+
 const EditContext = createContext<{ editing: boolean; save: (field: string, value: string) => void } | null>(null);
 
 /**

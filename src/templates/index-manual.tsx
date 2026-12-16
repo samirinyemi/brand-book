@@ -1233,7 +1233,7 @@ export const indexManual: Template = {
       assets: WebAssets,
       ...extraSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
     },
-    book: ['introduction', 'logo', 'colour', 'typography', 'applications', 'assets'],
+    book: ['introduction', 'logo', 'misuse', 'colour', 'typography', 'motion', 'applications', 'assets'],
   },
 };
 

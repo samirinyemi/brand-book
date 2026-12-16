@@ -16,6 +16,7 @@ export type SectionType =
   | 'principles'
   | 'voice'
   | 'misuse'
+  | 'motion'
   | 'text';
 
 export interface SectionLayout {
@@ -76,6 +77,15 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'scale', name: 'Scale', hint: 'The sizes first, each set in its real size.' },
     ],
   },
+  motion: {
+    title: 'Motion', group: 'Foundations',
+    blurb: 'The logo animated, and the curves and timings for anything that moves.',
+    layouts: [
+      { id: 'draw', name: 'Draw in', hint: 'The logo is drawn line by line, then filled.' },
+      { id: 'rise', name: 'Rise', hint: 'The logo rises and settles into place.' },
+      { id: 'build', name: 'Build', hint: 'The logo builds up piece by piece.' },
+    ],
+  },
   applications: { title: 'Applications', group: 'Foundations', blurb: 'The brand at work: a business card and social posts.' },
   statement: {
     title: 'Statement', group: 'Words',
@@ -117,7 +127,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
 };
 
 /** The order kinds appear in the section library. */
-export const LIBRARY: SectionType[] = ['statement', 'principles', 'voice', 'text', 'logo', 'misuse', 'colour', 'typography', 'applications', 'introduction', 'assets'];
+export const LIBRARY: SectionType[] = ['statement', 'principles', 'voice', 'text', 'logo', 'misuse', 'colour', 'typography', 'motion', 'applications', 'introduction', 'assets'];
 
 /** One section in a client's book, as saved. */
 export interface BookSection {

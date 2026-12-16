@@ -1178,6 +1178,6 @@ export const studio: Template = {
       assets: WebAssets,
       ...extraSections({ Frame: WebFrame, rule: `1px solid ${v('rule')}`, misuse: tokens.misuse }),
     },
-    book: ['introduction', 'logo', 'colour', 'typography', 'applications', 'assets'],
+    book: ['introduction', 'logo', 'misuse', 'colour', 'typography', 'motion', 'applications', 'assets'],
   },
 };

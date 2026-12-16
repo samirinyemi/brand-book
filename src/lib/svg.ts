@@ -111,3 +111,29 @@ export async function logoTone(svg: string): Promise<'light' | 'dark'> {
 export function svgDataUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
+
+/**
+ * The logo as markup to put in the page, for animating its shapes. Cleaned
+ * again on the way in: no scripts, no outside links, no event handlers.
+ */
+export function inlineSvg(svg: string): string {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const root = doc.documentElement;
+  if (doc.querySelector('parsererror') || root.tagName.toLowerCase() !== 'svg') return '';
+  root.querySelectorAll('script, foreignObject, iframe, a, image, use[href^="http"]').forEach((n) => n.remove());
+  root.querySelectorAll('*').forEach((el) => {
+    for (const attr of [...el.attributes]) {
+      const name = attr.name.toLowerCase();
+      const value = attr.value.trim().toLowerCase();
+      if (name.startsWith('on')) el.removeAttribute(attr.name);
+      else if ((name === 'href' || name === 'xlink:href') && !value.startsWith('#')) el.removeAttribute(attr.name);
+      else if (value.includes('javascript:')) el.removeAttribute(attr.name);
+    }
+  });
+  for (const attr of [...root.attributes]) if (attr.name.toLowerCase().startsWith('on')) root.removeAttribute(attr.name);
+  root.removeAttribute('width');
+  root.removeAttribute('height');
+  root.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  root.setAttribute('aria-hidden', 'true');
+  return new XMLSerializer().serializeToString(root);
+}

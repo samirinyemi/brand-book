@@ -1,9 +1,12 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Copy, RotateCcw, X } from 'lucide-react';
+import type { Logo } from '../lib/client';
+import { bezierCss, motionCss, motionStyle, MOTION_STYLES, type Bezier, type MotionStyle } from '../lib/motion';
+import { inlineSvg } from '../lib/svg';
 import type { SectionType } from '../lib/sections';
 import type { WebSection, WebSectionProps, WebTokens } from '../templates/types';
 import { bookColours } from './book';
-import { Editable, FitLogo } from './web';
+import { Editable, FitLogo, useCopy, useEditing } from './web';
 
 /**
  * The sections a designer can add to any book: a statement, principles,
@@ -40,7 +43,7 @@ const cell = (n: number, start?: number, style?: CSSProperties) => ({
 });
 const statementSize = 'clamp(30px, 5.2cqi, 76px)';
 
-export function extraSections(skin: Skin): Record<Extract<SectionType, 'statement' | 'principles' | 'voice' | 'misuse' | 'text'>, WebSection> {
+export function extraSections(skin: Skin): Record<Extract<SectionType, 'statement' | 'principles' | 'voice' | 'misuse' | 'motion' | 'text'>, WebSection> {
   const { Frame, rule } = skin;
 
   function Statement(props: WebSectionProps) {
@@ -234,5 +237,153 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
     );
   }
 
-  return { statement: Statement, principles: Principles, voice: Voice, misuse: Misuse, text: Text };
+  function Motion(props: WebSectionProps) {
+    const { client, section } = props;
+    const editing = useEditing();
+    const style = motionStyle(section.text?.preset);
+    const { copied, copy } = useCopy();
+    const onDark = client.logo.tone === 'light';
+    const c = bookColours(client);
+    const moves: { label: string; use: string; b: Bezier; ms: number }[] = [
+      { label: 'Enter', use: 'Things arriving on screen', b: style.ease.enter, ms: style.ms.ui },
+      { label: 'Move', use: 'Things moving from place to place', b: style.ease.move, ms: style.ms.ui },
+      { label: 'Exit', use: 'Things leaving the screen', b: style.ease.exit, ms: Math.round(style.ms.ui * 0.8) },
+    ];
+    return (
+      <Frame {...props} intro={`How ${client.name} moves. ${style.name}: ${style.feel}`}>
+        {editing && (
+          <div className="wb-presets" role="radiogroup" aria-label="Motion style">
+            {MOTION_STYLES.map((m) => (
+              <button key={m.id} role="radio" aria-checked={m.id === style.id} className={m.id === style.id ? 'is-on' : ''} onClick={() => editing.save('preset', m.id)} title={m.feel}>{m.name}</button>
+            ))}
+          </div>
+        )}
+        <AnimatedLogo logo={client.logo} mode={section.layout} motion={style} bg={onDark ? c.dark : c.light} ink={onDark ? c.light : c.dark} edge={!onDark} />
+        <div className="wb-tiles" style={{ '--cols': 3, marginTop: 'clamp(32px, 5cqi, 56px)' } as CSSProperties}>
+          {moves.map((k) => {
+            const css = bezierCss(k.b);
+            return (
+              <div key={k.label} style={{ borderTop: rule, paddingTop: 'var(--bb-space-s)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', minWidth: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1em' }}>
+                  <span style={wHead('heading')}>{k.label}</span>
+                  <span style={{ ...wText('small'), color: v('muted') }}>{k.ms} ms</span>
+                </div>
+                <EaseCurve b={k.b} ms={k.ms} />
+                <span style={{ ...wText('small'), color: v('muted') }}>{k.use}</span>
+                <button className="wb-copy" onClick={() => copy(css, k.label)} aria-label={`Copy ${k.label} curve, ${css}`}
+                  style={{ ...wText('small'), display: 'flex', alignItems: 'center', gap: '0.5em', background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'copy', textAlign: 'left', minWidth: 0 }}>
+                  <Copy size={13} strokeWidth={1.75} aria-hidden style={{ flex: 'none' }} />
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copied === k.label ? 'Copied' : css}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ marginTop: 'clamp(32px, 5cqi, 56px)', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 'var(--bb-space-m)', borderTop: rule, paddingTop: 'var(--bb-space-s)' }}>
+          <div className="wb-tiles" data-keep="" style={{ '--cols': 4, flex: '1 1 420px' } as CSSProperties}>
+            {[['Small', style.ms.micro, 'hovers, presses'], ['Interface', style.ms.ui, 'menus, panels'], ['Reveal', style.ms.reveal, 'pages, the logo'], ['Stagger', style.ms.stagger, 'between items']].map(([k, ms, use]) => (
+              <div key={k as string} style={{ minWidth: 0 }}>
+                <div style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.3)` }}>{ms}<span style={{ ...wText('small'), color: v('muted') }}> ms</span></div>
+                <div style={wLabel}>{k}</div>
+                <div style={{ ...wText('small'), color: v('muted') }}>{use}</div>
+              </div>
+            ))}
+          </div>
+          <button className="wb-copy" onClick={() => copy(motionCss(style), 'css')}
+            style={{ ...wText('small'), display: 'inline-flex', alignItems: 'center', gap: '0.5em', border: `1px solid ${v('rule')}`, borderRadius: 999, padding: '10px 16px', background: 'none', color: 'inherit', font: 'inherit', cursor: 'copy' }}>
+            <Copy size={14} strokeWidth={1.75} aria-hidden />{copied === 'css' ? 'Copied' : 'Copy as CSS'}
+          </button>
+        </div>
+        <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
+      </Frame>
+    );
+  }
+
+  return { statement: Statement, principles: Principles, voice: Voice, misuse: Misuse, motion: Motion, text: Text };
+}
+
+/**
+ * The client's logo, animated from its own shapes: drawn line by line and
+ * filled, risen into place, or built up piece by piece. It plays when it
+ * comes into view and again on Replay. With reduced motion it stays still.
+ */
+function AnimatedLogo({ logo, mode, motion, bg, ink, edge }: { logo: Logo; mode: string; motion: MotionStyle; bg: string; ink: string; edge: boolean }) {
+  const markup = useMemo(() => inlineSvg(logo.svg), [logo.svg]);
+  const box = useRef<HTMLDivElement>(null);
+  const [run, setRun] = useState(0);
+  const [seen, setSeen] = useState(false);
+
+  // Play the first time the logo comes into view.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); setRun((r) => r + 1); } }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+
+  useLayoutEffect(() => {
+    const svg = box.current?.querySelector('svg');
+    if (!svg || !run) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const shapes = [...svg.querySelectorAll<SVGGeometryElement>('path, rect, circle, ellipse, polygon, polyline, line')];
+    const vb = svg.viewBox.baseVal;
+    const ease = bezierCss(motion.ease.enter);
+    const { reveal, stagger } = motion.ms;
+    const anims: Animation[] = [];
+    if (mode === 'rise') {
+      anims.push(svg.animate([{ opacity: 0, transform: 'translateY(6%) scale(0.92)' }, { opacity: 1, transform: 'none' }], { duration: reveal, easing: ease, fill: 'both' }));
+    } else if (mode === 'build') {
+      shapes.forEach((el, i) => {
+        el.style.transformBox = 'fill-box';
+        el.style.transformOrigin = 'center';
+        anims.push(el.animate([{ opacity: 0, transform: 'translateY(30%) scale(0.8)' }, { opacity: 1, transform: 'none' }], { duration: reveal * 0.7, delay: i * stagger * 1.4, easing: ease, fill: 'both' }));
+      });
+    } else {
+      const sw = Math.max(vb.width || 100, vb.height || 100) * 0.006;
+      shapes.forEach((el, i) => {
+        let len = 0;
+        try { len = el.getTotalLength(); } catch { len = 0; }
+        if (!len) return;
+        const cs = getComputedStyle(el);
+        const ink = cs.fill && cs.fill !== 'none' ? cs.fill : cs.stroke;
+        el.style.stroke = ink;
+        el.style.strokeWidth = String(Number(cs.strokeWidth) > 0 && cs.stroke !== 'none' ? cs.strokeWidth : sw);
+        el.style.strokeDasharray = String(len);
+        const delay = i * stagger;
+        anims.push(el.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: reveal * 1.4, delay, easing: ease, fill: 'both' }));
+        anims.push(el.animate([{ fillOpacity: 0 }, { fillOpacity: 0, offset: 0.55 }, { fillOpacity: 1 }], { duration: reveal * 2, delay, easing: 'linear', fill: 'both' }));
+      });
+    }
+    return () => anims.forEach((a) => a.cancel());
+  }, [run, mode, motion, markup]);
+
+  return (
+    <div ref={box} style={{ position: 'relative', aspectRatio: '16 / 8', background: bg, borderRadius: w('radius'), display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+      {/* A fresh copy for each play, so no step of the last one is left behind. */}
+      <div key={`${run}-${mode}-${motion.id}`} className="wb-anim-logo" style={{ width: '46%', height: '42%' }} dangerouslySetInnerHTML={{ __html: markup }} />
+      <button className="wb-replay" onClick={() => setRun((r) => r + 1)} style={{ ...wText('small'), color: ink }}>
+        <RotateCcw size={14} strokeWidth={1.75} aria-hidden />Replay
+      </button>
+    </div>
+  );
+}
+
+/** An easing curve drawn as a line, with a dot that moves along a track using it. */
+function EaseCurve({ b, ms }: { b: Bezier; ms: number }) {
+  const [x1, y1, x2, y2] = b;
+  const y = (n: number) => 110 - n * 100;
+  const d = `M 10 ${y(0)} C ${10 + x1 * 100} ${y(y1)}, ${10 + x2 * 100} ${y(y2)}, 110 ${y(1)}`;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
+      <svg viewBox="0 -40 120 200" style={{ width: '100%', height: 'clamp(110px, 14cqi, 160px)', overflow: 'visible' }} aria-hidden>
+        <line x1="10" y1={y(0)} x2="110" y2={y(0)} stroke={v('rule')} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line x1="10" y1={y(1)} x2="110" y2={y(1)} stroke={v('rule')} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <path d={d} fill="none" stroke={v('primary-ink')} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="wb-ease-track" style={{ '--ease': bezierCss(b), '--ms': `${Math.max(ms * 3, 600)}ms`, background: v('rule') } as CSSProperties}>
+        <span style={{ background: v('primary-ink') }} />
+      </div>
+    </div>
+  );
 }
