@@ -1,0 +1,109 @@
+/* The app's own look: docs/06-design-system.md. Not the brand book pages. */
+:root {
+  --canvas: #EDEDEA;
+  --surface: #FFFFFF;
+  --surface-sunken: #F5F5F3;
+  --ink: #18181B;
+  --ink-hover: #2A2A2E;
+  --ink-muted: #65656B;
+  --ink-on-dark: #FFFFFF;
+  --ink-on-dark-muted: #A1A1A6;
+  --line: #E2E2DF;
+  --accent: #D4F25C;
+  --success: #1E7F43;
+  --error: #C93A3A;
+  --warning: #B25A12;
+
+  --font-heading: 'Geist Sans', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-label: 'Geist Mono', ui-monospace, monospace;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 999px;
+  --shadow-float: 0 8px 24px rgba(24, 24, 27, 0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Hide every scroll bar. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+html, body, #root { margin: 0; min-height: 100%; }
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Type */
+.t-display { font-family: var(--font-heading); font-weight: 500; font-size: 56px; line-height: 60px; letter-spacing: -0.03em; }
+.t-title { font-family: var(--font-heading); font-weight: 500; font-size: 32px; line-height: 38px; letter-spacing: -0.02em; margin: 0; }
+.t-heading { font-family: var(--font-heading); font-weight: 600; font-size: 20px; line-height: 26px; letter-spacing: -0.01em; margin: 0; }
+.t-body { font-size: 15px; line-height: 22px; }
+.t-small { font-size: 13px; line-height: 18px; }
+.t-muted { color: var(--ink-muted); }
+.t-label {
+  font-family: var(--font-label); font-weight: 500; font-size: 11px; line-height: 14px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+@media (max-width: 767px) {
+  .t-display { font-size: 40px; line-height: 44px; }
+  .t-title { font-size: 26px; line-height: 32px; }
+  .t-heading { font-size: 18px; line-height: 24px; }
+}
+
+/* Buttons */
+.btn {
+  height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius-pill);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--font-body); font-size: 15px; font-weight: 500; line-height: 22px;
+  white-space: nowrap; transition: transform 100ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+.btn-primary { background: var(--ink); color: #FFFFFF; }
+.btn-primary:hover:not(:disabled) { background: var(--ink-hover); }
+.btn-secondary { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-secondary:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--ink); }
+.btn-quiet { background: transparent; color: var(--ink); }
+.btn-quiet:hover:not(:disabled) { background: var(--surface-sunken); }
+.btn-pro { background: var(--accent); color: var(--ink); }
+.btn-icon {
+  width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-pill);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); color: var(--ink);
+}
+.btn-icon:hover { background: var(--surface-sunken); }
+
+/* Inputs */
+.field { display: flex; flex-direction: column; gap: 8px; }
+.input {
+  height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-pill);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px; width: 100%;
+}
+.input:hover { box-shadow: inset 0 0 0 1px var(--ink-muted); }
+.input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+
+.spin { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}

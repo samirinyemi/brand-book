@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+.vercel
+.env*
+
+# Screenshots of other designers' work, kept local only
+Image references./

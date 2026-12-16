@@ -1,0 +1,225 @@
+/* ---------- New client ---------- */
+.nc {
+  min-height: 100vh; padding: var(--space-8) var(--space-4);
+  display: flex; align-items: center; justify-content: center;
+}
+.nc-card {
+  width: 100%; max-width: 560px; background: var(--surface); border-radius: var(--radius-lg);
+  padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-6);
+}
+.nc-back { align-self: flex-start; margin: calc(var(--space-2) * -1) 0 0 calc(var(--space-3) * -1); }
+.nc-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.nc-drop {
+  width: 100%; min-height: 200px; border: 0; border-radius: var(--radius-md);
+  background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--line);
+  display: flex; align-items: center; justify-content: center; padding: var(--space-6);
+  transition: box-shadow 120ms ease;
+}
+.nc-drop:hover, .nc-drop.is-over { box-shadow: inset 0 0 0 1px var(--ink); }
+.nc-drop.is-error { box-shadow: inset 0 0 0 1px var(--error); }
+.nc-drop-inner { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; max-width: 100%; }
+.nc-preview { display: flex; align-items: center; justify-content: center; max-width: 100%; height: 88px; margin-bottom: var(--space-2); }
+.nc-preview.is-dark { height: auto; padding: var(--space-4) var(--space-6); border-radius: var(--radius-md); background: var(--ink); }
+.nc-error { color: var(--error); margin: 0; }
+.nc-actions { display: flex; justify-content: flex-end; }
+@media (max-width: 767px) {
+  .nc { align-items: flex-start; padding: var(--space-4); }
+  .nc-card { padding: var(--space-6); }
+}
+
+/* ---------- Brand book ---------- */
+/*
+ * Four layouts, all from docs/06-design-system.md section 7:
+ * laptop (1280 and up) and landscape tablet (1024 to 1279) fit the window, and only
+ * the panel scrolls; portrait tablet (768 to 1023) keeps the page in view and scrolls
+ * the controls under it; phone (under 768) stacks everything and scrolls as one.
+ */
+.bb {
+  min-height: 100vh; padding: var(--space-4);
+  display: grid; gap: var(--space-4); align-items: stretch;
+  grid-template-columns: 72px minmax(0, 1fr) minmax(320px, 380px);
+  grid-template-areas: "rail main panel";
+}
+.bb-rail {
+  grid-area: rail; background: var(--ink); border-radius: var(--radius-lg); padding: var(--space-4) 0;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+}
+.bb-rail-name { display: none; }
+.bb-mark {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-heading); font-weight: 600; font-size: 18px;
+}
+.bb-rail-gap { height: var(--space-4); }
+.bb-rail-btn {
+  width: 40px; height: 40px; border: 0; border-radius: var(--radius-pill);
+  background: var(--ink-hover); color: var(--ink-on-dark-muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.bb-rail-btn:hover { color: var(--ink-on-dark); }
+.bb-rail-btn.is-current { background: var(--accent); color: var(--ink); }
+.bb-rail-btn:focus-visible { outline-color: var(--ink-on-dark); }
+
+.bb-main { grid-area: main; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.bb-header {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: var(--space-4); padding: var(--space-2) var(--space-2) 0;
+}
+.bb-header-title { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.bb-crumb { align-self: flex-start; border: 0; background: none; padding: 0; color: var(--ink-muted); }
+.bb-crumb:hover { color: var(--ink); text-decoration: underline; }
+.bb-title-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.bb-title-row h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-saved { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; }
+.bb-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+.bb-download-error { color: var(--error); margin: 0; padding: 0 var(--space-2); }
+.bb-rail-download { display: none; }
+/* Off screen, at full size, while the PDF is made. */
+.bb-export { position: fixed; left: -20000px; top: 0; pointer-events: none; }
+
+.bb-stage {
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--space-4); padding: var(--space-2) 0 var(--space-4); min-width: 0;
+}
+.bb-page-wrap { flex: none; width: 100%; max-width: 760px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
+/* One row that scrolls sideways; centred when it fits. */
+.bb-thumbs {
+  list-style: none; margin: 0; padding: 3px; display: flex; flex-wrap: nowrap; justify-content: safe center;
+  gap: var(--space-3); max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain;
+}
+.bb-thumbs > li { flex: none; }
+.bb-thumb {
+  border: 0; background: none; padding: 0; color: var(--ink-muted);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.bb-thumb-page {
+  display: block; width: 72px; border-radius: 4px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line); pointer-events: none;
+}
+.bb-thumb:hover .bb-thumb-page { box-shadow: 0 0 0 1px var(--ink-muted); }
+.bb-thumb.is-current { color: var(--ink); }
+.bb-thumb.is-current .bb-thumb-page { box-shadow: 0 0 0 2px var(--ink); }
+
+.bb-panel {
+  grid-area: panel; min-width: 0; background: var(--surface); border-radius: var(--radius-lg);
+  padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-6);
+}
+.bb-rule { flex: none; height: 1px; background: var(--line); }
+
+/* Colours and Fonts as two tabs: shown only on a landscape tablet. */
+.bb-tabs {
+  display: none; flex: none; gap: var(--space-1); padding: var(--space-1);
+  background: var(--surface-sunken); border-radius: var(--radius-pill);
+}
+.bb-tab {
+  flex: 1; height: 36px; border: 0; border-radius: var(--radius-pill); background: none;
+  color: var(--ink-muted); font-weight: 500;
+}
+.bb-tab:hover { color: var(--ink); }
+.bb-tab.is-on { background: var(--ink); color: var(--ink-on-dark); }
+
+/* Colours */
+.cc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.cc-note { margin: var(--space-1) 0 var(--space-4); }
+.cc-warn { color: var(--warning); }
+.cc-list { display: flex; flex-direction: column; gap: var(--space-1); }
+.cc-row {
+  display: flex; align-items: center; gap: var(--space-3); height: 52px; padding: 0 var(--space-3);
+  border: 0; border-radius: var(--radius-md); background: var(--surface); text-align: left;
+}
+.cc-row:hover { background: var(--surface-sunken); }
+.cc-row.is-picked { background: var(--surface-sunken); }
+.cc-dot { flex: none; width: 28px; height: 28px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.12); }
+.cc-row.is-picked .cc-dot { box-shadow: inset 0 0 0 2px var(--ink); }
+.cc-name { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-add { align-self: flex-start; margin-top: var(--space-1); }
+.cc-sub { display: block; margin: var(--space-4) 0 var(--space-2); padding-left: var(--space-3); }
+.cc-edit { margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.cc-edit-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.cc-remove { color: var(--ink-muted); }
+.cc-remove:hover { color: var(--error); }
+.cc-pill {
+  height: 44px; padding: 0 6px 0 var(--space-4); border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; gap: var(--space-3);
+}
+.cc-pill:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
+.cc-pill.is-bad { box-shadow: inset 0 0 0 1px var(--error); }
+.cc-pill-label { flex: none; width: 40px; }
+.cc-pill-input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; padding: 0; }
+.cc-hex { font-family: var(--font-label); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+.cc-picker {
+  flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-pill);
+  background: none; cursor: pointer; overflow: hidden;
+}
+.cc-picker::-webkit-color-swatch-wrapper { padding: 0; }
+.cc-picker::-webkit-color-swatch { border: 0; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.12); }
+.cc-picker::-moz-color-swatch { border: 0; border-radius: var(--radius-pill); }
+.cc-bad { color: var(--error); margin: 0; padding-left: var(--space-4); }
+
+/* Fonts */
+.fc-note { margin: var(--space-1) 0 var(--space-4); }
+.fc-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.fc-card {
+  display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4);
+  border: 0; border-radius: var(--radius-md); background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line); text-align: left;
+}
+.fc-card:hover { box-shadow: inset 0 0 0 1px var(--ink-muted); }
+.fc-card.is-picked { box-shadow: inset 0 0 0 2px var(--ink); }
+.fc-aa { flex: none; width: 48px; font-size: 32px; line-height: 1; }
+.fc-names { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fc-name { font-weight: 500; }
+
+/* Laptop and landscape tablet: the screen fits the window. Only the panel scrolls. */
+@media (min-width: 1024px) {
+  .bb { height: 100vh; height: 100dvh; overflow: hidden; }
+  .bb-rail, .bb-main, .bb-panel { min-height: 0; }
+  .bb-main { overflow-y: auto; }
+  .bb-panel { overflow-y: auto; overscroll-behavior: contain; }
+  /* The page shrinks with a short window, so the thumbnails stay in view. */
+  .bb-page-wrap { width: min(100%, calc((100dvh - 248px) * 1123 / 794)); }
+}
+
+/* Landscape tablet and small laptop: a narrower rail and panel; Colours and Fonts as tabs. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .bb { padding: var(--space-3); gap: var(--space-3); grid-template-columns: 56px minmax(0, 1fr) 300px; }
+  .bb-rail { padding: var(--space-3) 0; }
+  .bb-panel { padding: var(--space-4); gap: var(--space-4); }
+  .bb-tabs { display: flex; }
+  .bb-panel .bb-rule, .bb-section.is-tab-hidden { display: none; }
+}
+
+/* Portrait tablet: a top bar, the page across the width, and the controls side by side under it. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .bb {
+    height: 100vh; height: 100dvh; overflow: hidden; padding: var(--space-3); gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "rail" "main" "panel";
+  }
+  .bb-rail { flex-direction: row; padding: var(--space-2) var(--space-3); }
+  .bb-rail-gap, .bb-header { display: none; }
+  .bb-rail-name { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; min-width: 0; color: var(--ink-on-dark); padding-right: var(--space-2); }
+  .bb-rail-download { display: inline-flex; flex: none; background: var(--surface); color: var(--ink); }
+  .bb-rail-name strong { font-family: var(--font-heading); font-weight: 600; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bb-stage { padding: 0; gap: var(--space-3); }
+  .bb-page-wrap { max-width: none; width: min(100%, calc((100dvh - 420px) * 1123 / 794)); }
+  .bb-panel {
+    min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: none; padding: 0; border-radius: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start;
+  }
+  .bb-panel .bb-rule { display: none; }
+  .bb-section { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4); }
+}
+
+/* Phone: the rail becomes a row along the top; the panel drops below the page; one scroll. */
+@media (max-width: 767px) {
+  .bb {
+    padding: var(--space-3); gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "rail" "main" "panel";
+  }
+  .bb-rail { flex-direction: row; padding: var(--space-2) var(--space-3); }
+  .bb-rail-gap { display: none; }
+  .bb-panel { padding: var(--space-4); }
+  .bb-header { padding: 0 var(--space-1); }
+  .bb-thumbs { flex-wrap: wrap; justify-content: center; overflow: visible; }
+}
