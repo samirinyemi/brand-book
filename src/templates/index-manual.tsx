@@ -514,6 +514,31 @@ function ColourUsePage(props: PageProps) {
   );
 }
 
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &?!';
+
+function TypePage(props: PageProps) {
+  const { pairing, client } = props;
+  const row = (role: string, family: string, weight: number, name: string, weights: string, use: string) => (
+    <div style={{ ...grid(9), flex: 1, minHeight: 0, borderTop: heavy, paddingTop: v('space-s') }}>
+      <div style={{ ...text('specimen'), gridColumn: 'span 4', fontFamily: family, fontWeight: weight, color: v('primary-ink'), whiteSpace: 'nowrap', overflow: 'hidden' }}>Ag</div>
+      <div style={{ gridColumn: 'span 5', display: 'flex', flexDirection: 'column', gap: v('space-s'), minWidth: 0 }}>
+        <span style={label}>{role}</span>
+        <span style={{ ...text('title'), fontFamily: family, fontWeight: weight }}>{name}</span>
+        <span style={{ ...text('small'), color: v('muted') }}>{weights} · {use}</span>
+        <span style={{ fontFamily: family, fontWeight: weight, ...text('body'), maxWidth: v('measure') }}>{ALPHABET}</span>
+      </div>
+    </div>
+  );
+  return (
+    <Shell {...props} title="Typography" intro={<>{pairing.heading.name} gives {client.name} its voice in headings and big numbers. {pairing.body.name} keeps longer text easy to read.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-m') }}>
+        {row('Headings', v('head'), pairing.heading.weight, pairing.heading.name, `Weight ${pairing.heading.weight}`, 'titles, headlines and numbers')}
+        {row('Body', v('body'), pairing.body.weight, pairing.body.name, `Weights ${pairing.body.weight} and ${pairing.body.strongWeight}`, 'text, captions and labels')}
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -522,6 +547,7 @@ const pageList: PageDef[] = [
   { id: 'misuse', title: 'Wrong ways', section: 'Logo', Page: MisusePage },
   { id: 'colours', title: 'Colour', section: 'Colour', Page: ColoursPage },
   { id: 'colour-use', title: 'Colour in use', section: 'Colour', Page: ColourUsePage },
+  { id: 'typography', title: 'Typography', section: 'Type', Page: TypePage },
 ];
 
 export const indexManual: Template = {
