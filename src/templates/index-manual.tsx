@@ -44,7 +44,7 @@ const tokens: TemplateTokens = {
   misuse: { stretch: 1.8, rotate: 12, hue: 200, shadow: 18 },
   scale: [
     { name: 'Display', font: 'head', size: 96, line: 96, tracking: '-0.05em', use: 'Covers, billboards and big numbers' },
-    { name: 'Headline', font: 'head', size: 64, line: 66, tracking: '-0.04em', use: 'Campaign lines and posters' },
+    { name: 'Headline', font: 'head', size: 64, line: 66, tracking: '-0.04em', use: 'Big headlines' },
     { name: 'Title', font: 'head', size: 40, line: 44, tracking: '-0.03em', use: 'Page and section titles' },
     { name: 'Lead', font: 'body', size: 22, line: 30, tracking: '-0.01em', use: 'Intros that lead into the text' },
     { name: 'Body', font: 'body', size: 15, line: 23, tracking: '0', use: 'Running text, from emails to the website' },
@@ -539,6 +539,38 @@ function TypePage(props: PageProps) {
   );
 }
 
+function TypeSizesPage(props: PageProps) {
+  const { client, pairing } = props;
+  return (
+    <Shell {...props} title="Type sizes" intro={<>Seven sizes cover everything. Pick a size by the job it does, and keep to the list so every piece feels related.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderBottom: heavy }}>
+        {tokens.scale.map((row, i) => {
+          const isHead = row.font === 'head';
+          const isLabel = row.name === 'Label';
+          return (
+            <div key={row.name} style={{ ...grid(9), alignItems: 'baseline', borderTop: i === 0 ? heavy : hair, paddingTop: v('space-xs') }}>
+              <span style={{ ...head('heading'), gridColumn: 'span 1', color: v('primary-ink') }}>{row.size}</span>
+              <span style={{ gridColumn: 'span 2', display: 'flex', flexDirection: 'column' }}>
+                <span style={label}>{row.name}</span>
+                <span style={{ ...text('small'), color: v('muted') }}>{isHead ? pairing.heading.name : pairing.body.name} · {row.size}/{row.line}</span>
+              </span>
+              <span style={{
+                gridColumn: 'span 6', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                fontFamily: isHead ? v('head') : v('body'),
+                fontWeight: (isHead ? v('head-weight') : isLabel ? v('body-strong') : v('body-weight')) as unknown as number,
+                fontSize: row.size, lineHeight: `${row.line}px`, letterSpacing: row.tracking,
+                textTransform: isLabel ? 'uppercase' : 'none',
+              }}>
+                {i === 0 ? client.name : row.use}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -548,6 +580,7 @@ const pageList: PageDef[] = [
   { id: 'colours', title: 'Colour', section: 'Colour', Page: ColoursPage },
   { id: 'colour-use', title: 'Colour in use', section: 'Colour', Page: ColourUsePage },
   { id: 'typography', title: 'Typography', section: 'Type', Page: TypePage },
+  { id: 'type-sizes', title: 'Type sizes', section: 'Type', Page: TypeSizesPage },
 ];
 
 export const indexManual: Template = {
