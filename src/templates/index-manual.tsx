@@ -24,7 +24,7 @@ const tokens: TemplateTokens = {
   type: {
     specimen: { size: 200, line: 176, tracking: '-0.05em' },
     display: { size: 120, line: 104, tracking: '-0.05em' },
-    title: { size: 40, line: 42, tracking: '-0.03em' },
+    title: { size: 34, line: 36, tracking: '-0.03em' },
     heading: { size: 20, line: 24, tracking: '-0.01em' },
     body: { size: 13, line: 19, tracking: '0' },
     small: { size: 11, line: 15, tracking: '0' },
@@ -132,6 +132,9 @@ function sections(): { name: string; first: number }[] {
 function Shell({ number, total, title, intro, client, section, children }: PageProps & {
   title: string; intro: ReactNode; children: ReactNode;
 }) {
+  // A long single word shrinks to fit the index column rather than break.
+  const longest = Math.max(...title.split(' ').map((w) => w.length));
+  const fit = longest >= 11 ? 0.82 : 1;
   return (
     <div style={{ position: 'absolute', inset: 0, padding: v('margin'), display: 'flex', flexDirection: 'column', gap: v('space-m') }}>
       <header style={{ ...label, display: 'flex', justifyContent: 'space-between', paddingBottom: v('space-s'), borderBottom: heavy }}>
@@ -143,7 +146,7 @@ function Shell({ number, total, title, intro, client, section, children }: PageP
         <aside style={{ gridColumn: 'span 3', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 0, paddingRight: v('space-s') }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: v('space-s') }}>
             <span style={{ ...head('display'), color: v('primary-ink') }}>{two(number)}</span>
-            <h2 style={{ ...head('title'), overflowWrap: 'break-word' }}>{title}</h2>
+            <h2 lang="en" style={{ ...head('title'), fontSize: `calc(${v('t-title-size')} * ${fit})`, lineHeight: `calc(${v('t-title-line')} * ${fit})`, hyphens: 'auto', overflowWrap: 'break-word' }}>{title}</h2>
             <p style={{ margin: 0, color: v('muted'), maxWidth: v('measure') }}>{intro}</p>
           </div>
           <nav style={{ display: 'flex', flexDirection: 'column' }}>
@@ -266,9 +269,73 @@ function LogoPage(props: PageProps) {
   );
 }
 
+const round1 = (n: number) => String(Math.round(n * 10) / 10);
+
+function ordinal(n: number): string {
+  return ({ 2: 'half', 3: 'third', 4: 'quarter', 5: 'fifth', 6: 'sixth', 8: 'eighth', 10: 'tenth', 12: 'twelfth' } as Record<number, string>)[n] ?? `1/${n}`;
+}
+
+function ConstructionPage(props: PageProps) {
+  const { client } = props;
+  const p = logoPanel(client);
+  const size = fitLogo(client.logo, tokens.logo.construction.width, tokens.logo.construction.height);
+  const u = size.height / tokens.gridUnits;
+  const wide = size.width / u;
+  // The panel fills the content width and most of its height; the notes sit under it.
+  const W = span(9);
+  const H = contentHeight * 0.72;
+  const left = -size.width / 2;
+  const top = -size.height / 2;
+  const xs: number[] = [];
+  for (let x = left - Math.ceil(W / 2 / u) * u; x <= W / 2; x += u) xs.push(x);
+  const ys: number[] = [];
+  for (let y = top - Math.ceil(H / 2 / u) * u; y <= H / 2; y += u) ys.push(y);
+  const gap = 2 * u;
+  const tag = (x: number, y: number, children: ReactNode): ReactNode => (
+    <span style={{ ...label, position: 'absolute', left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)`, transform: 'translate(-50%, -50%)', color: p.strong, background: p.bg, padding: `0 ${tokens.space.xs / 2}px` }}>{children}</span>
+  );
+  return (
+    <Shell {...props} title="Construction" intro={<>The logo sits on a grid of x, where x is one {ordinal(tokens.gridUnits)} of its height. Measure spacing and line things up in x.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-m') }}>
+        <div style={{ ...panel, height: H, flex: 'none', background: p.bg }}>
+          <svg aria-hidden="true" viewBox={`${-W / 2} ${-H / 2} ${W} ${H}`} preserveAspectRatio="xMidYMid slice"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+            <g stroke={p.rule} strokeWidth={1} shapeRendering="crispEdges">
+              {xs.map((x) => <line key={`x${x}`} x1={x} x2={x} y1={-H / 2} y2={H / 2} />)}
+              {ys.map((y) => <line key={`y${y}`} y1={y} y2={y} x1={-W / 2} x2={W / 2} />)}
+            </g>
+            <g stroke={p.strong} strokeWidth={2} fill="none" shapeRendering="crispEdges">
+              <rect x={left} y={top} width={size.width} height={size.height} />
+              <line x1={left} x2={-left} y1={top - gap} y2={top - gap} />
+              <line x1={left} x2={left} y1={top - gap - u / 2} y2={top - gap + u / 2} />
+              <line x1={-left} x2={-left} y1={top - gap - u / 2} y2={top - gap + u / 2} />
+              <line y1={top} y2={-top} x1={left - gap} x2={left - gap} />
+              <line y1={top} y2={top} x1={left - gap - u / 2} x2={left - gap + u / 2} />
+              <line y1={-top} y2={-top} x1={left - gap - u / 2} x2={left - gap + u / 2} />
+            </g>
+            <g stroke={p.strong} strokeWidth={1} shapeRendering="crispEdges" strokeDasharray="2 4">
+              <line x1={-W / 2} x2={W / 2} y1={0} y2={0} />
+              <line y1={-H / 2} y2={H / 2} x1={0} x2={0} />
+            </g>
+          </svg>
+          <LogoMark logo={client.logo} {...size} style={{ position: 'relative' }} />
+          {tag(0, top - gap, <>{round1(wide)}x</>)}
+          {tag(left - gap, 0, <>{tokens.gridUnits}x</>)}
+        </div>
+        <div style={grid(3)}>
+          <Fact title="Proportions">{round1(wide)}x wide by {tokens.gridUnits}x tall, about {round1(size.width / size.height)} to 1. Scale the logo only as a whole.</Fact>
+          <Fact title="The unit x">One {ordinal(tokens.gridUnits)} of the logo's height. With the logo {tokens.minimum.screenPx * 3} pixels tall, x is {round1((tokens.minimum.screenPx * 3) / tokens.gridUnits)} pixels.</Fact>
+          <Fact title="Centre lines">The dotted lines cross at the logo's centre. Line other things up there or on its edges.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
+  { id: 'construction', title: 'Construction', section: 'Logo', Page: ConstructionPage },
 ];
 
 export const indexManual: Template = {
