@@ -1,0 +1,281 @@
+# Brand Book as software: research and plan
+
+16 December 2026, with Vessa added on 17 December. This is research and a plan only. Nothing in it is built yet.
+
+## What you asked for
+
+1. **The left menu does something.** Today it has New client and Brand book. You are already on Brand book, so the menu does nothing useful.
+2. **The book scrolls like software.** You scroll down through every page, instead of clicking thumbnails one at a time. The left menu lists the sections (Logo, Colour, Type and so on), and a section can hold several pages.
+3. **Bigger templates.** About 30 pages each, more for some and fewer for others, based on what good brand books include.
+4. **Edit anything on the page.** Click words to change them, swap images, and move things around.
+5. **Fonts.** Upload your own fonts, and search and use any Google Font.
+6. **Share with a client.** A link the client can open to view the book and download it. You want this last.
+7. **Brand as software.** The brand lives as a product of its own, a "brand operating system", and not just a PDF. It focuses on visuals for now.
+8. **Research first.** What other tools do, and what we can add.
+
+## What the research found
+
+### Brand guidelines have moved from PDFs to live websites
+
+The tools designers already use all publish the brand as a website that stays up to date:
+
+- **Standards** (standards.site): no-code brand guideline websites. You can upload brand typefaces and set type styles. Sharing is by link, with access by email domain, and public sites need no account. It can turn an old PDF into a live site. Pro is $40 a month.
+- **Corebook**: a "brand portal" for in-house teams and outside partners. Its Figma plugin brings frames into the guidelines and creates Figma colour and text styles from them. Fonts can be uploaded or picked from Google Fonts.
+- **Brandpad**: minimal and design-led, with client-ready guidelines. It is popular with studios and freelancers, at about $42 to $50 a month.
+- **Frontify**: the heavyweight for large companies. It has approvals, version control and live guidelines.
+- **Brandy and Bravemar**: one link holds the logos, colours, fonts and guidelines.
+
+**What this means for us:** these tools are for agencies and in-house teams, and they cost $40 a month or more in dollars. None of them builds the book for you from a logo in 15 minutes, and none is priced in naira for a solo freelancer. That gap is ours.
+
+### Vessa (vessa.design): the closest to what you described
+
+Vessa is a small, newer tool (it says 1,740+ designers have signed up). It already does much of the "brand as software" idea, for freelancers. I read its homepage and walked through one of its published guidelines, [VANTA](https://vessa.design/brand/vanta).
+
+**What it does:**
+- **One scrolling page per brand,** at vessa.design/brand/name. A fixed side menu lists nine numbered sections: Introduction, Logo, Color, Typography, Motion, Voice and tone, Moodboard, Applications, Assets. The current section is marked as you scroll. This is the layout you described.
+- **Live, never re-sent.** Edit the page and the client's link updates. You can add a password, and search engines are kept out.
+- **Click to copy.** Click any colour and its hex goes to the clipboard.
+- **Motion is its headline feature.** Each move (Enter, Move) plays on the page with its easing curve. A developer copies the ease and duration as CSS or GSAP. Vessa says no rival has this.
+- **An Assets section:**
+  - every logo version as an SVG, with its file size and dimensions
+  - links to the font files or the foundry
+  - the colours as Adobe swatches (ASE), design-token JSON and CSS variables
+  - approved photos
+  - "Download everything"
+- **AI writes the first draft.** Give it a website or a few sentences, and it reads the colours, fonts and logo from the site, then fills every section.
+- **It works with AI tools.** Vessa is an MCP server, so Claude, Cursor and others can build a guideline: create sections, fill them, upload assets and publish. Every published guideline also ships a `brand.json` that any AI agent can read without logging in.
+- **Fonts:** upload the weights you've licensed, or pick from Google Fonts and Fontshare. The licence is yours to sort out.
+- **No layout work.** "The layout is already done and you fill in fields." There is no spread to build and nothing to export.
+- **Pricing is one payment per brand, never a subscription:**
+  - €19.50 for your own brand
+  - €74.50 + VAT for a client brand, which removes Vessa's name from the page
+  - €590 to have them build it for you, three a month
+  - It showed "50% off for your region" automatically when I visited, and building is free until you publish.
+- **What it leaves out:** no custom domains, and no print-ready PDF book. It is built around the page, and says rivals are built around the download.
+
+**What this means for us:**
+- Vessa owns "the live link with motion and MCP" for freelancers, and it's cheap. If Brand Book just copies it, we come second.
+- **Where we're different, and should stay different:**
+  1. **The book is designed for you from the logo in minutes.** Vessa gives you fields to fill. We give you finished pages: construction, wrong ways, colour in use, mockups of the business card and social posts.
+  2. **A real PDF and PNG book** to send or print. Many clients, especially in Nigeria, still expect a file.
+  3. **Naira pricing and local payment.**
+  4. **Templates with a look of their own,** so books don't all look the same. Vessa's two examples look different from each other, but every Vessa guideline uses the same page structure.
+- **What to borrow,** because it's cheap to build and clearly right:
+  - click to copy colour values
+  - an Assets section with logo SVGs plus colour files (ASE, token JSON, CSS)
+  - a password on the share link
+  - a `brand.json` on every shared book
+  - moving the share link earlier in the order, since that's what clients use day to day
+- **What to think hard about before copying:**
+  - **Motion as a full system.** A logo animation page is enough for us to start with.
+  - **AI-drafted words.** The MVP keeps this out on purpose, so a book doesn't look "AI-made".
+  - **Building an MCP server.** It makes more sense after the share link.
+
+### "Brand intelligence" means the brand is readable by machines
+
+- **Adobe Brand Intelligence** (launched 20 April 2026, inside GenStudio): it learns a company's brand standards from what gets approved and rejected. AI agents can read it, and Adobe is adding it to Photoshop, Illustrator, InDesign and Firefly. It is built for large companies, Xfinity among them.
+- **Frontify and Aprimo** now offer MCP servers, which let AI tools read the guidelines, the usage rules and the approved assets directly. One agency's 2026 ranking puts "AI-ready" guidelines first: Standards, then Frontify.
+- **Canva Brand Assist** checks a design against the brand kit as you work, and flags colours, fonts and logos that are off-brand.
+
+**What this means for us:** the brand book becomes the brand's data: its colours, fonts, logo versions, sizes and rules. The PDF is one way to show that data. A live link, a Figma file, code tokens and a brand check are other ways. That is the "brand operating system" idea, at a size a freelancer can afford.
+
+### What a full brand book includes
+
+Most guides agree on these sections:
+
+- logo, colour (HEX, RGB, CMYK, Pantone, with contrast rules) and typography
+- imagery, icons and graphic elements
+- applications: social posts, slides, emails, the website, print
+- **motion**: the section most books leave out. Discord, Dropbox and Cash App are named as examples that include it.
+
+Voice and tone are optional for a visual book.
+
+### Editing
+
+- **Puck**, an open-source visual editor for React (MIT licence, about 12,900 stars on GitHub), lets people drag ready-made blocks onto a page and saves the page as JSON. It suits us, because our templates are already blocks that read tokens.
+- A free canvas like Figma or Canva, where anything moves anywhere, is a much bigger build. It also lets designers break the grid, which is what keeps the pages from looking like a template.
+
+### Fonts
+
+- **Google Fonts:** its Developer API returns every family in one list, which can be sorted by popularity or trending. It needs a key, and the key must stay on the server. It has no keyword search, so we fetch the list once, keep a copy, and search it ourselves. Google Fonts are open licence, so using them in a PDF is fine.
+- **Uploaded fonts:** the licence is the designer's responsibility. Desktop licences often allow a font in a PDF but not on a website. A client share link displays the font on the web, so the uploader must tick "I have the right to use this font on the web."
+- **Our PDF is a picture of each page,** so the font file itself never goes into the PDF. That is the safest case for licences.
+
+## The idea: one brand, many views
+
+```
+            THE BRAND (the data)
+  logo versions · colours · fonts · sizes · rules · pages
+                     │
+   ┌──────────┬──────┴─────┬───────────┬──────────────┐
+   │          │            │           │              │
+ Editor    PDF / PNG    Client link  Figma & code   Brand check
+(you edit) (download)  (view, later) (later)        (later)
+```
+
+The designer edits the brand once, and every view updates. This keeps the product on its one-line promise, logo to a book you'd send in 15 minutes, while making it something the client keeps using afterwards.
+
+## How each request changes the app
+
+### 1. The left menu becomes the book's contents
+
+- The black side bar keeps its look from the design system and gets a little wider. It lists the sections (Cover, Logo, Colour, Type, Imagery, Applications) and the pages inside each one.
+- Clicking a section scrolls to it. As you scroll, the current section lights up.
+- The app's own links (Clients, New client) move to a small client switcher at the top of the side bar.
+
+### 2. The book scrolls
+
+- All pages sit one under another in a single column, with the panel of controls on the right as now. The thumbnail row goes away, because the menu replaces it.
+- **Each page stays a fixed A4 landscape page.** That way the PDF still matches the screen exactly, and the scroll and the download stay the same thing.
+- On a phone the menu folds into a "Contents" button.
+
+### 3. About 30 pages per template
+
+This page list fits both templates. Each template draws the pages in its own look:
+
+| Section | Pages |
+|---|---|
+| Opening (3) | Cover · Contents · About the brand (story, mission, values) |
+| Logo (9) | Primary logo · Logo versions (full, icon, wordmark) · Construction · Clear space · Minimum sizes · Colour versions · On photos and backgrounds · Wrong ways · Favicon and app icon |
+| Colour (5) | Palette · Primary colour in detail · Tints and shades · Proportions · Accessible pairings |
+| Type (5) | Typefaces · Hierarchy · Type sizes · Type in use · Wrong ways |
+| Imagery and graphics (4) | Photography style · Icons · Graphic elements and patterns · Layout grid |
+| Motion (1) | Logo animation (how the logo enters and leaves) |
+| Applications (6) | Business card · Letterhead and email signature · Social posts · Social stories and avatar · Website hero · Signage or packaging |
+| Close (1) | Contact and downloads |
+
+That makes 34 pages. **Add a page** (already planned for stage 2) lets the designer add or remove any of them, so a small brand can ship 15.
+
+**New pages need photos.** The imagery and application pages need pictures. The rule "logos are SVG only" stays, but photos for those pages can be JPG or PNG. Until the designer adds their own, the pages show tasteful empty frames.
+
+### 4. Edit anything
+
+Done in three steps, each useful on its own:
+
+1. **Click to edit (step A).** Click any words and type. Click any image or logo spot to swap it. Every page gets "Reset to template". Edits are saved per client.
+2. **Blocks (step B).** A page becomes a list of blocks on the 12-column grid: title, text, colour tile, logo, image, stat, do and don't. You can add, delete and reorder blocks, and change how many columns a block spans. Every block still reads the template's tokens, so edits keep the look.
+3. **Move freely (step C).** Drag and resize blocks, snapping to the grid and the spacing tokens. A small "Off grid" switch per block lets a designer break the grid on purpose.
+
+**The big change behind this:** today each page is fixed code. For editing, each page becomes data, a saved description of its blocks, and the template draws it. The templates then define three things: the tokens, the block styles and a starting set of pages. This is the same "tokens plus a list of pages" rule in CLAUDE.md, taken one step further.
+
+### 5. Fonts
+
+- **Google Fonts search:** the font panel gets a search box over all Google Fonts, with filters (serif, sans, display, mono) and the popular ones first. Picking a family loads it and lets you set the heading and body fonts yourself, beyond the ready-made pairings.
+- **Upload a font:** OTF, TTF or WOFF2, with a licence tick box. It is kept with the client's account, so it needs sign-up and cloud storage first.
+- **The PDF waits** until every font on every page has loaded before it captures, as it does now.
+- **A rule to change:** CLAUDE.md says "Bundle every font with the app". It would become: "Every font in a book is fully loaded before it is shown or downloaded. We bundle the template fonts, fetch Google Fonts, and store uploaded fonts with the client."
+
+### 6. Share with a client (last)
+
+- A "Share" button makes a private link. The client sees the scrolling book, can't edit, and can download the PDF and logo files.
+- You can turn the link off at any time.
+- It needs accounts and cloud saving (stage 2), and a small server page that shows only that one book.
+- **Later:** client comments on a page, and approvals.
+
+### 7. Brand intelligence, at a freelancer's size (after sharing)
+
+In order of value:
+
+1. **Export the brand as data.** Colour and type tokens for code (CSS and the W3C design-token JSON), Figma variables, and the logo pack. This builds on the Figma download already planned for Pro.
+2. **Brand check.** The client uploads a post or flyer and gets "these two colours and this font are off-brand". It is visual only, like Canva Brand Assist.
+3. **A brand page AI tools can read.** The client's AI tools, or ours later, can read the brand rules from the share link, as Frontify does with MCP. This is where AI-drafted words could finally fit.
+
+## Where this collides with the current plan
+
+- **Stage 2 is due Friday 18 December:** sign-up, saved clients, Add a page, logo assets, PNG downloads and the watermark. Several new steps need parts of it (uploads need cloud storage, sharing needs accounts), so stage 2 can't just be dropped.
+- **docs/03-mvp.md puts "Clicking on a page to edit any words" in Next.** This plan moves it to the front.
+- **docs/03-mvp.md lists "Layout for phones" as Next.** The scrolling book still has to open on a phone, per CLAUDE.md.
+- **Template 2** is waiting on the `agent/template-2` branch. Phase 1 would build on it, so it should be merged first (once you've looked at it).
+
+## Suggested order
+
+Each phase can go live on its own and is checked like the stages: type check, build, four screen sizes, and the PDF matching the screen.
+
+| Phase | What | Size | Done when |
+|---|---|---|---|
+| 0 | Look at template 2 and merge it | S | Both templates are on the live app |
+| 1 | **Scrolling book and a working side menu** with sections | S–M | Scrolling moves the menu highlight, clicking the menu scrolls to the page, and the PDF is unchanged |
+| 2 | **Pages become data, and click to edit** words and images (step A) | M–L | Edits show on the page and in the PDF, survive a reload, and "Reset to template" works |
+| 3 | **Stage 2 core:** sign-up, saved clients in Supabase, file storage | M | Log out, log in on another browser, and the client and its edits are there |
+| 4 | **The live link** for clients, with an Assets section | M | See the details below this table |
+| 5 | **About 30 pages per template**, built from blocks, plus Add a page | L | Each template has the page list above, every page reads tokens, and nothing is cut off with a long name and five colours |
+| 6 | **Fonts:** Google Fonts search and font upload | M | A font searched or uploaded shows on every page, in the PDF and on the live link |
+| 7 | **Blocks and moving things** (steps B and C) | L | Add, reorder, resize and drag blocks, with snapping and undo |
+| 8 | **Brand intelligence:** Figma export, then brand check | M–L | A test post gets an accurate off-brand report |
+
+**Phase 4 in detail.** The live link includes:
+- the scrolling book, which can't be edited, plus the PDF download
+- an Assets section: logo SVGs, colour files (ASE, token JSON, CSS) and the fonts or links to them
+- click to copy colour values
+- an optional password
+- a `brand.json` file for AI tools
+- a way to turn the link off
+
+It's done when a link opened in a private window shows the book exactly like the editor, the password works, every asset downloads, and turning the link off stops it.
+
+The watermark, PNG downloads, logo assets and Pro in naira still need a place. The logo assets now come with the live link in phase 4. The rest fit right after phase 5, because payment only makes sense once the book is worth paying for. A free book's live link could carry the small "Made with Brand Book" mark, the same way the free PDF does.
+
+**Why this order:**
+- Phase 1 is small, and it fixes the two things you noticed first: the dead menu and the clicking.
+- Phase 2 comes before the 30 pages, because building 60 new pages as fixed code and then converting them all to editable data would mean doing the work twice.
+- Accounts (phase 3) come before uploads and the live link. Uploaded fonts and photos are too big to keep in the browser, and a link needs the book saved online.
+- The live link (phase 4) moved up. It's one of the three things we compete on, and the scrolling book from phase 1 is already most of it.
+
+## Decisions for you
+
+1. **The order.** Does phase 1 replace Friday's stage 2, or does stage 2 ship first as planned?
+2. **Editing depth.** Is step A (edit words and images) enough for launch, with steps B and C later? Or is moving things a must-have now?
+3. **Pages per template.** Is the 34-page list right? What would you cut or add?
+4. **Photos.** Should the empty imagery frames ship as placeholders, or should we offer stock photos? Stock adds cost and licensing.
+5. **Against Vessa. Decided on 17 December:** we compete on all three together: **the designed book, the PDF and the live link.** The book is designed for you from the logo, you download it as a PDF to send or print, and it lives at a link that stays up to date. Vessa has the link but not the designed book or the PDF. Brandpad, Corebook and Standards have neither the automatic design nor naira pricing. Full motion, as Vessa does it, stays out for now; a logo animation page is enough.
+6. **Pricing.** Vessa charges once per brand, and that's a strong pitch to freelancers. Should Pro stay a subscription in naira, or should a one-time price per client also be tested?
+7. **The name.** "Brand Book" fits the PDF. If this grows into a live brand that a client keeps using, the name may need to grow too. There's no need to decide now.
+
+## Prompts for each phase
+
+One prompt per phase, ready to paste into a new session. Each one says what to read, what to build, what not to touch and when to stop. Change the wording if your decisions above change the plan.
+
+**Phase 0: merge template 2**
+> Read CLAUDE.md and AGENT-NOTES.md. Open the `agent/template-2` preview and walk me through the 11 Index pages one by one. After I say yes, open a pull request into main, merge it, and check that the live app shows the Studio / Index switch. Don't change either template.
+
+**Phase 1: scrolling book and a working side menu**
+> Read CLAUDE.md, docs/06-design-system.md and section 1 and 2 of docs/07-brand-os-plan.md. Make the brand book scroll: every page one under another, each still a fixed A4 landscape page. Turn the black side bar into the book's contents: sections with their pages, the current one lit as I scroll, a click scrolls to it. Move Clients and New client into a small switcher at the top. Remove the thumbnail row. On a phone the contents fold into a "Contents" button. The PDF must not change. Stop when it's done and tell me what to check at all four screen sizes.
+
+**Phase 2: pages become data, click to edit**
+> Read CLAUDE.md and section 4 of docs/07-brand-os-plan.md. Change each page from fixed code into saved data that the template draws, without changing how any page looks. Then add step A: click any words on a page to type over them, click an image or logo spot to swap it, and "Reset to template" on each page. Edits save per client and show in the PDF. Do it for both templates. Stop after the first three pages so I can check the editing feels right, then finish the rest.
+
+**Phase 3: accounts and saved clients**
+> Read CLAUDE.md and stage 2 in docs/05-build-plan.md. Add sign-up and log-in with Supabase (email and password, "Confirm email" off), save clients and their page edits in the database, and keep uploaded files in Supabase storage. Move the browser-only client into the account on first log-in. Keys go only into Vercel's settings. Done when I log out, log in on another browser, and my client and its edits are there.
+
+**Phase 4: the live link**
+> Read section 6 and the phase 4 details in docs/07-brand-os-plan.md. Add a Share button that makes a private link to a read-only version of the scrolling book, with the PDF download, an Assets section (logo SVGs, colours as ASE, token JSON and CSS, fonts or links to them), click-to-copy colours, an optional password, a brand.json file, and a way to turn the link off. Check it in a private window against the editor.
+
+**Phase 5: about 30 pages per template**
+> Read section 3 of docs/07-brand-os-plan.md and use the fable-editorial-design skill. Build the 34-page list for Studio, then for Index, as data pages made from blocks that read the template's tokens. Pages that need photos show empty frames until I add my own (JPG or PNG allowed for photos, logos stay SVG only). Add a page lets me add or remove any page. Save and push after each section. Done when nothing is cut off with a long name and five colours, in every font pairing.
+
+**Phase 6: fonts**
+> Read section 5 of docs/07-brand-os-plan.md. Add a Google Fonts search to the font panel (keep the API key on the server, cache the list, filter by serif, sans, display and mono, popular first) and let me set heading and body fonts myself. Add font upload (OTF, TTF, WOFF2) with a "I have the right to use this font on the web" tick box, stored with the client. Update the font rule in CLAUDE.md. Done when a searched and an uploaded font show on every page, in the PDF and on the live link.
+
+**Phase 7: blocks and moving things**
+> Read section 4 of docs/07-brand-os-plan.md. Add steps B and C: add, delete, reorder and resize blocks on the 12-column grid, then drag them, snapping to the grid and the spacing tokens, with an "Off grid" switch per block and undo. Edits must still read the template's tokens. Stop after blocks (step B) so I can check it before dragging (step C).
+
+**Phase 8: brand intelligence**
+> Read section 7 of docs/07-brand-os-plan.md. First export the brand as data: CSS variables, W3C design-token JSON and a Figma-ready file. Then add a brand check: upload a post or flyer and list the colours, fonts and logo uses that are off-brand. Visual only. Done when a test post gets an accurate report.
+
+## Sources
+
+- [Vessa homepage](https://vessa.design) and [the VANTA guideline built with it](https://vessa.design/brand/vanta), read on 17 December 2026
+
+- [Adobe introduces Brand Intelligence (Adobe newsroom)](https://news.adobe.com/news/2026/04/adobe-introduces-brand-intelligence)
+- [Adobe expands AI assistant into creative workflows (SiliconANGLE)](https://siliconangle.com/2026/11/10/adobe-expands-ai-assistant-into-creative-workflows/)
+- [AI-ready brand guidelines software: the 2026 rankings (Matchstic)](https://learn.matchstic.com/ai-ready-brand-guidelines-software-the-2026-rankings)
+- [Brand management software guide (Frontify)](https://www.frontify.com/en/guide/brand-management-software)
+- [Standards features](https://standards.site/features/) and [pricing](https://standards.site/pricing/)
+- [Corebook Figma plugin](https://www.corebook.io/whats-new/figma-plugin-import-brand-guidelines-designs) and [getting started](https://www.corebook.io/brand-stories/getting-started-with-corebook-build-your-first-brand-portal-in-a-few-clicks)
+- [Frontify alternatives (Picflow)](https://picflow.com/blog/frontify-alternatives) and [best brand guidelines software (Brandy)](https://brandyhq.com/blog/best-brand-guidelines-software/)
+- [Canva Brand Assist](https://www.canva.com/help/using-brand-assist/) and [Brand Controls](https://www.canva.com/help/brand-control/)
+- [Google Fonts Developer API](https://developers.google.com/fonts/docs/developer_api)
+- [Desktop font licences (Fontspring)](https://blog.fontspring.com/2014/04/all-about-licenses-desktop-licenses/) and [font licensing FAQ (Adobe)](https://helpx.adobe.com/fonts/using/font-licensing.html)
+- [Puck visual editor (GitHub)](https://www.github.com/measuredco/puck)
+- [Brand guide contents (Adobe)](https://www.adobe.com/creativecloud/business/teams/resources/how-to/brand-guide.html) and [brand guidelines examples, including motion (Vidico)](https://vidico.com/news/brand-guidelines-examples/)
+- [W3C Design Tokens Community Group](https://www.designtokens.org/press-kit/)
