@@ -52,7 +52,7 @@ const tokens: TemplateTokens = {
     { name: 'Label', font: 'body', size: 10, line: 14, tracking: '0.08em', use: 'Labels, tags and index lines' },
   ],
   proportions: { light: 50, primary: 30, secondary: 15, rest: 5 },
-  card: { widthMm: 90, heightMm: 55, padding: 16, name: 15, detail: 8, logo: 26 },
+  card: { widthMm: 90, heightMm: 55, padding: 16, name: 15, detail: 8, logo: 34 },
   post: { square: 1080, storyWidth: 1080, storyHeight: 1920, padding: 72, headline: 150, body: 32, logo: 56 },
   tint: 5,
 };
@@ -571,6 +571,78 @@ function TypeSizesPage(props: PageProps) {
   );
 }
 
+/** Shows something drawn at its own size, scaled to the width it is given on the page. */
+function Scaled({ width, height, display, edge, children }: {
+  width: number; height: number; display: number; edge?: boolean; children: ReactNode;
+}) {
+  const k = display / width;
+  return (
+    <div style={{ width: display, height: height * k, position: 'relative', overflow: 'hidden', flex: 'none' }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width, height, transform: `scale(${k})`, transformOrigin: '0 0' }}>{children}</div>
+      {edge && <div style={{ position: 'absolute', inset: 0, boxShadow: `inset 0 0 0 1px ${v('rule')}`, pointerEvents: 'none' }} />}
+    </div>
+  );
+}
+
+const mmToPx = (mm: number) => (mm * 96) / 25.4;
+const webName = (name: string) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'brand'}.com`;
+
+function BusinessCardPage(props: PageProps) {
+  const { client, pairing } = props;
+  const k = tokens.card;
+  const w = mmToPx(k.widthMm);
+  const h = mmToPx(k.heightMm);
+  const capH = tokens.type.label.line + tokens.space.xs;
+  // Front above back, as large as the content height allows.
+  const display = Math.min(span(5), ((contentHeight - 2 * capH - tokens.space.m) / 2) * (w / h));
+  const site = webName(client.name);
+  const detail: CSSProperties = { fontSize: k.detail, lineHeight: `${k.detail * 1.5}px` };
+  const stripe = k.padding / 2;
+  const front = (
+    <div style={{ width: w, height: h, background: v('dark'), color: v('light'), padding: k.padding, paddingLeft: k.padding + stripe, position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: stripe, background: v('primary') }} />
+      <LogoMark logo={client.logo} {...fitLogo(client.logo, w * 0.5, k.logo)} colour="var(--bb-light)" />
+      <span style={{ ...detail, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{site}</span>
+    </div>
+  );
+  const back = (
+    <div style={{ width: w, height: h, background: v('light'), color: v('dark'), padding: k.padding, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: k.padding }}>
+        <div>
+          <div style={{ fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: k.name, lineHeight: `${k.name * 1.15}px`, letterSpacing: '-0.01em' }}>Name Surname</div>
+          <div style={{ ...detail, color: v('muted') }}>Job title</div>
+        </div>
+        {/* A light logo would vanish on the light back, so it goes Dark there. */}
+        <LogoMark logo={client.logo} {...fitLogo(client.logo, w * 0.25, k.logo * 0.5)} colour={client.logo.tone === 'light' ? 'var(--bb-dark)' : undefined} />
+      </div>
+      <div style={{ ...detail, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: k.padding, borderTop: `1px solid ${v('dark')}`, paddingTop: k.detail }}>
+        <span>+234 800 000 0000</span>
+        <span>hello@{site}</span>
+        <span style={{ color: v('primary-ink') }}>{site}</span>
+      </div>
+    </div>
+  );
+  return (
+    <Shell {...props} title="Business card" intro={<>The card at {k.widthMm} × {k.heightMm} mm, shown larger here. Dark on the front with a strip of {client.colours[0]?.name ?? 'Primary'}; the details sit on the back.</>}>
+      <div style={{ ...grid(9), flex: 1, minHeight: 0 }}>
+        <div style={{ gridColumn: 'span 5', display: 'flex', flexDirection: 'column', gap: v('space-m') }}>
+          {[{ name: 'Front', card: front, edge: false }, { name: 'Back', card: back, edge: true }].map((side) => (
+            <div key={side.name} style={{ display: 'flex', flexDirection: 'column', gap: v('space-xs') }}>
+              <Scaled width={w} height={h} display={display} edge={side.edge}>{side.card}</Scaled>
+              <span style={{ ...label, color: v('muted') }}>{side.name}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{ gridColumn: '7 / span 3', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: v('space-l') }}>
+          <Fact title="Size">{k.widthMm} × {k.heightMm} mm, with 3 mm extra on each side for trimming.</Fact>
+          <Fact title="Type">{pairing.heading.name} for the name, {pairing.body.name} for everything else.</Fact>
+          <Fact title="Logo">One colour in Light on the front; {client.logo.tone === 'light' ? 'Dark' : 'full colour'} on the back.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -581,6 +653,7 @@ const pageList: PageDef[] = [
   { id: 'colour-use', title: 'Colour in use', section: 'Colour', Page: ColourUsePage },
   { id: 'typography', title: 'Typography', section: 'Type', Page: TypePage },
   { id: 'type-sizes', title: 'Type sizes', section: 'Type', Page: TypeSizesPage },
+  { id: 'business-card', title: 'Business card', section: 'Applications', Page: BusinessCardPage },
 ];
 
 export const indexManual: Template = {
