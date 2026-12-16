@@ -6,11 +6,12 @@
  * from each page's place in the list.
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { X } from 'lucide-react';
-import { bookColours, fitLogo, LogoMark } from '../components/book';
-import { cmykLabel, contrast, rgbLabel, textOn } from '../lib/colour';
-import type { BrandColour } from '../lib/client';
-import type { PageProps, Pairing, Template, TemplateTokens } from './types';
+import { Download, X } from 'lucide-react';
+import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
+import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
+import { clearSpaceBox, FitLogo, ScaleBox, useCopy } from '../components/web';
+import type { BrandColour, Client } from '../lib/client';
+import type { PageProps, Pairing, Template, TemplateTokens, WebSectionProps, WebTokens } from './types';
 
 const tokens: TemplateTokens = {
   // A4 landscape at 96 pixels to the inch, so screen and PDF share one layout.
@@ -467,22 +468,7 @@ function rating(ratio: number): string {
 
 function ColourUsePage(props: PageProps) {
   const { client } = props;
-  const c = bookColours(client);
-  const pr = tokens.proportions;
-  const [first, second, ...others] = client.colours;
-  const name = (hex: string) => hex === c.light ? 'Light' : hex === c.dark ? 'Dark' : client.colours.find((k) => k.hex === hex)?.name ?? hex;
-  const parts = [
-    { name: 'Light', hex: c.light, share: pr.light, edge: true },
-    { name: first.name, hex: first.hex, share: pr.primary + (second ? 0 : pr.secondary) },
-    ...(second ? [{ name: second.name, hex: second.hex, share: pr.secondary }] : []),
-    { name: others.length ? 'The rest' : 'Dark', hex: others[0]?.hex ?? c.dark, share: pr.rest },
-  ];
-  const pairs = [
-    { ink: c.dark, bg: c.light, edge: true },
-    { ink: c.onPrimary, bg: c.primary },
-    second ? { ink: c.onSecondary, bg: c.secondary } : { ink: c.light, bg: c.dark },
-    { ink: c.primary, bg: c.light, edge: true },
-  ];
+  const { first, second, parts, pairs, name } = colourUse(client, tokens.proportions);
   return (
     <Shell {...props} title="Colour in use" intro={<>Most of a layout is Light. {first.name} carries the brand{second ? <>, {second.name} supports it</> : null}, and the rest is for small details.</>}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-l') }}>
@@ -562,12 +548,11 @@ function Scaled({ width, height, display, edge, children }: {
 const mmToPx = (mm: number) => (mm * 96) / 25.4;
 const webName = (name: string) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'brand'}.com`;
 
-function BusinessCardPage(props: PageProps) {
-  const { client, pairing } = props;
+/** The business card's two sides, at real size (96 pixels to the inch). The A4 page and the web book both use them. */
+function cardSides(client: Client) {
   const k = tokens.card;
   const w = mmToPx(k.widthMm);
   const h = mmToPx(k.heightMm);
-  const display = span(6);
   const site = webName(client.name);
   const detail: CSSProperties = { fontSize: k.detail, lineHeight: `${k.detail * 1.5}px` };
   const front = (
@@ -592,6 +577,16 @@ function BusinessCardPage(props: PageProps) {
       </div>
     </div>
   );
+  return { w, h, front, back };
+}
+
+function BusinessCardPage(props: PageProps) {
+  const { client, pairing } = props;
+  const k = tokens.card;
+  const w = mmToPx(k.widthMm);
+  const h = mmToPx(k.heightMm);
+  const display = span(6);
+  const { front, back } = cardSides(client);
   return (
     <Shell {...props} title="Business card" intro={<>The card at {k.widthMm} × {k.heightMm} mm, shown larger here. {client.colours[0]?.name ?? 'Primary'} on the front; the details sit on the back.</>}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: v('space-m') }}>
@@ -613,12 +608,9 @@ function BusinessCardPage(props: PageProps) {
   );
 }
 
-function SocialPage(props: PageProps) {
-  const { client, pairing } = props;
+/** The square post and the story, at real size. The A4 page and the web book both use them. */
+function postFrames(client: Client) {
   const k = tokens.post;
-  const capH = tokens.type.label.line + tokens.space.xs;
-  const squareDisplay = contentHeight - capH;
-  const storyDisplay = squareDisplay * (k.storyWidth / k.storyHeight);
   const site = webName(client.name);
   const headline: CSSProperties = { fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: k.headline, lineHeight: 1.02, letterSpacing: '-0.02em', margin: 0 };
   const square = (
@@ -637,6 +629,16 @@ function SocialPage(props: PageProps) {
       <span style={{ alignSelf: 'flex-start', background: v('primary'), color: v('on-primary'), fontSize: k.body, lineHeight: 1, padding: `${k.body * 0.8}px ${k.body * 1.4}px`, borderRadius: k.body * 2 }}>Find out more</span>
     </div>
   );
+  return { square, story };
+}
+
+function SocialPage(props: PageProps) {
+  const { client, pairing } = props;
+  const k = tokens.post;
+  const capH = tokens.type.label.line + tokens.space.xs;
+  const squareDisplay = contentHeight - capH;
+  const storyDisplay = squareDisplay * (k.storyWidth / k.storyHeight);
+  const { square, story } = postFrames(client);
   return (
     <Shell {...props} title="Social posts" intro={<>A square post and a story. The logo sits in a top corner, and the headline is set large in {pairing.heading.name}.</>}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: v('gutter') }}>
@@ -654,6 +656,397 @@ function SocialPage(props: PageProps) {
         </div>
       </div>
     </Shell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The web book: the same content as the pages above, as one scrolling web
+// page. Colours and fonts read the same variables (--bb-*); sizes read the
+// web tokens (--bw-*), which follow the width of the book.
+
+const webTokens: WebTokens = {
+  maxWidth: 1120,
+  pad: 'clamp(20px, 6cqi, 80px)',
+  sectionGap: 'clamp(96px, 14cqi, 200px)',
+  gutter: 'clamp(12px, 2cqi, 24px)',
+  radius: '20px',
+  type: {
+    display: { size: 'clamp(64px, 16cqi, 220px)', line: '0.92', tracking: '-0.04em' },
+    title: { size: 'clamp(52px, 10.5cqi, 140px)', line: '0.98', tracking: '-0.035em' },
+    heading: { size: 'clamp(22px, 2.6cqi, 34px)', line: '1.2', tracking: '-0.01em' },
+    lead: { size: 'clamp(18px, 2cqi, 24px)', line: '1.5', tracking: '0' },
+    body: { size: '16px', line: '1.65', tracking: '0' },
+    small: { size: '13px', line: '1.45', tracking: '0' },
+    label: { size: '11px', line: '1.3', tracking: '0.12em' },
+  },
+};
+
+const w = (name: string) => `var(--bw-${name})`;
+const wText = (kind: keyof WebTokens['type']): CSSProperties => ({
+  fontSize: w(`${kind}-size`),
+  lineHeight: w(`${kind}-line`),
+  letterSpacing: w(`${kind}-tracking`),
+});
+const wHead = (kind: keyof WebTokens['type']): CSSProperties => ({
+  ...wText(kind),
+  fontFamily: v('head'),
+  fontWeight: v('head-weight') as unknown as number,
+  margin: 0,
+});
+const wLabel: CSSProperties = {
+  ...wText('label'),
+  fontFamily: v('body'),
+  fontWeight: v('body-strong') as unknown as number,
+  textTransform: 'uppercase',
+};
+const tile: CSSProperties = {
+  position: 'relative', borderRadius: w('radius'), overflow: 'hidden', minWidth: 0,
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+};
+/** Props for a grid cell that spans n of 12 columns, from column start, once the book is wide enough. */
+const cell = (n: number, start?: number, style?: CSSProperties) => ({
+  'data-span': '',
+  // Always set both, so a cell never takes its parent cell's start.
+  style: { '--span': n, '--start': start ?? 'auto', ...style } as CSSProperties,
+});
+
+/** The opening of every section after the first: a thin rule, the number, a big title and a short line. */
+function WebOpener({ client, number, sections, title, intro }: WebSectionProps & { title: string; intro: ReactNode }) {
+  return (
+    <>
+      <div style={{ ...wText('small'), display: 'flex', justifyContent: 'space-between', gap: w('gutter'), color: v('muted'), borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)' }}>
+        <span>{client.name} · {title}</span>
+        <span>{two(number)} / {two(sections.length)}</span>
+      </div>
+      <span style={{ ...wLabel, color: v('muted'), display: 'block', margin: 'clamp(40px, 7cqi, 88px) 0 var(--bb-space-s)' }}>{two(number)}</span>
+      <h2 style={{ ...wHead('title'), fontSize: `min(${w('title-size')}, ${(92 / (title.length * 0.56)).toFixed(2)}cqi)` }}>{title}</h2>
+      <div className="wb-grid" style={{ marginTop: 'clamp(16px, 2.4cqi, 28px)' }}>
+        <p {...cell(7, undefined, { ...wText('lead'), margin: 0, color: v('muted') })}>{intro}</p>
+      </div>
+    </>
+  );
+}
+
+function WebIntro({ client, sections }: WebSectionProps) {
+  const n = client.name.length;
+  const nameSize = n > 22 ? 0.55 : n > 12 ? 0.75 : 1;
+  const logoH = 'clamp(36px, 6cqi, 64px)';
+  return (
+    <>
+      <div style={{ background: v('primary'), color: v('on-primary') }}>
+        <div className="wb-wrap" style={{ minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column', paddingTop: w('pad'), paddingBottom: w('pad') }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: w('gutter') }}>
+            <div style={{ height: logoH, aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxWidth: '50%' }}>
+              <FitLogo logo={client.logo} colour="var(--bb-on-primary)" />
+            </div>
+            <span style={wLabel}>Brand guidelines</span>
+          </div>
+          <div style={{ flex: 1, minHeight: 'clamp(48px, 10cqi, 140px)' }} />
+          <h1 style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize})`, overflowWrap: 'break-word' }}>{client.name}</h1>
+          <p style={{ ...wText('lead'), margin: 'clamp(16px, 2.4cqi, 28px) 0 0', maxWidth: '34em' }}>
+            The {client.name} logo, colours and type, and how to use them.
+          </p>
+          <div className="wb-tiles" data-keep="" style={{ '--cols': 4, marginTop: 'clamp(32px, 6cqi, 72px)', paddingTop: 'var(--bb-space-s)', borderTop: '1px solid currentColor', ...wText('small') } as CSSProperties}>
+            {[['Sections', two(sections.length)], ['Version', '1.0'], ['Updated', monthYear()], ['Formats', 'Web and PDF']].map(([k, val]) => (
+              <div key={k}><div style={{ opacity: 0.75 }}>{k}</div><div>{val}</div></div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
+        <div className="wb-grid">
+          <div {...cell(5)}>
+            <span style={{ ...wLabel, color: v('muted'), display: 'block', marginBottom: 'var(--bb-space-s)' }}>About this guide</span>
+            <h2 style={wHead('heading')}>One place for how {client.name} looks.</h2>
+          </div>
+          <div {...cell(6, 7, { display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)' })}>
+            <p style={{ ...wText('lead'), margin: 0 }}>Start with the logo, then the colours and type. Each section shows what to use, with the files and codes you need.</p>
+            <p style={{ margin: 0, color: v('muted') }}>The PDF version has the same content, for print and for sending on.</p>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function WebLogo(props: WebSectionProps) {
+  const { client } = props;
+  const c = bookColours(client);
+  const p = logoPanel(client);
+  const primaryName = client.colours[0]?.name ?? 'Primary';
+  const versions = [
+    { name: `One colour on ${primaryName}`, bg: c.primary, ink: c.onPrimary, edge: false },
+    { name: 'One colour on Dark', bg: c.dark, ink: c.light, edge: false },
+    { name: 'One colour on Light', bg: c.light, ink: c.dark, edge: true },
+  ];
+  const cs = clearSpaceBox(client.logo, tokens.clearSpace);
+  const xMark: CSSProperties = { ...wLabel, position: 'absolute', color: p.ink, lineHeight: 1, transform: 'translate(-50%, -50%)' };
+  const min = tokens.minimum.screenPx;
+  const corner = (pos: CSSProperties, ink: string, children: ReactNode, small = false) => (
+    <span style={{ ...(small ? wText('small') : wLabel), position: 'absolute', color: ink, ...pos }}>{children}</span>
+  );
+  return (
+    <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
+      <WebOpener {...props} title="Logo" intro={<>This is the {client.name} logo. Use the file as supplied, in full colour wherever you can. Where one colour is needed, use one of these.</>} />
+      <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>
+        <div {...cell(8, undefined, { ...tile, aspectRatio: '16 / 10', background: p.bg })}>
+          <div style={{ width: '56%', height: '44%' }}><FitLogo logo={client.logo} /></div>
+          {corner({ left: 'var(--bb-space-m)', top: 'var(--bb-space-m)' }, p.ink, 'Full colour')}
+          {corner({ left: 'var(--bb-space-m)', bottom: 'var(--bb-space-m)' }, p.ink, client.logo.fileName, true)}
+        </div>
+        <div {...cell(4, undefined, { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: w('gutter') })}>
+          {versions.map((ver) => (
+            <div key={ver.name} style={{ ...tile, minHeight: 120, background: ver.bg, boxShadow: ver.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+              <div style={{ width: '50%', height: '34%' }}><FitLogo logo={client.logo} colour={ver.ink} /></div>
+              {corner({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, ver.ink, ver.name)}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="wb-grid" style={{ marginTop: 'clamp(56px, 9cqi, 112px)' }}>
+        <div {...cell(7, undefined, { ...tile, aspectRatio: '4 / 3', background: p.bg, containerType: 'size' })}>
+          <div style={{ width: cs.fit(62, 64) }}>
+            <div style={{ position: 'relative', aspectRatio: cs.aspectRatio, padding: cs.padding, outline: `1px dashed ${p.ink}` }}>
+              <div style={{ position: 'absolute', inset: `${cs.insetPctY}% ${cs.insetPct}%`, outline: `1px solid ${p.rule}` }} />
+              <FitLogo logo={client.logo} style={{ position: 'relative' }} />
+              <span style={{ ...xMark, left: '50%', top: `${cs.insetPctY / 2}%` }}>x</span>
+              <span style={{ ...xMark, left: '50%', top: `${100 - cs.insetPctY / 2}%` }}>x</span>
+              <span style={{ ...xMark, top: '50%', left: `${cs.insetPct / 2}%` }}>x</span>
+              <span style={{ ...xMark, top: '50%', left: `${100 - cs.insetPct / 2}%` }}>x</span>
+            </div>
+          </div>
+          {corner({ left: 'var(--bb-space-m)', top: 'var(--bb-space-m)' }, p.ink, 'Clear space')}
+        </div>
+        <div {...cell(5, 8, { display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 'clamp(24px, 4cqi, 40px)' })}>
+          <div>
+            <h3 style={{ ...wHead('heading'), marginBottom: 'var(--bb-space-xs)' }}>Clear space</h3>
+            <p style={{ margin: 0, color: v('muted') }}>Leave x on every side, where x is {shareWords(tokens.clearSpace)} of the logo's height. Text, pictures and edges all stay outside it.</p>
+          </div>
+          <div>
+            <h3 style={{ ...wHead('heading'), marginBottom: 'var(--bb-space-s)' }}>Smallest size</h3>
+            <div style={{ ...tile, justifyContent: 'flex-start', alignItems: 'flex-end', gap: 'var(--bb-space-l)', padding: 'var(--bb-space-m)', background: p.bg, marginBottom: 'var(--bb-space-s)' }}>
+              {[1, 2].map((k) => (
+                <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
+                  <LogoMark logo={client.logo} height={min * k} />
+                  <span style={{ ...wText('small'), color: p.ink }}>{min * k} px</span>
+                </div>
+              ))}
+            </div>
+            <p style={{ margin: 0, color: v('muted') }}>{min} pixels tall on screen, {tokens.minimum.printMm} millimetres in print. Below that, the details are lost.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A short title and a line of text, for notes beside a picture. */
+function WebNote({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)', borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)', minWidth: 0 }}>
+      <span style={{ ...wLabel, color: v('muted') }}>{title}</span>
+      <span style={{ overflowWrap: 'anywhere' }}>{children}</span>
+    </div>
+  );
+}
+
+/** A sub-heading inside a section, with its short line. */
+function WebSub({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="wb-grid" style={{ marginTop: 'clamp(72px, 11cqi, 144px)', marginBottom: 'clamp(24px, 4cqi, 48px)', alignItems: 'end' }}>
+      <h3 {...cell(5, undefined, { ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.5)` })}>{title}</h3>
+      <p {...cell(6, 7, { ...wText('lead'), margin: 0, color: v('muted') })}>{children}</p>
+    </div>
+  );
+}
+
+const copyButton: CSSProperties = {
+  ...wText('small'), display: 'flex', gap: '0.8em', maxWidth: '100%', background: 'none', border: 0, padding: '2px 0',
+  color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'copy', borderRadius: 4,
+};
+
+function WebColour(props: WebSectionProps) {
+  const { client } = props;
+  const { copied, copy } = useCopy();
+  const { first, second, parts, pairs, name } = colourUse(client, tokens.proportions);
+  const all = [
+    ...client.colours.map((k, i) => ({ id: k.id, name: k.name, hex: k.hex, lead: i === 0, edge: false })),
+    { id: 'light', name: 'Light', hex: client.light, lead: false, edge: true },
+    { id: 'dark', name: 'Dark', hex: client.dark, lead: false, edge: false },
+  ];
+  const [lead, ...rest] = all;
+  const swatch = (c: typeof lead, big: boolean) => {
+    const ink = textOn(c.hex, client.light, client.dark);
+    const codes = [['HEX', c.hex.toUpperCase()], ['RGB', rgbLabel(c.hex)], ['HSL', hslLabel(c.hex)], ['CMYK', cmykLabel(c.hex)]];
+    return (
+      <div key={c.id} style={{
+        ...tile, flexDirection: 'column', alignItems: 'stretch', justifyContent: 'space-between', gap: 'var(--bb-space-l)',
+        background: c.hex, color: ink, padding: 'clamp(16px, 2.4cqi, 28px)',
+        minHeight: big ? 'clamp(320px, 46cqi, 600px)' : 'clamp(170px, 21cqi, 260px)',
+        boxShadow: c.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none',
+      }}>
+        <span style={{ ...wHead('heading'), fontSize: big ? `calc(${w('heading-size')} * 1.8)` : undefined }}>{c.name}</span>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {(big ? codes : codes.slice(0, 3)).map(([k, val]) => {
+            const key = `${c.id}-${k}`;
+            return (
+              <button key={k} className="wb-copy" style={copyButton} onClick={() => copy(val, key)} aria-label={`Copy ${c.name} ${k}, ${val}`}>
+                <span style={{ opacity: 0.7, width: '3.6em', flex: 'none' }}>{k}</span>
+                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{copied === key ? 'Copied' : val}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+  return (
+    <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
+      <WebOpener {...props} title="Colour" intro={<>Every colour comes from the logo. {first.name} leads; the others support it. Click any code to copy it.</>} />
+      <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>
+        <div {...cell(6, undefined, { display: 'flex' })}><div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{swatch(lead, true)}</div></div>
+        <div {...cell(6, 7, { alignContent: 'stretch', '--cols': 2 } as CSSProperties)} className="wb-tiles">
+          {rest.map((c) => swatch(c, false))}
+        </div>
+      </div>
+      <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
+
+      <WebSub title="Colour in use">Most of a layout is Light. {first.name} carries the brand{second ? <>, {second.name} supports it</> : null}, and the rest is for small details.</WebSub>
+      <div style={{ display: 'flex', gap: 'var(--bb-space-xs)' }}>
+        {parts.map((part) => (
+          <div key={part.name} style={{ flex: `${part.share} 1 0`, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
+            <div style={{ height: 'clamp(120px, 18cqi, 220px)', background: part.hex, borderRadius: w('radius'), boxShadow: part.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }} />
+            <span style={wHead('heading')}>{part.share}%</span>
+            <span style={{ ...wText('small'), color: v('muted'), whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{part.name}</span>
+          </div>
+        ))}
+      </div>
+      <div className="wb-tiles" style={{ '--cols': 4, marginTop: 'clamp(32px, 5cqi, 56px)' } as CSSProperties}>
+        {pairs.map((pair) => {
+          const ratio = contrast(pair.ink, pair.bg);
+          return (
+            <div key={`${pair.ink}${pair.bg}`} style={{ background: pair.bg, color: pair.ink, borderRadius: w('radius'), padding: 'clamp(16px, 2cqi, 24px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', boxShadow: pair.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--bb-space-s)' }}>
+                <span style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.6)` }}>Aa</span>
+                <span style={wHead('heading')}>{round1(ratio)}:1</span>
+              </div>
+              <span style={wText('small')}>{name(pair.ink)} on {name(pair.bg)}</span>
+              <span style={wLabel}>{rating(ratio)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function WebType(props: WebSectionProps) {
+  const { client, pairing } = props;
+  const specimen = (role: string, family: string, weight: number, fontName: string, weights: string) => (
+    <div {...cell(6, undefined, { display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', borderTop: `1px solid ${v('dark')}`, paddingTop: 'var(--bb-space-s)' })}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--bb-space-s)' }}>
+        <span style={wLabel}>{role}</span>
+        <span style={{ ...wText('small'), color: v('muted') }}>{weights}</span>
+      </div>
+      <div style={{ fontFamily: family, fontWeight: weight, fontSize: 'clamp(120px, 22cqi, 280px)', lineHeight: 1, letterSpacing: '-0.03em', color: v('primary-ink') }}>Aa</div>
+      <div style={{ ...wText('heading'), fontFamily: family, fontWeight: weight }}>{fontName}</div>
+      <p style={{ fontFamily: family, fontWeight: weight, margin: 0, color: v('muted'), maxWidth: '30em', overflowWrap: 'anywhere' }}>{ALPHABET}</p>
+    </div>
+  );
+  return (
+    <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
+      <WebOpener {...props} title="Typography" intro={<>Two fonts do all the work. {pairing.heading.name} gives {client.name} its voice in headings; {pairing.body.name} keeps longer text easy to read.</>} />
+      <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)', rowGap: 'clamp(40px, 6cqi, 64px)' }}>
+        {specimen('Headings', v('head'), pairing.heading.weight, pairing.heading.name, `Weight ${pairing.heading.weight}`)}
+        {specimen('Body', v('body'), pairing.body.weight, pairing.body.name, `Weights ${pairing.body.weight} and ${pairing.body.strongWeight}`)}
+      </div>
+      <WebSub title="Type sizes">Seven sizes cover everything. Pick a size by the job it does, and keep to the list so every piece feels related.</WebSub>
+      <div>
+        {tokens.scale.map((row, i) => {
+          const isHead = row.font === 'head';
+          const isLabel = row.name === 'Label';
+          // Big sizes shrink with a narrow book, so the sample still shows.
+          const size = row.size >= 32 ? `min(${row.size}px, ${(row.size / 8).toFixed(2)}cqi)` : `${row.size}px`;
+          return (
+            <div key={row.name} className="wb-grid" style={{ alignItems: 'baseline', borderTop: `1px solid ${v('rule')}`, padding: 'var(--bb-space-s) 0', rowGap: 4 }}>
+              <span {...cell(3, undefined, { display: 'flex', flexDirection: 'column' })}>
+                <span style={wLabel}>{row.name}</span>
+                <span style={{ ...wText('small'), color: v('muted') }}>{isHead ? pairing.heading.name : pairing.body.name} · {row.size}/{row.line}</span>
+              </span>
+              <span {...cell(9, 4, {
+                minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                fontFamily: isHead ? v('head') : v('body'),
+                fontWeight: (isHead ? v('head-weight') : isLabel ? v('body-strong') : v('body-weight')) as unknown as number,
+                fontSize: size, lineHeight: 1.15, letterSpacing: row.tracking,
+                textTransform: isLabel ? 'uppercase' : 'none',
+              })}>
+                {i === 0 ? client.name : row.use}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function WebApplications(props: WebSectionProps) {
+  const { client, pairing } = props;
+  const k = tokens.card;
+  const { w: cw, h: ch, front, back } = cardSides(client);
+  const { square, story } = postFrames(client);
+  const p = tokens.post;
+  const caption = (text: string) => <span style={{ ...wLabel, color: v('muted'), display: 'block', marginTop: 'var(--bb-space-xs)' }}>{text}</span>;
+  return (
+    <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
+      <WebOpener {...props} title="Applications" intro={<>The brand at work. Each piece uses only the logo, colours and type above.</>} />
+      <WebSub title="Business card">{k.widthMm} × {k.heightMm} mm, shown larger here. {client.colours[0]?.name ?? 'Primary'} on the front; the details sit on the back.</WebSub>
+      <div className="wb-tiles" style={{ '--cols': 2 } as CSSProperties}>
+        <div><ScaleBox width={cw} height={ch} style={{ borderRadius: w('radius') }}>{front}</ScaleBox>{caption('Front')}</div>
+        <div><ScaleBox width={cw} height={ch} style={{ borderRadius: w('radius'), boxShadow: `inset 0 0 0 1px ${v('rule')}` }}>{back}</ScaleBox>{caption('Back')}</div>
+      </div>
+      <div className="wb-tiles" style={{ '--cols': 3, marginTop: 'clamp(24px, 4cqi, 40px)' } as CSSProperties}>
+        <WebNote title="Size">{k.widthMm} × {k.heightMm} mm, with 3 mm extra on each side for trimming.</WebNote>
+        <WebNote title="Type">{pairing.heading.name} for the name, {pairing.body.name} for everything else.</WebNote>
+        <WebNote title="Logo">One colour on the front, {client.logo.tone === 'light' ? 'Dark' : 'full colour'} on the back.</WebNote>
+      </div>
+      <WebSub title="Social posts">A square post and a story. The logo sits in a top corner, and the headline is set large in {pairing.heading.name}.</WebSub>
+      <div style={{ display: 'flex', gap: w('gutter'), alignItems: 'flex-start' }}>
+        <div style={{ flex: '1 1 0', minWidth: 0 }}><ScaleBox width={p.square} height={p.square} style={{ borderRadius: w('radius') }}>{square}</ScaleBox>{caption(`Post · ${p.square} × ${p.square}`)}</div>
+        <div style={{ flex: `${p.storyWidth / p.storyHeight} 1 0`, minWidth: 0 }}><ScaleBox width={p.storyWidth} height={p.storyHeight} style={{ borderRadius: w('radius') }}>{story}</ScaleBox>{caption('Story · 9:16')}</div>
+      </div>
+    </div>
+  );
+}
+
+function WebAssets(props: WebSectionProps) {
+  const { client, assets } = props;
+  return (
+    <div className="wb-wrap" style={{ paddingTop: w('section-gap'), paddingBottom: 'clamp(96px, 14cqi, 200px)' }}>
+      <WebOpener {...props} title="Assets" intro={<>Everything in this guide, ready to download. Files are made from the brand as it is now.</>} />
+      <div style={{ marginTop: 'clamp(28px, 5cqi, 56px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
+        {assets.map((a) => (
+          <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 2.4cqi, 28px)', padding: 'clamp(16px, 2.2cqi, 24px)', background: v('tint'), borderRadius: w('radius') }}>
+            <span style={{ ...wLabel, flex: 'none', width: '4.2em', height: '4.2em', borderRadius: 12, background: v('primary'), color: v('on-primary'), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{a.format}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={wHead('heading')}>{a.name}</div>
+              <div style={{ ...wText('small'), color: v('muted') }}>{a.detail}</div>
+            </div>
+            <button onClick={a.run} disabled={a.busy} aria-label={`Download ${a.name} (${a.format})`} style={{
+              flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 8, height: 44, padding: '0 18px', borderRadius: 999,
+              border: 0, background: v('dark'), color: v('light'), font: 'inherit', ...wText('small'), cursor: a.busy ? 'default' : 'pointer', opacity: a.busy ? 0.6 : 1,
+            }}>
+              <Download size={16} strokeWidth={1.75} aria-hidden /><span className="wb-wide-only">{a.busy ? 'Preparing…' : 'Download'}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+      <div style={{ ...wText('small'), color: v('muted'), display: 'flex', justifyContent: 'space-between', gap: w('gutter'), borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)', marginTop: 'clamp(64px, 10cqi, 120px)' }}>
+        <span>{client.name} brand guidelines · Version 1.0</span>
+        <span>{monthYear()}</span>
+      </div>
+    </div>
   );
 }
 
@@ -675,4 +1068,15 @@ export const studio: Template = {
     { id: 'business-card', title: 'Business card', section: 'Applications', Page: BusinessCardPage },
     { id: 'social', title: 'Social posts', section: 'Applications', Page: SocialPage },
   ],
+  web: {
+    tokens: webTokens,
+    sections: [
+      { id: 'introduction', title: 'Introduction', Section: WebIntro },
+      { id: 'logo', title: 'Logo', Section: WebLogo },
+      { id: 'colour', title: 'Colour', Section: WebColour },
+      { id: 'typography', title: 'Typography', Section: WebType },
+      { id: 'applications', title: 'Applications', Section: WebApplications },
+      { id: 'assets', title: 'Assets', Section: WebAssets },
+    ],
+  },
 };

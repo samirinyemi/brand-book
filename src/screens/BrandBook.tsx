@@ -1,11 +1,21 @@
-import { BookOpen, Check, Download, Loader2, Plus, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, Check, Download, Link2, Loader2, Plus, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { BookPage, PageFrame } from '../components/book';
+import { BookPage } from '../components/book';
+import { saveText, useCurrentSection, WebBook } from '../components/web';
+import { brandJson, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
 import { getTemplate, templates } from '../templates';
-import type { Pairing, Template } from '../templates/types';
+import type { Pairing, Template, WebAsset } from '../templates/types';
 
+const two = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * The brand book screen works like a website: the book is the page and
+ * scrolls with the window, with a light contents column beside it. The
+ * designer's tools are one small floating bar; Customise opens the template,
+ * colour and font controls in a drawer over the page.
+ */
 export function BrandBookScreen({ client, onChange, onNewClient }: {
   client: Client;
   onChange: (c: Client) => void;
@@ -13,114 +23,118 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
 }) {
   const template = getTemplate(client.templateId);
   const pairing = template.pairings.find((p) => p.id === client.pairingId) ?? template.pairings[0];
-  const [pageIndex, setPageIndex] = useState(0);
   const pages = template.pages;
-  const current = pages[Math.min(pageIndex, pages.length - 1)];
-  const { width, height } = template.tokens.page;
-  // Only used on a landscape tablet, where Colours and Fonts share the panel as tabs.
-  const [tab, setTab] = useState<'colours' | 'fonts'>('colours');
-  const thumbsRef = useRef<HTMLOListElement>(null);
+  const sections = template.web.sections;
+  const [open, setOpen] = useState(false);
   const download = usePdfDownload(template, client, pairing);
+  const { current, jump } = useCurrentSection(sections.map((s) => s.id));
+  const stripRef = useRef<HTMLDivElement>(null);
+  const customiseRef = useRef<HTMLButtonElement>(null);
+
+  // Keep the current section's chip in view in the contents strip.
   useEffect(() => {
-    const el = thumbsRef.current?.children[pageIndex] as HTMLElement | undefined;
-    const list = thumbsRef.current;
-    if (!el || !list || list.scrollWidth <= list.clientWidth) return;
-    list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
-  }, [pageIndex]);
+    const strip = stripRef.current;
+    const chip = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+  }, [current]);
+
+  // Escape closes the drawer and hands focus back to the button that opened it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpen(false); customiseRef.current?.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const name = slug(client.name, 'client');
+  const assets: WebAsset[] = [
+    { id: 'pdf', name: 'Brand book', detail: `The whole guide, ${pages.length} A4 pages for print and sending on`, format: 'PDF', run: download.start, busy: download.busy },
+    { id: 'logo', name: 'Logo', detail: `Full colour, as supplied (${client.logo.fileName})`, format: 'SVG', run: () => saveText(`${name}-logo.svg`, client.logo.svg, 'image/svg+xml') },
+    { id: 'css', name: 'Colours for the web', detail: 'Every colour as a CSS variable, ready to paste', format: 'CSS', run: () => saveText(`${name}-colours.css`, coloursCss(client), 'text/css') },
+    { id: 'json', name: 'Brand data', detail: 'Name, colours, fonts and logo size, for other tools and AI', format: 'JSON', run: () => saveText(`${name}-brand.json`, brandJson(client, pairing), 'application/json') },
+  ];
 
   return (
-    <div className="bb">
-      <nav className="bb-rail" aria-label="Main">
-        <div className="bb-mark" aria-hidden>B</div>
-        <div className="bb-rail-gap" />
-        <button className="bb-rail-btn" aria-label="New client" title="New client" onClick={onNewClient}>
-          <Users size={20} strokeWidth={1.75} aria-hidden />
+    <div className={`site${open ? ' is-customising' : ''}`}>
+      <aside className="site-toc" aria-label="Contents">
+        <button className="site-back t-small" onClick={onNewClient}>
+          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />Clients
         </button>
-        <button className="bb-rail-btn is-current" aria-label="Brand book" title="Brand book" aria-current="page">
-          <BookOpen size={20} strokeWidth={1.75} aria-hidden />
-        </button>
-        {/* On a portrait tablet the header is folded into this bar. */}
-        <div className="bb-rail-name" aria-hidden>
-          <strong>{client.name}</strong>
-          <span className="bb-saved t-small"><Check size={16} strokeWidth={1.75} color="var(--accent)" aria-hidden />Saved</span>
+        <div className="site-name">
+          <h1>{client.name}</h1>
+          <span className="t-small t-muted">Brand guidelines</span>
         </div>
-        <button className="btn btn-sm bb-rail-download" onClick={download.start} disabled={download.busy}
-          aria-label={download.busy ? 'Getting your files ready…' : 'Download brand book'}>
-          {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
-          Download
-        </button>
-      </nav>
-
-      <main className="bb-main">
-        <header className="bb-header">
-          <div className="bb-header-title">
-            <button className="bb-crumb t-small" onClick={onNewClient}>Clients</button>
-            <div className="bb-title-row">
-              <h1 className="t-title">{client.name}</h1>
-              <span className="bb-saved t-small t-muted"><Check size={16} strokeWidth={1.75} color="var(--success)" aria-hidden />Saved</span>
-            </div>
-          </div>
-          <div className="bb-actions">
-            <button className="btn btn-primary" onClick={download.start} disabled={download.busy} aria-live="polite">
-              {download.busy
-                ? <><Loader2 size={18} strokeWidth={1.75} className="spin" aria-hidden />Getting your files ready…</>
-                : <><Download size={18} strokeWidth={1.75} aria-hidden />Download brand book</>}
-            </button>
-          </div>
-        </header>
-        {download.failed && <p className="t-small bb-download-error" role="alert">The download didn't finish. Try again.</p>}
-
-        <div className="bb-stage">
-          <div className="bb-page-wrap">
-            <PageFrame width={width} height={height} label={`Page ${pageIndex + 1}: ${current.title}`}>
-              <BookPage template={template} client={client} pairing={pairing}>
-                <current.Page client={client} pairing={pairing} number={pageIndex + 1} total={pages.length} section={current.section} />
-              </BookPage>
-            </PageFrame>
-          </div>
-          <ol className="bb-thumbs" aria-label="Pages" ref={thumbsRef}>
-            {pages.map((p, i) => (
-              <li key={p.id}>
-                <button className={`bb-thumb${i === pageIndex ? ' is-current' : ''}`} onClick={() => setPageIndex(i)}
-                  aria-label={`Page ${i + 1}, ${p.title}`} aria-current={i === pageIndex ? 'page' : undefined}>
-                  <span className="bb-thumb-page" aria-hidden>
-                    <PageFrame width={width} height={height}>
-                      <BookPage template={template} client={client} pairing={pairing}>
-                        <p.Page client={client} pairing={pairing} number={i + 1} total={pages.length} section={p.section} />
-                      </BookPage>
-                    </PageFrame>
-                  </span>
-                  <span className="t-label">{String(i + 1).padStart(2, '0')}</span>
+        <div className="site-list">
+          <span className="t-small t-muted">Contents</span>
+          <ol className="bb-toc">
+            {sections.map((s, i) => (
+              <li key={s.id}>
+                <button className={`bb-toc-item${current === s.id ? ' is-current' : ''}`} aria-current={current === s.id ? 'true' : undefined} onClick={() => jump(s.id)}>
+                  <span className="bb-toc-num">{two(i + 1)}</span>
+                  <span className="bb-toc-title">{s.title}</span>
+                  <span className="bb-toc-dash" aria-hidden />
                 </button>
               </li>
             ))}
           </ol>
+          <span className="t-small t-muted">{two(sections.length)} sections</span>
         </div>
+        <span className="bb-saved t-small t-muted site-saved"><Check size={16} strokeWidth={1.75} color="var(--success)" aria-hidden />Saved in this browser</span>
+      </aside>
+
+      <main className="site-main">
+        {/* Below a laptop: the contents as a row of chips that stays at the top of the page. */}
+        <nav className="site-strip" aria-label="Contents">
+          <button className="site-strip-back" onClick={onNewClient} aria-label="Clients"><ArrowLeft size={18} strokeWidth={1.75} aria-hidden /></button>
+          {/* The chips scroll in their own lane, which stops short of the floating tools. */}
+          <div className="site-strip-chips" ref={stripRef}>
+            {sections.map((s, i) => (
+              <button key={s.id} className={`bb-chip${current === s.id ? ' is-current' : ''}`} aria-current={current === s.id ? 'true' : undefined} onClick={() => jump(s.id)}>
+                <span className="bb-toc-num">{two(i + 1)}</span>{s.title}
+              </button>
+            ))}
+          </div>
+        </nav>
+        <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets} />
       </main>
 
-      <aside className="bb-panel" aria-label="Template, colours and fonts">
+      {/* The designer's tools: one small bar that floats over the page. */}
+      <div className="site-bar" role="toolbar" aria-label="Brand book tools">
+        <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" onClick={() => setOpen((o) => !o)}>
+          <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden />Customise
+        </button>
+        <button className="site-bar-btn" disabled title="Share links come with accounts">
+          <Link2 size={16} strokeWidth={1.75} aria-hidden />Share
+        </button>
+        <button className="site-bar-btn is-primary" onClick={download.start} disabled={download.busy} aria-live="polite">
+          {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
+          <span>{download.busy ? 'Getting your files ready…' : 'Download PDF'}</span>
+        </button>
+      </div>
+      {download.failed && <p className="t-small site-error" role="alert">The download didn't finish. Try again.</p>}
+
+      {/* Customise: the controls, in a drawer over the page so every change shows as it happens. */}
+      <aside id="customise" className="site-drawer" aria-label="Customise" inert={!open}>
+        <div className="site-drawer-head">
+          <h2 className="t-heading">Customise</h2>
+          <button className="btn-icon" aria-label="Close" onClick={() => { setOpen(false); customiseRef.current?.focus(); }}>
+            <X size={20} strokeWidth={1.75} aria-hidden />
+          </button>
+        </div>
         <TemplateSwitch current={template} onPick={(t) => {
           // Keep the pairing when the new template has it; otherwise start on its first.
           const pairingId = t.pairings.some((p) => p.id === client.pairingId) ? client.pairingId : t.pairings[0].id;
           onChange({ ...client, templateId: t.id, pairingId });
         }} />
-        <div className="bb-tabs">
-          {(['colours', 'fonts'] as const).map((t) => (
-            <button key={t} className={`bb-tab${tab === t ? ' is-on' : ''}`} aria-pressed={tab === t} onClick={() => setTab(t)}>
-              {t === 'colours' ? 'Colours' : 'Fonts'}
-            </button>
-          ))}
-        </div>
-        <div className={`bb-section${tab === 'colours' ? '' : ' is-tab-hidden'}`}>
-          <ColourControls client={client} onChange={onChange} />
-        </div>
+        <ColourControls client={client} onChange={onChange} />
         <div className="bb-rule" />
-        <div className={`bb-section${tab === 'fonts' ? '' : ' is-tab-hidden'}`}>
-          <FontControls template={template} pairing={pairing} onPick={(p) => onChange({ ...client, pairingId: p.id })} />
-        </div>
+        <FontControls template={template} pairing={pairing} onPick={(p) => onChange({ ...client, pairingId: p.id })} />
       </aside>
 
-      {/* The pages at full size, off screen, drawn only while the PDF is made. */}
+      {/* The PDF's A4 pages at full size, off screen, drawn only while the PDF is made. */}
       {download.busy && (
         <div className="bb-export" ref={download.ref} aria-hidden>
           {pages.map((p, i) => (
@@ -220,7 +234,7 @@ function ColourControls({ client, onChange }: { client: Client; onChange: (c: Cl
         <span className="t-label t-muted">{client.coloursFound ? 'From your logo' : ''}</span>
       </div>
       {client.coloursFound
-        ? <p className="t-small t-muted cc-note">Pick one to change it. Every page updates.</p>
+        ? <p className="t-small t-muted cc-note">Pick one to change it. The book and the PDF update.</p>
         : <p className="t-small cc-note cc-warn" role="status">We couldn't find colours. Add yours.</p>}
       <div className="cc-list">
         {client.colours.map((c) => row({ kind: 'brand', id: c.id }, c.name, c.hex))}
@@ -316,7 +330,7 @@ function FontControls({ template, pairing, onPick }: {
   return (
     <section className="fc">
       <h2 className="t-heading">Fonts</h2>
-      <p className="t-small t-muted fc-note">A heading font and a body font, used on every page.</p>
+      <p className="t-small t-muted fc-note">A heading font and a body font, used across the book.</p>
       <div className="fc-list">
         {template.pairings.map((p) => {
           const on = p.id === pairing.id;

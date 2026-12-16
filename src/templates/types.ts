@@ -58,10 +58,60 @@ export interface PageDef {
   Page: (props: PageProps) => ReactElement;
 }
 
+/**
+ * The template's design system for the web book: sizes that grow and shrink
+ * with the width of the book. Type sizes are CSS lengths, usually clamp() with
+ * cqi units, so they follow the book's width rather than the window's.
+ */
+export interface WebTokens {
+  /** The widest the content runs, in pixels. Full-bleed blocks ignore it. */
+  maxWidth: number;
+  /** Space at the left and right of the content. */
+  pad: string;
+  /** Space between sections. */
+  sectionGap: string;
+  gutter: string;
+  radius: string;
+  type: Record<'display' | 'title' | 'heading' | 'lead' | 'body' | 'small' | 'label', { size: string; line: string; tracking: string }>;
+}
+
+export interface WebSectionProps {
+  client: Client;
+  pairing: Pairing;
+  /** Taken from the section's place in the list, starting at 1. */
+  number: number;
+  /** Every section in the book, in order, for a contents list. */
+  sections: { id: string; title: string }[];
+  /** Scrolls the book to a section. */
+  jump: (id: string) => void;
+  /** The files the book offers to download, in order. */
+  assets: WebAsset[];
+}
+
+/** One file in the book's Assets list. The screen makes them; templates only draw them. */
+export interface WebAsset {
+  id: string;
+  name: string;
+  detail: string;
+  format: string;
+  run: () => void;
+  busy?: boolean;
+}
+
+export interface WebSectionDef {
+  id: string;
+  title: string;
+  Section: (props: WebSectionProps) => ReactElement;
+}
+
 export interface Template {
   id: string;
   name: string;
+  /** The print design system: the A4 pages that make the PDF. */
   tokens: TemplateTokens;
   pairings: Pairing[];
+  /** The A4 pages of the PDF, in order. */
   pages: PageDef[];
+  /** The book on screen: a web page made of sections, in order. */
+  web: { tokens: WebTokens; sections: WebSectionDef[] };
 }

@@ -20,8 +20,8 @@
 - **Colours from the logo:** bright colours come first, then greys and black. The designer can rename, change, add (up to five) or remove colours. Light and Dark are the two text colours.
 - **Fonts:** four pairings to pick from, all bundled with the app.
 - **Template 1, "Studio" (src/templates/studio.tsx):** 11 pages: cover, logo, construction, clear space, wrong ways, colours, colour in use, typography, type sizes, business card and social posts.
-- **The brand book screen:** direction A, docked panel, with a layout for each screen size.
-- **PDF download:** "Download brand book" saves 11 A4 landscape pages, made in the browser.
+- **The brand book screen:** works like a website (since 17 December). The book is the page and scrolls with the window, in six sections: Introduction, Logo, Colour, Typography, Applications and Assets. A light contents column follows your reading; Customise opens the template, colour and font controls in a drawer over the page. Colour codes copy on click, and Assets downloads the PDF, the logo, the colours as CSS and the brand as data.
+- **PDF download:** "Download PDF" saves 11 A4 landscape pages, made in the browser from the template's print pages.
 - **Saving:** one client, kept in this browser only (localStorage) until sign-up comes in stage 2. No watermark yet.
 
 ## Rules for how it is built
@@ -31,14 +31,14 @@
 - Supabase for data and sign-in: email and password, with "Confirm email" off. The app sends no email.
 - Payments are started and checked on the server, never trusted from the browser.
 - Secret keys go only into Vercel's settings, never into the code.
-- **Templates:** each template is a design system (colour, font and spacing tokens) plus a list of pages, in one file. Every page and ready-made layout reads the tokens, never fixed values. A layout added to a template takes on its look, and a page added later takes its place and page number from the list.
+- **Templates:** each template is a design system (colour, font and spacing tokens, for print and for the web) plus a list of web sections and a list of A4 pages, in one file. Every page and ready-made layout reads the tokens, never fixed values. A layout added to a template takes on its look, and a page added later takes its place and page number from the list.
 - **Logos are SVG only.** Turn away any other file with a plain message.
 - **Colours:** read the SVG's fill colours. Suggest them as the client's colours, and let the designer change any of them. If text on a colour would be hard to read, switch it to the light or dark colour.
 - Bundle every font with the app, so the PDF never falls back to another font.
 - Lucide icons everywhere. Hide every scroll bar.
-- **Screen sizes:** on laptops and tablets the brand book screen fits the window, and the page stays in view while the colour and font controls scroll. The layouts for each size are in docs/06-design-system.md, section 7.
+- **Screen sizes:** the brand book works like a website: the book is the page and scrolls with the window, the contents stay in view (a column on laptops, a row of chips on smaller screens), and the controls open in a drawer over the page. The layouts for each size are in docs/06-design-system.md, section 7.
 - **Brand book pages** follow the fable-editorial-design skill: a 12-column grid, a small section label above each title, and items sized by importance.
-- **PDF:** made in the browser. Each page is captured at 300 dpi onto A4 landscape, in the bundled fonts, and the PDF code loads only when someone downloads.
+- **PDF:** the book on screen is a web page; the PDF is laid out separately from the same content, as the template's A4 pages. It is made in the browser: each page is captured at 300 dpi onto A4 landscape, in the bundled fonts, and the PDF code loads only when someone downloads.
 - **Light logos:** a logo that is mostly white is shown on a dark background wherever it would vanish on a light one.
 - **Public repository:** the "Image references." folder holds other designers' work. It stays out of git and is never pushed.
 - **The app's own look** follows docs/06-design-system.md: its colours, fonts, type sizes, spacing, corners, buttons and the brand book screen's layout. It is not the look of the brand book pages, which come from the templates.
@@ -47,7 +47,7 @@
 
 1. Run the type check and the build. Both must pass.
 2. Open the page in the browser at laptop size and run that stage's "Done when" checks from docs/05-build-plan.md.
-3. Open it at small laptop (1280 × 800), landscape tablet (1024 × 768), portrait tablet (768 × 1024) and phone (375 × 812): every screen opens, nothing is cut off, and on all but the phone the page stays in view.
+3. Open it at small laptop (1280 × 800), landscape tablet (1024 × 768), portrait tablet (768 × 1024) and phone (375 × 812): every screen opens, nothing is cut off or runs off the side, and the contents stay in view.
 4. If you touched a download, open the file and check that the fonts and colours match the screen.
 5. Say which checks you ran, and which you could not.
 

@@ -110,21 +110,16 @@ All buttons are pills, 44 px tall (36 px for the small size), with 20 px on each
 
 ## 7. The brand book screen
 
-Chosen on 16 December: direction A, "Docked panel," from the [three directions](https://claude.ai/artifact/9HcsfkBcNaHeUmsfZ4QUYY#artboard-Main).
+**Changed on 17 December:** the brand book works like a website, after Vessa's guidelines (layout only, nothing copied). The book is the page; the app stays out of its way. This replaces direction A, "Docked panel" (16 December), which kept the book in a box inside the app.
 
-- **Left:** the rail, 72 wide, `--ink`, `--radius-lg`. Icon buttons for Clients, Brand book, Logo assets and Download. The open screen's button is `--accent` with `--ink` icon; the others are `#2A2A2E` with `--ink-on-dark-muted` icons. "FREE" or "PRO" label at the bottom.
-- **Top of the middle:** "Clients" as a small link, the client's name as a Title, and a green tick with "Saved." On the right: "Add a page" and "Logo assets" (secondary), "Download" (primary).
-- **Middle:** the brand book page, centred on `--canvas`, up to 760 wide, with a 1 px `--line` edge and no shadow. Small previews of every page sit under it, with "01," "02"… labels; the open page has a 2 px `--ink` ring.
-- **Right:** one white panel, 340 to 380 wide, `--radius-lg`, 24 inside.
-  - **Colours:** a row for each colour (a round swatch, its name and its code). The chosen row is `--surface-sunken`. Under the list, one pill "Change [colour]" with the code and the colour picker.
-  - A hairline, then **Fonts:** one card per pairing, each with "Aa" in its heading font, the pairing's name, and a tick on the chosen one (2 px `--ink` ring).
-- **By screen size** (added on 16 December):
-  - **Laptop, 1280 and wider:** the screen fits the window. The page sits at the top of the middle and shrinks with a short window; the previews are one row that scrolls sideways; only the panel scrolls.
-  - **Landscape tablet and small laptop, 1024 to 1279:** the same, with a 56 wide rail and a 300 wide panel. Colours and Fonts become two tabs at the top of the panel (the chosen tab is `--ink` with white text).
-  - **Portrait tablet, 768 to 1023:** the rail becomes a bar across the top, with the client's name and "Saved" on its right. The page fills the width under it, then the previews. Colours and Fonts sit side by side as two white cards below, and only they scroll, so the page stays in view.
-  - **Phone, under 768:** the rail turns into a row along the top, and the panel drops below the page. The whole screen scrolls, and the previews wrap.
+- **The book:** fills the window beside the contents and scrolls with the window, like any website. It takes its look from the template, not from this document. Sections are large: an opening that fills the screen in the client's main colour, then Logo, Colour, Typography, Applications and Assets, each with a running head, a very large title and a short line.
+- **Contents, laptop (1024 and wider):** a column on the left that stays in view, 248 wide (208 below 1280), `--surface-sunken` with a 1 px `--line` edge. From the top: "← Clients", the client's name and "Brand guidelines", then "Contents" with numbered sections. The section being read is `--ink` with an 18 px dash; the others are `--ink-muted`. "06 sections" under the list, and "Saved in this browser" at the bottom.
+- **The tools:** one floating pill at the top right, `--ink`, fully round: Customise, Share and Download PDF. Download PDF is `--accent`; Customise turns white while its drawer is open. Share is shown but off until accounts arrive.
+- **Customise:** a white drawer, 380 wide, slides over the page from the right, so each change shows on the page as it happens. Template switch, then Colours (rows with a swatch, name and code; the chosen row is `--surface-sunken`; "Change [colour]" with the code and picker under them), a hairline, then Fonts (one card per pairing). Close with ×, Escape or Customise again.
+- **Portrait tablet, 768 to 1023:** no column. The contents become a row of chips that sticks to the top of the page, with "←" for Clients; the chosen chip is `--ink` with white text. The tools stay at the top right, beside the chips.
+- **Phone, under 768:** the same chips at the top. The tools move to the bottom centre, Download shows only its icon, and the drawer fills the screen.
 
-**Why:** the calmest of the three. Only the client's page has colour, and the controls stay in one place beside it, as in references 1 and 5.
+**Why:** the brand book is what the designer sells, so it gets the whole window, and the client sees the same page the designer does. The app's own look stays quiet: one dark pill and a light column.
 
 ## 8. Tokens to copy into the app
 

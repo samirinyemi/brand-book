@@ -1,0 +1,31 @@
+/*
+ * The web book's shared layout helpers. Each template draws its own look with
+ * the book's variables (--bb-* colours and fonts, --bw-* sizes); these only
+ * lay things out, following the width of the book, not the window.
+ */
+.wb { container-type: inline-size; min-height: 100%; }
+.wb-section { scroll-margin-top: var(--wb-scroll-margin, 0px); }
+
+/* Content held to the template's widest line, with its side space. */
+.wb-wrap { width: 100%; max-width: calc(var(--bw-max) + 2 * var(--bw-pad)); margin: 0 auto; padding: 0 var(--bw-pad); }
+
+/* A 12-column grid. Every child spans the full width until the book is wide enough. */
+.wb-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--bw-gutter); }
+.wb-grid > * { grid-column: 1 / -1; min-width: 0; }
+@container (min-width: 600px) {
+  .wb-grid > [data-span] { grid-column: var(--start, auto) / span var(--span, 12); }
+}
+
+/* Equal tiles: as many columns as asked for, two on a narrow book, one on a very narrow one. */
+.wb-tiles { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--bw-gutter); }
+.wb-tiles > * { min-width: 0; }
+@container (max-width: 599px) { .wb-tiles { grid-template-columns: repeat(min(var(--cols, 3), 2), minmax(0, 1fr)); } }
+@container (max-width: 439px) { .wb-tiles:not([data-keep]) { grid-template-columns: minmax(0, 1fr); } }
+
+/* Shown only on a wide book, or only on a narrow one. */
+@container (max-width: 599px) { .wb-wide-only { display: none !important; } }
+@container (min-width: 600px) { .wb-narrow-only { display: none !important; } }
+
+/* A colour or code that copies when clicked. */
+.wb-copy { cursor: copy; }
+.wb-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

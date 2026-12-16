@@ -121,9 +121,9 @@ The designer edits the brand once, and every view updates. This keeps the produc
 
 Decided on 17 December, after looking at Vessa's VANTA and Pythia guidelines:
 
-- **The app bar:** the black side bar gets slimmer and holds only the app: clients, the book, download and share, with lime marking where you are.
+- **The tools (changed 17 December):** no side bar. The book is the page, like a website. The app shrinks to one floating pill (Customise, Share, Download PDF), and Customise opens the controls in a drawer over the page.
 - **The contents:** a light column next to it lists the book's sections, numbered (01 Introduction, 02 Logo…), with a small line beside the one you're reading and "6 sections" under the list. Clicking a section scrolls to it.
-- **Clients and New client** move into the app bar.
+- **Clients** is a link at the top of the contents column.
 
 ### 2. The book is a web page, and the PDF is laid out separately
 
@@ -215,6 +215,31 @@ In order of value:
 2. **Brand check.** The client uploads a post or flyer and gets "these two colours and this font are off-brand". It is visual only, like Canva Brand Assist.
 3. **A brand page AI tools can read.** The client's AI tools, or ours later, can read the brand rules from the share link, as Frontify does with MCP. This is where AI-drafted words could finally fit.
 
+## What Vessa's editor taught us (17 December)
+
+Seen in your own Vessa brand ("swivel 123456"), in its editor and preview. Nothing was changed there.
+
+**How Vessa's editor works**
+- **Layout:** the editor sits on the left, with five tabs (Sections, Brand, Library, Settings, History). The live page is on the right, with desktop, tablet and phone sizes and a full-screen button. A bar at the bottom suggests the next step ("Pick your typeface", "2 of 6 steps done").
+- **Sections are fixed:** nine of them (Intro, Logo, Color, Typography, Motion, Moodboard, Voice, Applications, Assets). You can hide, rename and reorder them. You can't add a new one, use one twice, or make your own; "More sections" only shows the hidden ones from those nine.
+- **Each section is a form:** a lead line, then lists of items you can reorder, duplicate or delete. Each section also offers two to four layouts; Color has Mosaic, Proportions and Sheet.
+- **Clicking the page** outlines that section and opens its form on the left. Nothing on the page can be typed into or dragged.
+- **AI drafts first:** each section says "Drafted by AI, not yet reviewed" until you press "Looks right". History keeps saved versions.
+- **Motion:** a "personality" picked from four presets (Drift, Punch, Elastic, Editorial) or custom easing, then demo tiles (Enter, Move, Glide…) and real-use demos (Toggle, Modal, Toast…).
+- **On tablet and phone** the contents column becomes a "Sections" button in a top bar.
+- **The colour mosaic:** a 12-column grid with fixed-height rows, and a set arrangement for each number of colours. With four colours: the first two take half the width each, one row tall; the third takes 4 columns and the fourth 8, both two rows tall. Every count gets its own balanced arrangement, so any palette looks designed.
+
+**What Brand Book does instead (and better)**
+- **Keep our Customise layer (your choice):** the book stays a website first. Customise opens editing over the page, instead of an editor that is always beside it.
+- **Sections you can add:** a library of section types, each drawn in the template's look. Any type can be added, more than once, plus a blank section to build yourself. Each template starts with its own set, and you can hide, rename and reorder them, as in Vessa.
+- **A layout choice for every section:** two to four layouts each, all in the template's look. Colour gets Mosaic, Proportions and Sheet.
+- **A colour mosaic for 1 to 8 colours:** one arrangement per count, with the main colour largest. Both templates draw it in their own style.
+- **Edit on the page:** in Customise, click a title or a line to type into it right there, and click a tile to open its controls. Vessa sends you to a form; we let you edit where you look.
+- **Preview sizes in Customise:** desktop, tablet and phone, to check the website before sharing it.
+- **Later, with accounts:** history and versions, the share link, AI drafts with a "Looks right" check.
+
+**Suggested next build:** the colour mosaic with its layout choice. It's small, you can see it at once, and it sets up the "layout choice per section" pattern that every other section reuses. Then the section library (add, hide, reorder), then editing on the page.
+
 ## Where this collides with the current plan
 
 - **Stage 2 is due Friday 18 December:** sign-up, saved clients, Add a page, logo assets, PNG downloads and the watermark. Several new steps need parts of it (uploads need cloud storage, sharing needs accounts), so stage 2 can't just be dropped.
@@ -229,7 +254,7 @@ Each phase can go live on its own and is checked like the stages: type check, bu
 | Phase | What | Size | Done when |
 |---|---|---|---|
 | 0 | Look at template 2 and merge it | S | Both templates are on the live app |
-| 1 | **The web book:** the slim app bar, the numbered contents, and the book as a web page from the current content, for both templates. The current A4 pages become the PDF | M–L | Scrolling moves the contents marker, clicking scrolls to the section, colours copy on click, it works at all four screen sizes, and the PDF is unchanged |
+| 1 | **The web book:** the book as the page (website, not app), the floating tools with a Customise drawer, the numbered contents, and the book as a web page from the current content, for both templates. The current A4 pages become the PDF | M–L | Scrolling moves the contents marker, clicking scrolls to the section, colours copy on click, it works at all four screen sizes, and the PDF is unchanged |
 | 2 | **Pages become data, and click to edit** words and images (step A) | M–L | Edits show on the page and in the PDF, survive a reload, and "Reset to template" works |
 | 3 | **Stage 2 core:** sign-up, saved clients in Supabase, file storage | M | Log out, log in on another browser, and the client and its edits are there |
 | 4 | **The live link** for clients, with an Assets section | M | See the details below this table |
@@ -277,7 +302,7 @@ One prompt per phase, ready to paste into a new session. Each one says what to r
 > Read CLAUDE.md and AGENT-NOTES.md. Open the `agent/template-2` preview and walk me through the 11 Index pages one by one. After I say yes, open a pull request into main, merge it, and check that the live app shows the Studio / Index switch. Don't change either template.
 
 **Phase 1: the web book**
-> Read CLAUDE.md, docs/06-design-system.md and sections 1 and 2 of docs/07-brand-os-plan.md. Turn the brand book on screen into one continuous web page, like the mock-up: a slim black app bar, a light numbered contents column with a marker on the section I'm reading, and each section opening with the rule, a big title and a short line. Build it from the content we already have, in both templates' looks, with click-to-copy colours and an Assets list at the end. Keep the 11 A4 pages as the PDF layout, unchanged. Update the two CLAUDE.md rules named in section 2. Stop after the Introduction and Logo sections so I can check the look, then finish the rest and tell me what to check at all four screen sizes.
+> Read CLAUDE.md, docs/06-design-system.md and sections 1 and 2 of docs/07-brand-os-plan.md. Turn the brand book on screen into one continuous web page, like the mock-up: the book filling the window and scrolling like a website, one floating bar of tools with a Customise drawer, a light numbered contents column with a marker on the section I'm reading, and each section opening with the rule, a big title and a short line. Build it from the content we already have, in both templates' looks, with click-to-copy colours and an Assets list at the end. Keep the 11 A4 pages as the PDF layout, unchanged. Update the two CLAUDE.md rules named in section 2. Stop after the Introduction and Logo sections so I can check the look, then finish the rest and tell me what to check at all four screen sizes.
 
 **Phase 2: pages become data, click to edit**
 > Read CLAUDE.md and section 4 of docs/07-brand-os-plan.md. Change each page from fixed code into saved data that the template draws, without changing how any page looks. Then add step A: click any words on a page to type over them, click an image or logo spot to swap it, and "Reset to template" on each page. Edits save per client and show in the PDF. Do it for both templates. Stop after the first three pages so I can check the editing feels right, then finish the rest.

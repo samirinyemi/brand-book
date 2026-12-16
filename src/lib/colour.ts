@@ -127,6 +127,24 @@ export function rgbLabel(hex: string): string {
   return hexToRgb(hex).join(' ');
 }
 
+export function hslLabel(hex: string): string {
+  const [r, g, b] = hexToRgb(hex).map((n) => n / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  let h = 0;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+  }
+  h = Math.round(h * 60);
+  if (h < 0) h += 360;
+  return `${h} ${Math.round(sat * 100)}% ${Math.round(l * 100)}%`;
+}
+
 /** A rough CMYK, labelled as a guide only on the pages. */
 export function cmykLabel(hex: string): string {
   const [r, g, b] = hexToRgb(hex).map((n) => n / 255);

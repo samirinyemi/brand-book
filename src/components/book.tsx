@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { contrast, hexToRgb, rgbToHex, textOn } from '../lib/colour';
 import type { Client, Logo } from '../lib/client';
 import { svgDataUrl } from '../lib/svg';
-import type { Pairing, Template } from '../templates/types';
+import type { Pairing, Template, TemplateTokens } from '../templates/types';
 
 function mix(a: string, b: string, amountOfA: number): string {
   const x = hexToRgb(a);
@@ -31,6 +31,30 @@ export function bookColours(client: Client) {
     onSecondary: textOn(secondary, light, dark),
     onAccent: textOn(accent, light, dark),
   };
+}
+
+/**
+ * How the colours share a layout (from the template's proportions) and the
+ * text-on-background pairs worth checking. Both the A4 pages and the web book
+ * draw from this.
+ */
+export function colourUse(client: Client, pr: TemplateTokens['proportions']) {
+  const c = bookColours(client);
+  const [first, second, ...others] = client.colours;
+  const name = (hex: string) => hex === c.light ? 'Light' : hex === c.dark ? 'Dark' : client.colours.find((k) => k.hex === hex)?.name ?? hex;
+  const parts = [
+    { name: 'Light', hex: c.light, share: pr.light, edge: true },
+    { name: first.name, hex: first.hex, share: pr.primary + (second ? 0 : pr.secondary) },
+    ...(second ? [{ name: second.name, hex: second.hex, share: pr.secondary }] : []),
+    { name: others.length ? 'The rest' : 'Dark', hex: others[0]?.hex ?? c.dark, share: pr.rest },
+  ];
+  const pairs = [
+    { ink: c.dark, bg: c.light, edge: true },
+    { ink: c.onPrimary, bg: c.primary },
+    second ? { ink: c.onSecondary, bg: c.secondary } : { ink: c.light, bg: c.dark },
+    { ink: c.primary, bg: c.light, edge: true },
+  ];
+  return { c, first, second, parts, pairs, name };
 }
 
 export function bookVars(template: Template, client: Client, pairing: Pairing): CSSProperties {
