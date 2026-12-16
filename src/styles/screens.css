@@ -118,6 +118,13 @@
 .bb-tab:hover { color: var(--ink); }
 .bb-tab.is-on { background: var(--ink); color: var(--ink-on-dark); }
 
+/* The template switch: always shown, at the top of the panel. */
+.tp { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tp-switch {
+  display: flex; flex: 1; max-width: 220px; gap: var(--space-1); padding: var(--space-1);
+  background: var(--surface-sunken); border-radius: var(--radius-pill);
+}
+
 /* Colours */
 .cc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .cc-note { margin: var(--space-1) 0 var(--space-4); }
@@ -208,7 +215,8 @@
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start;
   }
   .bb-panel .bb-rule { display: none; }
-  .bb-section { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4); }
+  .bb-section, .tp { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4); }
+  .tp { grid-column: 1 / -1; padding-block: var(--space-3); }
 }
 
 /* Phone: the rail becomes a row along the top; the panel drops below the page; one scroll. */

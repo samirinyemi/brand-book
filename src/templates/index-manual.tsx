@@ -1,0 +1,251 @@
+/*
+ * Template 2: Index.
+ * A Swiss-style manual: square corners, heavy rules, and a running index down
+ * the left of every page with a big page number. Like template 1, it is a
+ * design system (tokens) plus a list of pages, in one file. Every page reads the
+ * book's CSS variables (set from these tokens, the client's colours and the
+ * chosen pairing in components/book.tsx), never fixed values. Page numbers and
+ * the index come from each page's place in the list.
+ */
+import type { CSSProperties, ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { bookColours, fitLogo, LogoMark } from '../components/book';
+import { cmykLabel, contrast, rgbLabel, textOn } from '../lib/colour';
+import type { PageDef, PageProps, Pairing, Template, TemplateTokens } from './types';
+
+const tokens: TemplateTokens = {
+  // A4 landscape at 96 pixels to the inch, so screen and PDF share one layout.
+  page: { width: 1123, height: 794 },
+  margin: 48,
+  gutter: 16,
+  space: { xs: 6, s: 12, m: 20, l: 32, xl: 56 },
+  // Square corners everywhere: the manual is built from rules and blocks.
+  radius: { s: 0, m: 0 },
+  type: {
+    specimen: { size: 200, line: 176, tracking: '-0.05em' },
+    display: { size: 120, line: 104, tracking: '-0.05em' },
+    title: { size: 40, line: 42, tracking: '-0.03em' },
+    heading: { size: 20, line: 24, tracking: '-0.01em' },
+    body: { size: 13, line: 19, tracking: '0' },
+    small: { size: 11, line: 15, tracking: '0' },
+    label: { size: 10, line: 12, tracking: '0.08em' },
+  },
+  measure: 300,
+  logo: {
+    cover: { width: 240, height: 110 },
+    feature: { width: 420, height: 180 },
+    construction: { width: 460, height: 200 },
+    clearSpace: { width: 280, height: 120 },
+    tile: { width: 150, height: 56 },
+  },
+  clearSpace: 0.5,
+  minimum: { screenPx: 20, printMm: 8 },
+  gridUnits: 10,
+  misuse: { stretch: 1.8, rotate: 12, hue: 200, shadow: 18 },
+  scale: [
+    { name: 'Display', font: 'head', size: 96, line: 96, tracking: '-0.05em', use: 'Covers, billboards and big numbers' },
+    { name: 'Headline', font: 'head', size: 64, line: 66, tracking: '-0.04em', use: 'Campaign lines and posters' },
+    { name: 'Title', font: 'head', size: 40, line: 44, tracking: '-0.03em', use: 'Page and section titles' },
+    { name: 'Lead', font: 'body', size: 22, line: 30, tracking: '-0.01em', use: 'Intros that lead into the text' },
+    { name: 'Body', font: 'body', size: 15, line: 23, tracking: '0', use: 'Running text, from emails to the website' },
+    { name: 'Small', font: 'body', size: 12, line: 17, tracking: '0', use: 'Captions, notes and small print' },
+    { name: 'Label', font: 'body', size: 10, line: 14, tracking: '0.08em', use: 'Labels, tags and index lines' },
+  ],
+  proportions: { light: 50, primary: 30, secondary: 15, rest: 5 },
+  card: { widthMm: 90, heightMm: 55, padding: 16, name: 15, detail: 8, logo: 26 },
+  post: { square: 1080, storyWidth: 1080, storyHeight: 1920, padding: 72, headline: 150, body: 32, logo: 56 },
+  tint: 5,
+};
+
+// The page's working area, worked out from the tokens, for pieces that need real sizes.
+const innerWidth = tokens.page.width - 2 * tokens.margin;
+const column = (innerWidth - 11 * tokens.gutter) / 12;
+const span = (n: number) => n * column + (n - 1) * tokens.gutter;
+/** Height of the content area beside the index column. */
+const contentHeight = tokens.page.height - 2 * tokens.margin
+  - (tokens.type.label.line + tokens.space.s + 2)
+  - tokens.space.m;
+
+const pairings: Pairing[] = [
+  {
+    id: 'space-grotesk-plex',
+    heading: { family: "'Space Grotesk', system-ui, sans-serif", weight: 600, name: 'Space Grotesk' },
+    body: { family: "'IBM Plex Sans', system-ui, sans-serif", weight: 400, strongWeight: 500, name: 'IBM Plex Sans' },
+  },
+  {
+    id: 'syne-manrope',
+    heading: { family: "'Syne', system-ui, sans-serif", weight: 700, name: 'Syne' },
+    body: { family: "'Manrope', system-ui, sans-serif", weight: 400, strongWeight: 600, name: 'Manrope' },
+  },
+  {
+    id: 'archivo-inter',
+    heading: { family: "'Archivo', system-ui, sans-serif", weight: 800, name: 'Archivo' },
+    body: { family: "'Inter', system-ui, sans-serif", weight: 400, strongWeight: 500, name: 'Inter' },
+  },
+  {
+    // The same pairing as in Studio, so it carries over when the template changes.
+    id: 'bricolage-inter',
+    heading: { family: "'Bricolage Grotesque', system-ui, sans-serif", weight: 600, name: 'Bricolage Grotesque' },
+    body: { family: "'Inter', system-ui, sans-serif", weight: 400, strongWeight: 500, name: 'Inter' },
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Shared pieces, all reading the book's variables.
+
+const v = (name: string) => `var(--bb-${name})`;
+const text = (kind: keyof TemplateTokens['type']): CSSProperties => ({
+  fontSize: v(`t-${kind}-size`),
+  lineHeight: v(`t-${kind}-line`),
+  letterSpacing: v(`t-${kind}-tracking`),
+});
+const head = (kind: keyof TemplateTokens['type']): CSSProperties => ({
+  ...text(kind),
+  fontFamily: v('head'),
+  fontWeight: v('head-weight') as unknown as number,
+  margin: 0,
+});
+const label: CSSProperties = {
+  ...text('label'),
+  fontFamily: v('body'),
+  fontWeight: v('body-strong') as unknown as number,
+  textTransform: 'uppercase',
+};
+const two = (n: number) => String(n).padStart(2, '0');
+const grid = (cols: number): CSSProperties => ({
+  display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, columnGap: v('gutter'),
+});
+/** The heavy rule the manual is built from. */
+const heavy = `2px solid ${v('dark')}`;
+const hair = `1px solid ${v('rule')}`;
+
+/** The book's sections, each with the number of its first page, from the page list. */
+function sections(): { name: string; first: number }[] {
+  const out: { name: string; first: number }[] = [];
+  pageList.forEach((p, i) => {
+    if (p.section && !out.some((s) => s.name === p.section)) out.push({ name: p.section, first: i + 1 });
+  });
+  return out;
+}
+
+/** The frame every inside page shares: a top bar, the index column on the left, the content on the right. */
+function Shell({ number, total, title, intro, client, section, children }: PageProps & {
+  title: string; intro: ReactNode; children: ReactNode;
+}) {
+  return (
+    <div style={{ position: 'absolute', inset: 0, padding: v('margin'), display: 'flex', flexDirection: 'column', gap: v('space-m') }}>
+      <header style={{ ...label, display: 'flex', justifyContent: 'space-between', paddingBottom: v('space-s'), borderBottom: heavy }}>
+        <span>{client.name}</span>
+        <span>Brand guidelines</span>
+        <span>{two(number)} / {two(total)}</span>
+      </header>
+      <div style={{ ...grid(12), flex: 1, minHeight: 0 }}>
+        <aside style={{ gridColumn: 'span 3', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 0, paddingRight: v('space-s') }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: v('space-s') }}>
+            <span style={{ ...head('display'), color: v('primary-ink') }}>{two(number)}</span>
+            <h2 style={{ ...head('title'), overflowWrap: 'break-word' }}>{title}</h2>
+            <p style={{ margin: 0, color: v('muted'), maxWidth: v('measure') }}>{intro}</p>
+          </div>
+          <nav style={{ display: 'flex', flexDirection: 'column' }}>
+            {sections().map((s) => {
+              const on = s.name === section;
+              return (
+                <div key={s.name} style={{ ...label, display: 'flex', alignItems: 'center', gap: v('space-xs'), borderTop: on ? heavy : hair, padding: `${tokens.space.xs}px 0`, color: on ? v('dark') : v('muted') }}>
+                  <span style={{ width: tokens.space.xs, height: tokens.space.xs, background: on ? v('primary') : 'transparent', flex: 'none' }} />
+                  <span style={{ flex: 1 }}>{s.name}</span>
+                  <span>{two(s.first)}</span>
+                </div>
+              );
+            })}
+          </nav>
+        </aside>
+        <div style={{ gridColumn: '4 / span 9', display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** A short titled note: a heavy rule, a label, then the text. */
+function Fact({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: v('space-xs'), borderTop: heavy, paddingTop: v('space-xs'), minWidth: 0 }}>
+      <span style={label}>{title}</span>
+      <span style={{ overflowWrap: 'anywhere' }}>{children}</span>
+    </div>
+  );
+}
+
+/** The ground a full-colour logo sits on: a faint tint, or Dark when the logo itself is light. */
+function logoPanel(client: PageProps['client']) {
+  const onDark = client.logo.tone === 'light';
+  return {
+    onDark,
+    bg: onDark ? v('dark') : v('tint'),
+    ink: onDark ? v('light') : v('muted'),
+    rule: onDark ? v('rule-on-dark') : v('rule'),
+    strong: onDark ? v('light') : v('primary-ink'),
+  };
+}
+
+const panel: CSSProperties = {
+  position: 'relative', overflow: 'hidden', minWidth: 0, minHeight: 0,
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+};
+
+function monthYear(): string {
+  return new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
+
+// ---------------------------------------------------------------------------
+// Pages
+
+function Cover({ client, total }: PageProps) {
+  const p = logoPanel(client);
+  const n = client.name.length;
+  const nameSize = n > 24 ? 0.36 : n > 14 ? 0.5 : n > 8 ? 0.7 : 1;
+  return (
+    <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>
+      <div style={{ flex: `0 0 ${tokens.margin + span(8) + tokens.gutter / 2}px`, background: v('primary'), color: v('on-primary'), padding: v('margin'), display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <div style={{ ...label, display: 'flex', justifyContent: 'space-between', paddingBottom: v('space-s'), borderBottom: '2px solid currentColor' }}>
+          <span>Brand guidelines</span>
+          <span>Version 1.0</span>
+        </div>
+        <div style={{ flex: 1 }} />
+        <h1 style={{ ...head('display'), fontSize: `calc(${v('t-display-size')} * ${nameSize})`, lineHeight: `calc(${v('t-display-line')} * ${nameSize})`, overflowWrap: 'break-word' }}>
+          {client.name}
+        </h1>
+        <div style={{ ...text('small'), marginTop: v('space-l'), display: 'flex', justifyContent: 'space-between' }}>
+          <span>Logo, colour, type and use</span>
+          <span>{monthYear()}</span>
+        </div>
+      </div>
+      <div style={{ flex: 1, minWidth: 0, background: p.onDark ? v('dark') : v('light'), color: p.onDark ? v('light') : v('dark'), padding: v('margin'), display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <LogoMark logo={client.logo} {...fitLogo(client.logo, Math.min(tokens.logo.cover.width, span(4) - tokens.gutter), tokens.logo.cover.height)} />
+        <nav style={{ display: 'flex', flexDirection: 'column' }}>
+          <span style={{ ...label, paddingBottom: v('space-s'), borderBottom: '2px solid currentColor' }}>Contents · {total} pages</span>
+          {sections().map((s) => (
+            <div key={s.name} style={{ display: 'flex', justifyContent: 'space-between', padding: `${tokens.space.xs}px 0`, borderBottom: `1px solid ${p.onDark ? v('rule-on-dark') : v('rule')}` }}>
+              <span>{s.name}</span>
+              <span>{two(s.first)}</span>
+            </div>
+          ))}
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+const pageList: PageDef[] = [
+  { id: 'cover', title: 'Cover', Page: Cover },
+];
+
+export const indexManual: Template = {
+  id: 'index',
+  name: 'Index',
+  tokens,
+  pairings,
+  pages: pageList,
+};
+
+// Kept for the pages still to come.
+void [Shell, X, bookColours, cmykLabel, contrast, rgbLabel, textOn, panel, Fact, contentHeight];

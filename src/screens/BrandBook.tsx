@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { BookPage, PageFrame } from '../components/book';
 import { isHex, normaliseHex } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
-import { getTemplate } from '../templates';
+import { getTemplate, templates } from '../templates';
 import type { Pairing, Template } from '../templates/types';
 
 export function BrandBookScreen({ client, onChange, onNewClient }: {
@@ -98,7 +98,12 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
         </div>
       </main>
 
-      <aside className="bb-panel" aria-label="Colours and fonts">
+      <aside className="bb-panel" aria-label="Template, colours and fonts">
+        <TemplateSwitch current={template} onPick={(t) => {
+          // Keep the pairing when the new template has it; otherwise start on its first.
+          const pairingId = t.pairings.some((p) => p.id === client.pairingId) ? client.pairingId : t.pairings[0].id;
+          onChange({ ...client, templateId: t.id, pairingId });
+        }} />
         <div className="bb-tabs">
           {(['colours', 'fonts'] as const).map((t) => (
             <button key={t} className={`bb-tab${tab === t ? ' is-on' : ''}`} aria-pressed={tab === t} onClick={() => setTab(t)}>
@@ -287,6 +292,21 @@ function ColourEditor({ name, hex, canRename, canRemove, onHex, onName, onRemove
       </div>
       {bad && <p className="t-small cc-bad" role="status">Use a code like #1F3D2B.</p>}
     </div>
+  );
+}
+
+function TemplateSwitch({ current, onPick }: { current: Template; onPick: (t: Template) => void }) {
+  return (
+    <section className="tp" aria-label="Template">
+      <span className="t-label t-muted">Template</span>
+      <div className="tp-switch" role="group" aria-label="Template">
+        {templates.map((t) => (
+          <button key={t.id} className={`bb-tab${t.id === current.id ? ' is-on' : ''}`} aria-pressed={t.id === current.id} onClick={() => onPick(t)}>
+            {t.name}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
