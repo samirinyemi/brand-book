@@ -484,7 +484,8 @@ function ColourUsePage(props: PageProps) {
             const ink = textOn(part.hex, c.light, c.dark);
             return (
               <div key={part.name} style={{ flex: `${part.share} 1 0`, minWidth: 0, background: part.hex, color: ink, boxShadow: part.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none', padding: v('space-s'), display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}>
-                <span style={{ ...label, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{part.name}</span>
+                {/* A narrow block turns its label on its side, so the name still fits. */}
+                <span style={{ ...label, whiteSpace: 'nowrap', ...(part.share < 10 ? { writingMode: 'vertical-rl', transform: 'rotate(180deg)', alignSelf: 'flex-start' } : { overflow: 'hidden', textOverflow: 'ellipsis' }) }}>{part.name}</span>
                 <span style={{ ...head(part.share >= 15 ? 'title' : 'heading'), whiteSpace: 'nowrap' }}>{part.share}%</span>
               </div>
             );
@@ -541,6 +542,9 @@ function TypePage(props: PageProps) {
 
 function TypeSizesPage(props: PageProps) {
   const { client, pairing } = props;
+  // The display sample must fit at its full size: the name if short, else its first word.
+  const firstWord = client.name.split(' ')[0];
+  const displaySample = client.name.length <= 7 ? client.name : firstWord.length <= 7 ? firstWord : 'Aa 123';
   return (
     <Shell {...props} title="Type sizes" intro={<>Seven sizes cover everything. Pick a size by the job it does, and keep to the list so every piece feels related.</>}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderBottom: heavy }}>
@@ -561,7 +565,7 @@ function TypeSizesPage(props: PageProps) {
                 fontSize: row.size, lineHeight: `${row.line}px`, letterSpacing: row.tracking,
                 textTransform: isLabel ? 'uppercase' : 'none',
               }}>
-                {i === 0 ? client.name : row.use}
+                {i === 0 ? displaySample : row.use}
               </span>
             </div>
           );
