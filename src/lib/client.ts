@@ -1,4 +1,5 @@
 import { coloursFromSvg, hexToRgb, luminance } from './colour';
+import type { BookSection } from './sections';
 
 function saturation(hex: string): number {
   const [r, g, b] = hexToRgb(hex).map((n) => n / 255);
@@ -35,6 +36,8 @@ export interface Client {
   coloursFound: boolean;
   templateId: string;
   pairingId: string;
+  /** The book's sections, once the designer has changed them; the template's starting set until then. */
+  book?: BookSection[];
 }
 
 export const MAX_COLOURS = 5;

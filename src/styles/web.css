@@ -29,3 +29,29 @@
 /* A colour or code that copies when clicked. */
 .wb-copy { cursor: copy; }
 .wb-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* The colour mosaic: 12 columns of rows the same height; each tile spans what mosaicTiles() gives it. */
+.wb-mosaic { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: var(--mosaic-row); grid-auto-flow: row dense; }
+.wb-mosaic-tile { grid-column: span var(--c); grid-row: span var(--r); min-width: 0; display: flex; container: tile / inline-size; }
+.wb-mosaic-tile > * { flex: 1; min-width: 0; }
+@container (max-width: 599px) {
+  .wb-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wb-mosaic-tile { grid-column: span 1; grid-row: span 2; }
+  .wb-mosaic-tile:first-child { grid-column: span 2; grid-row: span 3; }
+}
+@container (max-width: 379px) {
+  .wb-mosaic { grid-template-columns: minmax(0, 1fr); }
+  .wb-mosaic-tile, .wb-mosaic-tile:first-child { grid-column: span 1; }
+}
+
+/* A colour's name and its four codes on one line, in columns that line up from row to row. */
+.wb-coderow { display: flex; flex-wrap: wrap; align-items: center; }
+@container (min-width: 600px) {
+  .wb-coderow { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); }
+}
+
+/* In a narrow tile, a code's label sits above its value, so the value keeps its full width. */
+@container tile (max-width: 230px) {
+  .wb-code { flex-direction: column !important; align-items: flex-start !important; gap: 0 !important; padding: 2px 0 !important; }
+  .wb-code-k { width: auto !important; font-size: 0.85em; }
+}

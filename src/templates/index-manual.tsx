@@ -11,7 +11,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
-import { clearSpaceBox, FitLogo, ScaleBox, useCopy } from '../components/web';
+import { clearSpaceBox, colourShares, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { Client } from '../lib/client';
 import type { PageDef, PageProps, Pairing, Template, TemplateTokens, WebSectionProps, WebTokens } from './types';
 
@@ -786,9 +786,10 @@ function WebFact({ title, children }: { title: string; children: ReactNode }) {
  * index column on the left (big number, title, short line) and the content
  * on the right.
  */
-function WebShell({ client, number, sections, title, intro, children }: WebSectionProps & {
-  title: string; intro: ReactNode; children: ReactNode;
+function WebShell({ client, number, sections, section, intro, children }: WebSectionProps & {
+  intro: ReactNode; children: ReactNode;
 }) {
+  const title = section.title;
   // The title is as big as the token allows, but never wider than its nine columns.
   const titleSize = `min(${w('title-size')}, ${(74 / (title.length * 0.6)).toFixed(2)}cqi)`;
   return (
@@ -867,7 +868,7 @@ function WebLogo(props: WebSectionProps) {
     <span style={{ ...(small ? wText('small') : wLabel), position: 'absolute', color: ink, ...pos }}>{children}</span>
   );
   return (
-    <WebShell {...props} title="Logo" intro={<>The {client.name} logo in full colour, and in one colour for when full colour won't print or read. Always use the supplied files.</>}>
+    <WebShell {...props} intro={<>The {client.name} logo in full colour, and in one colour for when full colour won't print or read. Always use the supplied files.</>}>
       <div style={{ ...panel, aspectRatio: '16 / 8', background: p.bg }}>
         <div style={{ width: '50%', height: '42%' }}><FitLogo logo={client.logo} /></div>
         {tag({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, p.ink, 'A · Full colour')}
@@ -926,7 +927,7 @@ const copyButton: CSSProperties = {
 };
 
 function WebColour(props: WebSectionProps) {
-  const { client } = props;
+  const { client, section } = props;
   const { copied, copy } = useCopy();
   const { c, first, second, parts, pairs, name } = colourUse(client, tokens.proportions);
   const bands = [
@@ -935,12 +936,68 @@ function WebColour(props: WebSectionProps) {
     { id: 'dark', name: 'Dark', hex: client.dark, lead: false, edge: false },
   ];
   const row: CSSProperties = { display: 'grid', gridTemplateColumns: '2fr 3fr 2fr 2fr', gap: w('gutter'), alignItems: 'center', borderTop: hair, padding: 'var(--bb-space-xs) 0' };
-  return (
-    <WebShell {...props} title="Colour" intro={<>Every colour comes from the logo. {first.name} leads, and the rest support it. Click any code to copy it.</>}>
+  const codesOf = (hex: string) => [['HEX', hex.toUpperCase()], ['RGB', rgbLabel(hex)], ['HSL', hslLabel(hex)], ['CMYK', cmykLabel(hex)]];
+  const codeButton = (b: { id: string; name: string }, k: string, val: string, column = false) => {
+    const key = `${b.id}-${k}`;
+    return (
+      <button key={k} className={`wb-copy${column ? ' wb-code' : ''}`} style={{ ...copyButton, ...(column ? { flexDirection: 'row', alignItems: 'baseline', gap: '0.8em', padding: '1px 0' } : {}) }} onClick={() => copy(val, key)} aria-label={`Copy ${b.name} ${k}, ${val}`}>
+        <span className="wb-code-k" style={{ ...wLabel, opacity: 0.7, ...(column ? { width: '3.4em', flex: 'none' } : {}) }}>{k}</span>
+        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{copied === key ? 'Copied' : val}</span>
+      </button>
+    );
+  };
+  /** A mosaic tile: square, with the name under a rule and the codes stacked at the foot. */
+  const block = (b: typeof bands[number], size: TileSize) => {
+    const ink = textOn(b.hex, client.light, client.dark);
+    return (
+      <div key={b.id} style={{
+        background: b.hex, color: ink, padding: 'clamp(12px, 1.8cqi, 22px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+        gap: 'var(--bb-space-s)', minWidth: 0, overflow: 'hidden', boxShadow: b.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none',
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--bb-space-s)', borderTop: `2px solid ${ink}`, paddingTop: 'var(--bb-space-xs)' }}>
+          <span style={{ ...wHead('heading'), fontSize: size === 'l' ? `calc(${w('heading-size')} * 2.2)` : size === 'm' ? `calc(${w('heading-size')} * 1.3)` : undefined, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.name}</span>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {codesOf(b.hex).slice(0, size === 'l' ? 4 : size === 'm' ? 3 : 2).map(([k, val]) => codeButton(b, k, val, true))}
+        </div>
+      </div>
+    );
+  };
+
+  let palette: ReactNode;
+  if (section.layout === 'proportions') {
+    const shares = colourShares(client, tokens.proportions);
+    palette = (
+      <>
+        <div style={{ display: 'flex', height: 'clamp(260px, 36cqi, 460px)', borderTop: heavy }}>
+          {shares.map((k) => {
+            const ink = textOn(k.hex, client.light, client.dark);
+            return (
+              <div key={k.id} style={{ flex: `${k.share} 1 0`, minWidth: 0, background: k.hex, color: ink, boxShadow: k.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none', padding: 'var(--bb-space-s)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}>
+                <span style={{ ...wLabel, whiteSpace: 'nowrap', ...(k.share < 10 ? { writingMode: 'vertical-rl', transform: 'rotate(180deg)', alignSelf: 'flex-start' } : { overflow: 'hidden', textOverflow: 'ellipsis' }) }}>{k.name}</span>
+                <span style={{ ...wHead('heading'), fontSize: k.share >= 20 ? `calc(${w('heading-size')} * 2)` : undefined, whiteSpace: 'nowrap' }}>{k.share}%</span>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', borderBottom: heavy }}>
+          {shares.map((k) => (
+            <div key={k.id} className="wb-coderow" style={{ gap: 'var(--bb-space-xs) clamp(12px, 2cqi, 28px)', borderTop: hair, padding: 'var(--bb-space-xs) 0' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.6em', minWidth: '9em' }}>
+                <span style={{ width: 14, height: 14, background: k.hex, boxShadow: `inset 0 0 0 1px ${v('rule')}`, flex: 'none' }} />
+                <span style={wHead('heading')}>{k.name}</span>
+              </span>
+              {codesOf(k.hex).map(([key, val]) => codeButton(k, key, val, true))}
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  } else if (section.layout === 'sheet') {
+    palette = (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
         {bands.map((b) => {
           const ink = textOn(b.hex, client.light, client.dark);
-          const codes = [['HEX', b.hex.toUpperCase()], ['RGB', rgbLabel(b.hex)], ['HSL', hslLabel(b.hex)], ['CMYK', cmykLabel(b.hex)]];
           return (
             <div key={b.id} style={{
               background: b.hex, color: ink, padding: 'clamp(14px, 2cqi, 24px)',
@@ -950,24 +1007,28 @@ function WebColour(props: WebSectionProps) {
             }}>
               <span style={{ ...wHead('heading'), fontSize: b.lead ? `calc(${w('heading-size')} * 2.2)` : undefined, alignSelf: b.lead ? 'flex-start' : 'center' }}>{b.name}</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(16px, 3cqi, 40px)', alignSelf: b.lead ? 'flex-end' : 'center' }}>
-                {codes.map(([k, val]) => {
-                  const key = `${b.id}-${k}`;
-                  return (
-                    <button key={k} className="wb-copy" style={copyButton} onClick={() => copy(val, key)} aria-label={`Copy ${b.name} ${k}, ${val}`}>
-                      <span style={{ ...wLabel, opacity: 0.7 }}>{k}</span>
-                      <span style={{ whiteSpace: 'nowrap' }}>{copied === key ? 'Copied' : val}</span>
-                    </button>
-                  );
-                })}
+                {codesOf(b.hex).map(([k, val]) => codeButton(b, k, val))}
               </div>
             </div>
           );
         })}
       </div>
+    );
+  } else {
+    const tiles = mosaicTiles(bands.length);
+    palette = (
+      <Mosaic gap="var(--bb-space-xs)" row="clamp(64px, 8.4cqi, 112px)">
+        {bands.map((b, i) => block(b, tiles[i].size))}
+      </Mosaic>
+    );
+  }
+  return (
+    <WebShell {...props} intro={<>Every colour comes from the logo. {first.name} leads, and the rest support it. Click any code to copy it.</>}>
+      {palette}
       <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
 
       <WebSub title="Colour in use">Half of a layout is Light. {first.name} carries the brand{second ? <>, {second.name} backs it up</> : null}, and the rest is kept for small details.</WebSub>
-      <div style={{ display: 'flex', height: 'clamp(140px, 20cqi, 240px)' }}>
+      {section.layout !== 'proportions' && <div style={{ display: 'flex', height: 'clamp(140px, 20cqi, 240px)' }}>
         {parts.map((part) => {
           const ink = textOn(part.hex, c.light, c.dark);
           return (
@@ -977,7 +1038,7 @@ function WebColour(props: WebSectionProps) {
             </div>
           );
         })}
-      </div>
+      </div>}
       <div style={{ display: 'flex', flexDirection: 'column', borderBottom: heavy, marginTop: 'var(--bb-space-m)' }}>
         <div style={{ ...row, ...wLabel, borderTop: heavy }}>
           <span>Sample</span><span>Text on background</span><span>Contrast</span><span>Use</span>
@@ -1014,7 +1075,7 @@ function WebType(props: WebSectionProps) {
     </div>
   );
   return (
-    <WebShell {...props} title="Typography" intro={<>{pairing.heading.name} gives {client.name} its voice in headings and big numbers. {pairing.body.name} keeps longer text easy to read.</>}>
+    <WebShell {...props} intro={<>{pairing.heading.name} gives {client.name} its voice in headings and big numbers. {pairing.body.name} keeps longer text easy to read.</>}>
       {specimen('Headings', v('head'), pairing.heading.weight, pairing.heading.name, `Weight ${pairing.heading.weight}`, 'titles, headlines and numbers')}
       <div style={{ height: 'var(--bb-space-l)' }} />
       {specimen('Body', v('body'), pairing.body.weight, pairing.body.name, `Weights ${pairing.body.weight} and ${pairing.body.strongWeight}`, 'text, captions and labels')}
@@ -1056,7 +1117,7 @@ function WebApplications(props: WebSectionProps) {
   const p = tokens.post;
   const caption = (text: string) => <span style={{ ...wLabel, display: 'block', marginTop: 'var(--bb-space-xs)' }}>{text}</span>;
   return (
-    <WebShell {...props} title="Applications" intro={<>The brand at work. Each piece uses only the logo, colours and type in this guide.</>}>
+    <WebShell {...props} intro={<>The brand at work. Each piece uses only the logo, colours and type in this guide.</>}>
       <div style={{ borderTop: heavy, paddingTop: 'var(--bb-space-xs)' }}>
         <h3 style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.5)` }}>Business card</h3>
         <p style={{ margin: 'var(--bb-space-xs) 0 var(--bb-space-m)', color: v('muted'), maxWidth: '36em' }}>{k.widthMm} × {k.heightMm} mm, shown larger here. Dark on the front with a strip of {client.colours[0]?.name ?? 'Primary'}; the details sit on the back.</p>
@@ -1083,7 +1144,7 @@ function WebAssets(props: WebSectionProps) {
   const { client, assets } = props;
   return (
     <div style={{ paddingBottom: 'clamp(96px, 14cqi, 200px)' }}>
-      <WebShell {...props} title="Assets" intro={<>Everything in this guide, ready to download. Files are made from the brand as it is now.</>}>
+      <WebShell {...props} intro={<>Everything in this guide, ready to download. Files are made from the brand as it is now.</>}>
         <div style={{ borderTop: heavy, borderBottom: heavy }}>
           {assets.map((a, i) => (
             <div key={a.id} className="wb-grid" style={{ alignItems: 'center', borderTop: i === 0 ? 'none' : hair, padding: 'var(--bb-space-s) 0' }}>
@@ -1120,14 +1181,15 @@ export const indexManual: Template = {
   pages: pageList,
   web: {
     tokens: webTokens,
-    sections: [
-      { id: 'introduction', title: 'Introduction', Section: WebIntro },
-      { id: 'logo', title: 'Logo', Section: WebLogo },
-      { id: 'colour', title: 'Colour', Section: WebColour },
-      { id: 'typography', title: 'Typography', Section: WebType },
-      { id: 'applications', title: 'Applications', Section: WebApplications },
-      { id: 'assets', title: 'Assets', Section: WebAssets },
-    ],
+    sections: {
+      introduction: WebIntro,
+      logo: WebLogo,
+      colour: WebColour,
+      typography: WebType,
+      applications: WebApplications,
+      assets: WebAssets,
+    },
+    book: ['introduction', 'logo', 'colour', 'typography', 'applications', 'assets'],
   },
 };
 

@@ -2,6 +2,7 @@ import { ArrowLeft, Check, Download, Link2, Loader2, Plus, SlidersHorizontal, Tr
 import { useEffect, useId, useRef, useState } from 'react';
 import { BookPage } from '../components/book';
 import { saveText, useCurrentSection, WebBook } from '../components/web';
+import { SECTION_KINDS, updateSection, visibleSections } from '../lib/sections';
 import { brandJson, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
@@ -24,7 +25,7 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   const template = getTemplate(client.templateId);
   const pairing = template.pairings.find((p) => p.id === client.pairingId) ?? template.pairings[0];
   const pages = template.pages;
-  const sections = template.web.sections;
+  const sections = visibleSections(client, template.web.book).map((s) => ({ id: s.key, title: s.title }));
   const [open, setOpen] = useState(false);
   const download = usePdfDownload(template, client, pairing);
   const { current, jump } = useCurrentSection(sections.map((s) => s.id));
@@ -98,7 +99,26 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
             ))}
           </div>
         </nav>
-        <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets} />
+        <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets}
+          tools={open ? (section) => {
+            const layouts = SECTION_KINDS[section.type].layouts;
+            return (
+              <div className="st" role="group" aria-label={`${section.title} section`}>
+                <span className="st-name">{section.title}</span>
+                {layouts && (
+                  <div className="st-seg" role="radiogroup" aria-label="Layout">
+                    {layouts.map((l) => (
+                      <button key={l.id} role="radio" aria-checked={section.layout === l.id} title={l.hint}
+                        className={`st-opt${section.layout === l.id ? ' is-on' : ''}`}
+                        onClick={() => onChange(updateSection(client, template.web.book, section.key, { layout: l.id }))}>
+                        {l.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          } : undefined} />
       </main>
 
       {/* The designer's tools: one small bar that floats over the page. */}

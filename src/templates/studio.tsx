@@ -9,7 +9,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
-import { clearSpaceBox, FitLogo, ScaleBox, useCopy } from '../components/web';
+import { clearSpaceBox, colourShares, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { BrandColour, Client } from '../lib/client';
 import type { PageProps, Pairing, Template, TemplateTokens, WebSectionProps, WebTokens } from './types';
 
@@ -711,7 +711,8 @@ const cell = (n: number, start?: number, style?: CSSProperties) => ({
 });
 
 /** The opening of every section after the first: a thin rule, the number, a big title and a short line. */
-function WebOpener({ client, number, sections, title, intro }: WebSectionProps & { title: string; intro: ReactNode }) {
+function WebOpener({ client, number, sections, section, intro }: WebSectionProps & { intro: ReactNode }) {
+  const title = section.title;
   return (
     <>
       <div style={{ ...wText('small'), display: 'flex', justifyContent: 'space-between', gap: w('gutter'), color: v('muted'), borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)' }}>
@@ -787,7 +788,7 @@ function WebLogo(props: WebSectionProps) {
   );
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
-      <WebOpener {...props} title="Logo" intro={<>This is the {client.name} logo. Use the file as supplied, in full colour wherever you can. Where one colour is needed, use one of these.</>} />
+      <WebOpener {...props} intro={<>This is the {client.name} logo. Use the file as supplied, in full colour wherever you can. Where one colour is needed, use one of these.</>} />
       <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>
         <div {...cell(8, undefined, { ...tile, aspectRatio: '16 / 10', background: p.bg })}>
           <div style={{ width: '56%', height: '44%' }}><FitLogo logo={client.logo} /></div>
@@ -867,7 +868,7 @@ const copyButton: CSSProperties = {
 };
 
 function WebColour(props: WebSectionProps) {
-  const { client } = props;
+  const { client, section } = props;
   const { copied, copy } = useCopy();
   const { first, second, parts, pairs, name } = colourUse(client, tokens.proportions);
   const all = [
@@ -876,67 +877,116 @@ function WebColour(props: WebSectionProps) {
     { id: 'dark', name: 'Dark', hex: client.dark, lead: false, edge: false },
   ];
   const [lead, ...rest] = all;
-  const swatch = (c: typeof lead, big: boolean) => {
-    const ink = textOn(c.hex, client.light, client.dark);
-    const codes = [['HEX', c.hex.toUpperCase()], ['RGB', rgbLabel(c.hex)], ['HSL', hslLabel(c.hex)], ['CMYK', cmykLabel(c.hex)]];
-    return (
-      <div key={c.id} style={{
-        ...tile, flexDirection: 'column', alignItems: 'stretch', justifyContent: 'space-between', gap: 'var(--bb-space-l)',
-        background: c.hex, color: ink, padding: 'clamp(16px, 2.4cqi, 28px)',
-        minHeight: big ? 'clamp(320px, 46cqi, 600px)' : 'clamp(170px, 21cqi, 260px)',
-        boxShadow: c.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none',
-      }}>
-        <span style={{ ...wHead('heading'), fontSize: big ? `calc(${w('heading-size')} * 1.8)` : undefined }}>{c.name}</span>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {(big ? codes : codes.slice(0, 3)).map(([k, val]) => {
-            const key = `${c.id}-${k}`;
-            return (
-              <button key={k} className="wb-copy" style={copyButton} onClick={() => copy(val, key)} aria-label={`Copy ${c.name} ${k}, ${val}`}>
-                <span style={{ opacity: 0.7, width: '3.6em', flex: 'none' }}>{k}</span>
-                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{copied === key ? 'Copied' : val}</span>
-              </button>
-            );
-          })}
+  const codesOf = (hex: string) => [['HEX', hex.toUpperCase()], ['RGB', rgbLabel(hex)], ['HSL', hslLabel(hex)], ['CMYK', cmykLabel(hex)]];
+  const codeList = (c: { id: string; name: string; hex: string }, count: number) => (
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      {codesOf(c.hex).slice(0, count).map(([k, val]) => {
+        const key = `${c.id}-${k}`;
+        return (
+          <button key={k} className="wb-copy wb-code" style={copyButton} onClick={() => copy(val, key)} aria-label={`Copy ${c.name} ${k}, ${val}`}>
+            <span className="wb-code-k" style={{ opacity: 0.7, width: '3.6em', flex: 'none' }}>{k}</span>
+            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{copied === key ? 'Copied' : val}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+  /** One colour as a tile. Bigger tiles show more codes; in the mosaic the tile fills its place. */
+  const swatch = (c: typeof lead, size: TileSize, fill = false) => (
+    <div key={c.id} style={{
+      ...tile, flexDirection: 'column', alignItems: 'stretch', justifyContent: 'space-between', gap: 'var(--bb-space-m)',
+      background: c.hex, color: textOn(c.hex, client.light, client.dark), padding: 'clamp(14px, 2.2cqi, 28px)',
+      minHeight: fill ? 0 : size === 'l' ? 'clamp(320px, 46cqi, 600px)' : 'clamp(170px, 21cqi, 260px)',
+      boxShadow: c.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none',
+    }}>
+      <span style={{ ...wHead('heading'), fontSize: size === 'l' ? `calc(${w('heading-size')} * 1.8)` : size === 'm' ? `calc(${w('heading-size')} * 1.25)` : undefined }}>{c.name}</span>
+      {codeList(c, size === 'l' ? 4 : size === 'm' ? 3 : 2)}
+    </div>
+  );
+  const intro = <>Every colour comes from the logo. {first.name} leads; the others support it. Click any code to copy it.</>;
+  const contrastTiles = (
+    <div className="wb-tiles" style={{ '--cols': 4, marginTop: 'clamp(32px, 5cqi, 56px)' } as CSSProperties}>
+      {pairs.map((pair) => {
+        const ratio = contrast(pair.ink, pair.bg);
+        return (
+          <div key={`${pair.ink}${pair.bg}`} style={{ background: pair.bg, color: pair.ink, borderRadius: w('radius'), padding: 'clamp(16px, 2cqi, 24px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', boxShadow: pair.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--bb-space-s)' }}>
+              <span style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.6)` }}>Aa</span>
+              <span style={wHead('heading')}>{round1(ratio)}:1</span>
+            </div>
+            <span style={wText('small')}>{name(pair.ink)} on {name(pair.bg)}</span>
+            <span style={wLabel}>{rating(ratio)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+  const useLine = <>Most of a layout is Light. {first.name} carries the brand{second ? <>, {second.name} supports it</> : null}, and the rest is for small details.</>;
+  const shareBar = (
+    <div style={{ display: 'flex', gap: 'var(--bb-space-xs)' }}>
+      {parts.map((part) => (
+        <div key={part.name} style={{ flex: `${part.share} 1 0`, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
+          <div style={{ height: 'clamp(120px, 18cqi, 220px)', background: part.hex, borderRadius: w('radius'), boxShadow: part.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }} />
+          <span style={wHead('heading')}>{part.share}%</span>
+          <span style={{ ...wText('small'), color: v('muted'), whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{part.name}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  let palette: ReactNode;
+  if (section.layout === 'proportions') {
+    // One band: each colour as wide as its share of a layout.
+    const shares = colourShares(client, tokens.proportions);
+    palette = (
+      <>
+        <div style={{ display: 'flex', height: 'clamp(280px, 40cqi, 520px)', borderRadius: w('radius'), overflow: 'hidden', boxShadow: `inset 0 0 0 1px ${v('rule')}` }}>
+          {shares.map((k) => (
+            <div key={k.id} style={{ flex: `${k.share} 1 0`, minWidth: 0, background: k.hex, color: textOn(k.hex, client.light, client.dark), padding: 'clamp(12px, 2cqi, 24px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden' }}>
+              <span style={{ ...wHead('heading'), whiteSpace: 'nowrap' }}>{k.share}%</span>
+              {k.share >= 12 && <span style={{ ...wText('small'), whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k.name}</span>}
+            </div>
+          ))}
+        </div>
+        <div className="wb-tiles" style={{ '--cols': Math.min(shares.length, 4), marginTop: 'var(--bb-space-m)', rowGap: 'var(--bb-space-l)' } as CSSProperties}>
+          {shares.map((k) => (
+            <div key={k.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)', borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)', minWidth: 0 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.6em' }}>
+                <span style={{ width: 14, height: 14, borderRadius: 7, background: k.hex, boxShadow: `inset 0 0 0 1px ${v('rule')}`, flex: 'none' }} />
+                <span style={wHead('heading')}>{k.name}</span>
+              </span>
+              {codeList(k, 3)}
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  } else if (section.layout === 'sheet') {
+    palette = (
+      <div className="wb-grid">
+        <div {...cell(6, undefined, { display: 'flex' })}><div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{swatch(lead, 'l')}</div></div>
+        <div {...cell(6, 7, { alignContent: 'stretch', '--cols': 2 } as CSSProperties)} className="wb-tiles">
+          {rest.map((c) => swatch(c, 's'))}
         </div>
       </div>
     );
-  };
+  } else {
+    // The mosaic: every colour on one field, the main colour largest.
+    palette = (
+      <Mosaic gap={w('gutter')} row="clamp(76px, 10cqi, 128px)">
+        {all.map((c, i) => swatch(c, mosaicTiles(all.length)[i].size, true))}
+      </Mosaic>
+    );
+  }
+
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
-      <WebOpener {...props} title="Colour" intro={<>Every colour comes from the logo. {first.name} leads; the others support it. Click any code to copy it.</>} />
-      <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>
-        <div {...cell(6, undefined, { display: 'flex' })}><div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{swatch(lead, true)}</div></div>
-        <div {...cell(6, 7, { alignContent: 'stretch', '--cols': 2 } as CSSProperties)} className="wb-tiles">
-          {rest.map((c) => swatch(c, false))}
-        </div>
-      </div>
+      <WebOpener {...props} intro={intro} />
+      <div style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>{palette}</div>
       <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
-
-      <WebSub title="Colour in use">Most of a layout is Light. {first.name} carries the brand{second ? <>, {second.name} supports it</> : null}, and the rest is for small details.</WebSub>
-      <div style={{ display: 'flex', gap: 'var(--bb-space-xs)' }}>
-        {parts.map((part) => (
-          <div key={part.name} style={{ flex: `${part.share} 1 0`, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
-            <div style={{ height: 'clamp(120px, 18cqi, 220px)', background: part.hex, borderRadius: w('radius'), boxShadow: part.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }} />
-            <span style={wHead('heading')}>{part.share}%</span>
-            <span style={{ ...wText('small'), color: v('muted'), whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{part.name}</span>
-          </div>
-        ))}
-      </div>
-      <div className="wb-tiles" style={{ '--cols': 4, marginTop: 'clamp(32px, 5cqi, 56px)' } as CSSProperties}>
-        {pairs.map((pair) => {
-          const ratio = contrast(pair.ink, pair.bg);
-          return (
-            <div key={`${pair.ink}${pair.bg}`} style={{ background: pair.bg, color: pair.ink, borderRadius: w('radius'), padding: 'clamp(16px, 2cqi, 24px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', boxShadow: pair.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--bb-space-s)' }}>
-                <span style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.6)` }}>Aa</span>
-                <span style={wHead('heading')}>{round1(ratio)}:1</span>
-              </div>
-              <span style={wText('small')}>{name(pair.ink)} on {name(pair.bg)}</span>
-              <span style={wLabel}>{rating(ratio)}</span>
-            </div>
-          );
-        })}
-      </div>
+      <WebSub title="Colour in use">{useLine}</WebSub>
+      {section.layout !== 'proportions' && shareBar}
+      {contrastTiles}
     </div>
   );
 }
@@ -956,7 +1006,7 @@ function WebType(props: WebSectionProps) {
   );
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
-      <WebOpener {...props} title="Typography" intro={<>Two fonts do all the work. {pairing.heading.name} gives {client.name} its voice in headings; {pairing.body.name} keeps longer text easy to read.</>} />
+      <WebOpener {...props} intro={<>Two fonts do all the work. {pairing.heading.name} gives {client.name} its voice in headings; {pairing.body.name} keeps longer text easy to read.</>} />
       <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)', rowGap: 'clamp(40px, 6cqi, 64px)' }}>
         {specimen('Headings', v('head'), pairing.heading.weight, pairing.heading.name, `Weight ${pairing.heading.weight}`)}
         {specimen('Body', v('body'), pairing.body.weight, pairing.body.name, `Weights ${pairing.body.weight} and ${pairing.body.strongWeight}`)}
@@ -1000,7 +1050,7 @@ function WebApplications(props: WebSectionProps) {
   const caption = (text: string) => <span style={{ ...wLabel, color: v('muted'), display: 'block', marginTop: 'var(--bb-space-xs)' }}>{text}</span>;
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
-      <WebOpener {...props} title="Applications" intro={<>The brand at work. Each piece uses only the logo, colours and type above.</>} />
+      <WebOpener {...props} intro={<>The brand at work. Each piece uses only the logo, colours and type above.</>} />
       <WebSub title="Business card">{k.widthMm} × {k.heightMm} mm, shown larger here. {client.colours[0]?.name ?? 'Primary'} on the front; the details sit on the back.</WebSub>
       <div className="wb-tiles" style={{ '--cols': 2 } as CSSProperties}>
         <div><ScaleBox width={cw} height={ch} style={{ borderRadius: w('radius') }}>{front}</ScaleBox>{caption('Front')}</div>
@@ -1024,7 +1074,7 @@ function WebAssets(props: WebSectionProps) {
   const { client, assets } = props;
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap'), paddingBottom: 'clamp(96px, 14cqi, 200px)' }}>
-      <WebOpener {...props} title="Assets" intro={<>Everything in this guide, ready to download. Files are made from the brand as it is now.</>} />
+      <WebOpener {...props} intro={<>Everything in this guide, ready to download. Files are made from the brand as it is now.</>} />
       <div style={{ marginTop: 'clamp(28px, 5cqi, 56px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
         {assets.map((a) => (
           <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 2.4cqi, 28px)', padding: 'clamp(16px, 2.2cqi, 24px)', background: v('tint'), borderRadius: w('radius') }}>
@@ -1070,13 +1120,14 @@ export const studio: Template = {
   ],
   web: {
     tokens: webTokens,
-    sections: [
-      { id: 'introduction', title: 'Introduction', Section: WebIntro },
-      { id: 'logo', title: 'Logo', Section: WebLogo },
-      { id: 'colour', title: 'Colour', Section: WebColour },
-      { id: 'typography', title: 'Typography', Section: WebType },
-      { id: 'applications', title: 'Applications', Section: WebApplications },
-      { id: 'assets', title: 'Assets', Section: WebAssets },
-    ],
+    sections: {
+      introduction: WebIntro,
+      logo: WebLogo,
+      colour: WebColour,
+      typography: WebType,
+      applications: WebApplications,
+      assets: WebAssets,
+    },
+    book: ['introduction', 'logo', 'colour', 'typography', 'applications', 'assets'],
   },
 };

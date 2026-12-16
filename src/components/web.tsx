@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Client, Logo } from '../lib/client';
+import { visibleSections, type ResolvedSection } from '../lib/sections';
 import { svgDataUrl } from '../lib/svg';
-import type { Pairing, Template, WebAsset } from '../templates/types';
+import type { Pairing, Template, TemplateTokens, WebAsset } from '../templates/types';
 import { bookVars } from './book';
 
 /**
@@ -34,10 +35,13 @@ export function jumpTo(id: string) {
   document.getElementById(sectionDomId(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-export function WebBook({ template, client, pairing, onJump, assets }: {
+export function WebBook({ template, client, pairing, onJump, assets, tools }: {
   template: Template; client: Client; pairing: Pairing; onJump: (id: string) => void; assets: WebAsset[];
+  /** Controls drawn at the top of each section while the designer customises. */
+  tools?: (section: ResolvedSection, index: number, count: number) => ReactNode;
 }) {
-  const sections = template.web.sections.map(({ id, title }) => ({ id, title }));
+  const book = visibleSections(client, template.web.book);
+  const sections = book.map((s) => ({ id: s.key, title: s.title }));
   return (
     <div className={`wb wb-${template.id}`} style={{
       ...webVars(template, client, pairing),
@@ -45,11 +49,15 @@ export function WebBook({ template, client, pairing, onJump, assets }: {
       fontFamily: 'var(--bb-body)', fontWeight: 'var(--bb-body-weight)' as unknown as number,
       fontSize: 'var(--bw-body-size)', lineHeight: 'var(--bw-body-line)', fontKerning: 'normal',
     }}>
-      {template.web.sections.map(({ id, Section }, i) => (
-        <section key={id} id={sectionDomId(id)} className="wb-section" data-section={id}>
-          <Section client={client} pairing={pairing} number={i + 1} sections={sections} jump={onJump} assets={assets} />
-        </section>
-      ))}
+      {book.map((section, i) => {
+        const Section = template.web.sections[section.type];
+        return (
+          <section key={section.key} id={sectionDomId(section.key)} className="wb-section" data-section={section.key}>
+            {tools?.(section, i, book.length)}
+            <Section client={client} pairing={pairing} number={i + 1} section={section} sections={sections} jump={onJump} assets={assets} />
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -199,4 +207,64 @@ export function saveText(fileName: string, text: string, type: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * How each colour tile sits on the mosaic's 12-column grid, by how many
+ * colours there are: columns across and rows down, in order, the main colour
+ * first and largest. Every count has its own arrangement, so any palette
+ * comes out balanced.
+ */
+const MOSAIC: Record<number, [number, number][]> = {
+  1: [[12, 4]],
+  2: [[8, 4], [4, 4]],
+  3: [[8, 4], [4, 2], [4, 2]],
+  4: [[8, 4], [4, 4], [6, 2], [6, 2]],
+  5: [[8, 4], [4, 2], [4, 2], [6, 2], [6, 2]],
+  6: [[6, 4], [6, 2], [3, 2], [3, 2], [6, 2], [6, 2]],
+  7: [[6, 4], [6, 2], [3, 2], [3, 2], [4, 2], [4, 2], [4, 2]],
+  8: [[6, 4], [6, 2], [3, 2], [3, 2], [3, 2], [3, 2], [3, 2], [3, 2]],
+};
+
+export type TileSize = 'l' | 'm' | 's';
+
+export function mosaicTiles(count: number): { cols: number; rows: number; size: TileSize }[] {
+  const recipe = MOSAIC[Math.min(Math.max(count, 1), 8)];
+  return Array.from({ length: count }, (_, i) => {
+    const [cols, rows] = recipe[i] ?? [3, 2];
+    return { cols, rows, size: i === 0 ? 'l' : cols * rows >= 12 ? 'm' : 's' };
+  });
+}
+
+/**
+ * The colour mosaic's grid. Each child is one tile, placed by mosaicTiles().
+ * On a narrow book it becomes two columns, then one.
+ */
+export function Mosaic({ gap, row, children }: { gap: string; row: string; children: ReactNode[] }) {
+  const tiles = mosaicTiles(children.length);
+  return (
+    <div className="wb-mosaic" style={{ gap, '--mosaic-row': row } as CSSProperties}>
+      {children.map((child, i) => (
+        <div key={i} className="wb-mosaic-tile" style={{ '--c': tiles[i].cols, '--r': tiles[i].rows } as CSSProperties}>{child}</div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Every colour with its share of a layout, adding up to 100: Light the most,
+ * then the main colour, the second, and the rest shared out between the
+ * others and Dark.
+ */
+export function colourShares(client: Client, pr: TemplateTokens['proportions']) {
+  const [first, second, ...others] = client.colours;
+  const out = [
+    { id: 'light', name: 'Light', hex: client.light, share: pr.light, edge: true },
+    { id: first.id, name: first.name, hex: first.hex, share: pr.primary + (second ? 0 : pr.secondary), edge: false },
+    ...(second ? [{ id: second.id, name: second.name, hex: second.hex, share: pr.secondary, edge: false }] : []),
+  ];
+  const tail = [...others.map((k) => ({ id: k.id, name: k.name, hex: k.hex })), { id: 'dark', name: 'Dark', hex: client.dark }];
+  const each = Math.floor(pr.rest / tail.length);
+  tail.forEach((k, i) => out.push({ ...k, share: each + (i === 0 ? pr.rest - each * tail.length : 0), edge: false }));
+  return out;
 }

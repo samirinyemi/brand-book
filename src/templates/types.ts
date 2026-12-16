@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import type { Client } from '../lib/client';
+import type { ResolvedSection, SectionType } from '../lib/sections';
 
 /** A heading font and a body font that work together. Every font here is bundled in src/fonts.ts. */
 export interface Pairing {
@@ -80,6 +81,8 @@ export interface WebSectionProps {
   pairing: Pairing;
   /** Taken from the section's place in the list, starting at 1. */
   number: number;
+  /** This section as the client's book has it: its title, layout and changed words. */
+  section: ResolvedSection;
   /** Every section in the book, in order, for a contents list. */
   sections: { id: string; title: string }[];
   /** Scrolls the book to a section. */
@@ -98,11 +101,7 @@ export interface WebAsset {
   busy?: boolean;
 }
 
-export interface WebSectionDef {
-  id: string;
-  title: string;
-  Section: (props: WebSectionProps) => ReactElement;
-}
+export type WebSection = (props: WebSectionProps) => ReactElement;
 
 export interface Template {
   id: string;
@@ -113,5 +112,11 @@ export interface Template {
   /** The A4 pages of the PDF, in order. */
   pages: PageDef[];
   /** The book on screen: a web page made of sections, in order. */
-  web: { tokens: WebTokens; sections: WebSectionDef[] };
+  web: {
+    tokens: WebTokens;
+    /** How the template draws each kind of section. */
+    sections: Record<SectionType, WebSection>;
+    /** The sections a new book starts with, in order. */
+    book: SectionType[];
+  };
 }
