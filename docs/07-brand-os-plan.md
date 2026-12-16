@@ -1,6 +1,6 @@
 # Brand Book as software: research and plan
 
-16 December 2026, with Vessa added on 17 December. This is research and a plan only. Nothing in it is built yet.
+16 December 2026, with Vessa added on 17 December, and the web-page decision, motion and sections added later on 17 December. This is research and a plan only. Nothing in it is built yet.
 
 ## What you asked for
 
@@ -119,15 +119,50 @@ The designer edits the brand once, and every view updates. This keeps the produc
 
 ### 1. The left menu becomes the book's contents
 
-- The black side bar keeps its look from the design system and gets a little wider. It lists the sections (Cover, Logo, Colour, Type, Imagery, Applications) and the pages inside each one.
-- Clicking a section scrolls to it. As you scroll, the current section lights up.
-- The app's own links (Clients, New client) move to a small client switcher at the top of the side bar.
+Decided on 17 December, after looking at Vessa's VANTA and Pythia guidelines:
 
-### 2. The book scrolls
+- **The app bar:** the black side bar gets slimmer and holds only the app: clients, the book, download and share, with lime marking where you are.
+- **The contents:** a light column next to it lists the book's sections, numbered (01 Introduction, 02 Logo…), with a small line beside the one you're reading and "6 sections" under the list. Clicking a section scrolls to it.
+- **Clients and New client** move into the app bar.
 
-- All pages sit one under another in a single column, with the panel of controls on the right as now. The thumbnail row goes away, because the menu replaces it.
-- **Each page stays a fixed A4 landscape page.** That way the PDF still matches the screen exactly, and the scroll and the download stay the same thing.
-- On a phone the menu folds into a "Contents" button.
+### 2. The book is a web page, and the PDF is laid out separately
+
+**Decided on 17 December:** on screen, the book is a continuous web page, like Vessa's. The PDF is laid out from the same content onto A4 landscape pages.
+
+- **Web view:** one long page that fits the window. Each section opens with a thin rule ("China · Logo" on the left, "02 / 06" on the right), a very large title and one or two short lines under it.
+- **The opening:** a full-width section in the client's main colour (or a photo, later), with the logo, a headline and a row of facts (founded, category, version).
+- **Colours:** shown as a mosaic, and clicking a colour copies its code.
+- **Applications:** a grid of mock-ups (business card, post, story, and more later).
+- **The end:** an Assets list, with a Download button for each logo file, a link for each font, and the PDF.
+- **The panel** of colours and fonts stays on the right while you edit. The thumbnail row goes away.
+- **On a phone:** the contents fold into a "Contents" button, and the web page stacks into one column.
+- **The PDF:** the 11 A4 pages we already have become the print layout. Nothing is lost: the work so far becomes the PDF, and phase 1 adds the web layout.
+- **What this costs:** each template now has two layouts for each section, one for the web and one for A4 print. Both read the same tokens and the same content, so an edit shows in both.
+- **Rules in CLAUDE.md that change in phase 1:**
+  - "PDF: each page is captured…" stays for the PDF. A new line says the book on screen is a web page, and the PDF is laid out separately from the same content.
+  - "On laptops and tablets the page stays in view" becomes: the web book scrolls, and the controls panel and contents stay in view.
+
+### 2a. Motion and media
+
+How Pythia does it: its logo animation is not a GIF or a video. The page takes the logo's own SVG and animates it in code: it draws each outline, then fills it in. Its motion cards (Enter, Move, Glide, Push, Pan) are small shapes moving with an easing curve, each with "Copy the ease".
+
+Our logos are already SVG, so we can do this for every client, with no extra work for the designer:
+
+- **Automatic logo animation:** draw on and fill, fade and scale in, or a mark that builds piece by piece. The designer picks one and sets the speed.
+- **Motion cards:** a few ready-made moves in the client's colours, with the easing and duration to copy as CSS.
+- **Your own motion files:** upload a GIF, MP4, WebM or Lottie file for a logo animation, a product clip or a moodboard tile.
+- **Logos stay SVG only.** Motion and photo files are allowed only in the Motion, Imagery, Moodboard and Applications sections.
+- **In the PDF:** motion shows as one still frame, with a line saying it moves on the live link. Uploaded video is never put inside the PDF.
+- **Size limits:** uploads are kept in cloud storage (phase 3), with a size limit per file, for example 20 MB.
+
+### 2b. Sections you can add, remove and reorder
+
+Every Vessa guideline we looked at has the same nine sections in the same order. Ours can be different for each client:
+
+- **A section library:** Introduction, Logo, Colour, Typography, Motion, Imagery and moodboard, Voice and tone, Applications, Assets, and more later.
+- **Templates set the defaults.** Each template chooses which sections it starts with and draws every section in its own look.
+- **The designer can add, remove and reorder sections** for each client. The contents, the page numbers ("02 / 06") and the PDF follow.
+- **Pages inside a section** can also be added or removed, as in section 3 below. A small brand can ship with six sections, and a big one with twelve.
 
 ### 3. About 30 pages per template
 
@@ -189,16 +224,17 @@ In order of value:
 
 ## Suggested order
 
-Each phase can go live on its own and is checked like the stages: type check, build, four screen sizes, and the PDF matching the screen.
+Each phase can go live on its own and is checked like the stages: type check, build, four screen sizes, and the PDF showing the same content, fonts and colours as the web book.
 
 | Phase | What | Size | Done when |
 |---|---|---|---|
 | 0 | Look at template 2 and merge it | S | Both templates are on the live app |
-| 1 | **Scrolling book and a working side menu** with sections | S–M | Scrolling moves the menu highlight, clicking the menu scrolls to the page, and the PDF is unchanged |
+| 1 | **The web book:** the slim app bar, the numbered contents, and the book as a web page from the current content, for both templates. The current A4 pages become the PDF | M–L | Scrolling moves the contents marker, clicking scrolls to the section, colours copy on click, it works at all four screen sizes, and the PDF is unchanged |
 | 2 | **Pages become data, and click to edit** words and images (step A) | M–L | Edits show on the page and in the PDF, survive a reload, and "Reset to template" works |
 | 3 | **Stage 2 core:** sign-up, saved clients in Supabase, file storage | M | Log out, log in on another browser, and the client and its edits are there |
 | 4 | **The live link** for clients, with an Assets section | M | See the details below this table |
-| 5 | **About 30 pages per template**, built from blocks, plus Add a page | L | Each template has the page list above, every page reads tokens, and nothing is cut off with a long name and five colours |
+| 5 | **About 30 pages per template**, built from blocks, plus **adding, removing and reordering sections and pages** | L | Each template has the section and page list above, in web and print layouts, every page reads tokens, and nothing is cut off with a long name and five colours |
+| 5a | **Motion and media:** automatic logo animation from the SVG, motion cards, and uploads of GIF, MP4, WebM and Lottie | M | The logo animates on the web book and the live link, an uploaded video plays, and the PDF shows a still frame |
 | 6 | **Fonts:** Google Fonts search and font upload | M | A font searched or uploaded shows on every page, in the PDF and on the live link |
 | 7 | **Blocks and moving things** (steps B and C) | L | Add, reorder, resize and drag blocks, with snapping and undo |
 | 8 | **Brand intelligence:** Figma export, then brand check | M–L | A test post gets an accurate off-brand report |
@@ -216,7 +252,7 @@ It's done when a link opened in a private window shows the book exactly like the
 The watermark, PNG downloads, logo assets and Pro in naira still need a place. The logo assets now come with the live link in phase 4. The rest fit right after phase 5, because payment only makes sense once the book is worth paying for. A free book's live link could carry the small "Made with Brand Book" mark, the same way the free PDF does.
 
 **Why this order:**
-- Phase 1 is small, and it fixes the two things you noticed first: the dead menu and the clicking.
+- Phase 1 fixes the two things you noticed first, the dead menu and the clicking, and turns the book into the web page you chose. It's bigger than it was, because each template now needs a web layout. The A4 pages we already have become the PDF, so none of the earlier work is wasted.
 - Phase 2 comes before the 30 pages, because building 60 new pages as fixed code and then converting them all to editable data would mean doing the work twice.
 - Accounts (phase 3) come before uploads and the live link. Uploaded fonts and photos are too big to keep in the browser, and a link needs the book saved online.
 - The live link (phase 4) moved up. It's one of the three things we compete on, and the scrolling book from phase 1 is already most of it.
@@ -230,6 +266,8 @@ The watermark, PNG downloads, logo assets and Pro in naira still need a place. T
 5. **Against Vessa. Decided on 17 December:** we compete on all three together: **the designed book, the PDF and the live link.** The book is designed for you from the logo, you download it as a PDF to send or print, and it lives at a link that stays up to date. Vessa has the link but not the designed book or the PDF. Brandpad, Corebook and Standards have neither the automatic design nor naira pricing. Full motion, as Vessa does it, stays out for now; a logo animation page is enough.
 6. **Pricing.** Vessa charges once per brand, and that's a strong pitch to freelancers. Should Pro stay a subscription in naira, or should a one-time price per client also be tested?
 7. **The name.** "Brand Book" fits the PDF. If this grows into a live brand that a client keeps using, the name may need to grow too. There's no need to decide now.
+8. **Web page or A4 pages on screen. Decided on 17 December:** the book on screen is a web page, like Vessa's, and the PDF is laid out separately from the same content (section 2).
+9. **Motion.** The automatic logo animation and uploaded GIF, MP4, WebM and Lottie files go into phase 5a. Is that early enough, or should the logo animation come with phase 1?
 
 ## Prompts for each phase
 
@@ -238,8 +276,8 @@ One prompt per phase, ready to paste into a new session. Each one says what to r
 **Phase 0: merge template 2**
 > Read CLAUDE.md and AGENT-NOTES.md. Open the `agent/template-2` preview and walk me through the 11 Index pages one by one. After I say yes, open a pull request into main, merge it, and check that the live app shows the Studio / Index switch. Don't change either template.
 
-**Phase 1: scrolling book and a working side menu**
-> Read CLAUDE.md, docs/06-design-system.md and section 1 and 2 of docs/07-brand-os-plan.md. Make the brand book scroll: every page one under another, each still a fixed A4 landscape page. Turn the black side bar into the book's contents: sections with their pages, the current one lit as I scroll, a click scrolls to it. Move Clients and New client into a small switcher at the top. Remove the thumbnail row. On a phone the contents fold into a "Contents" button. The PDF must not change. Stop when it's done and tell me what to check at all four screen sizes.
+**Phase 1: the web book**
+> Read CLAUDE.md, docs/06-design-system.md and sections 1 and 2 of docs/07-brand-os-plan.md. Turn the brand book on screen into one continuous web page, like the mock-up: a slim black app bar, a light numbered contents column with a marker on the section I'm reading, and each section opening with the rule, a big title and a short line. Build it from the content we already have, in both templates' looks, with click-to-copy colours and an Assets list at the end. Keep the 11 A4 pages as the PDF layout, unchanged. Update the two CLAUDE.md rules named in section 2. Stop after the Introduction and Logo sections so I can check the look, then finish the rest and tell me what to check at all four screen sizes.
 
 **Phase 2: pages become data, click to edit**
 > Read CLAUDE.md and section 4 of docs/07-brand-os-plan.md. Change each page from fixed code into saved data that the template draws, without changing how any page looks. Then add step A: click any words on a page to type over them, click an image or logo spot to swap it, and "Reset to template" on each page. Edits save per client and show in the PDF. Do it for both templates. Stop after the first three pages so I can check the editing feels right, then finish the rest.
@@ -253,6 +291,9 @@ One prompt per phase, ready to paste into a new session. Each one says what to r
 **Phase 5: about 30 pages per template**
 > Read section 3 of docs/07-brand-os-plan.md and use the fable-editorial-design skill. Build the 34-page list for Studio, then for Index, as data pages made from blocks that read the template's tokens. Pages that need photos show empty frames until I add my own (JPG or PNG allowed for photos, logos stay SVG only). Add a page lets me add or remove any page. Save and push after each section. Done when nothing is cut off with a long name and five colours, in every font pairing.
 
+**Phase 5a: motion and media**
+> Read sections 2a and 2b of docs/07-brand-os-plan.md. Add a Motion section: the client's SVG logo animates on its own (draw and fill, fade and scale, or build piece by piece, with a speed setting), plus motion cards with easing and duration to copy as CSS. Allow GIF, MP4, WebM and Lottie uploads in the Motion, Imagery, Moodboard and Applications sections only; logos stay SVG only. In the PDF, motion shows as one still frame with a note. Done when the logo animates on the web book and the live link, an uploaded video plays, and the PDF shows the still.
+
 **Phase 6: fonts**
 > Read section 5 of docs/07-brand-os-plan.md. Add a Google Fonts search to the font panel (keep the API key on the server, cache the list, filter by serif, sans, display and mono, popular first) and let me set heading and body fonts myself. Add font upload (OTF, TTF, WOFF2) with a "I have the right to use this font on the web" tick box, stored with the client. Update the font rule in CLAUDE.md. Done when a searched and an uploaded font show on every page, in the PDF and on the live link.
 
@@ -265,6 +306,7 @@ One prompt per phase, ready to paste into a new session. Each one says what to r
 ## Sources
 
 - [Vessa homepage](https://vessa.design) and [the VANTA guideline built with it](https://vessa.design/brand/vanta), read on 17 December 2026
+- [Pythia, another guideline built with Vessa](https://vessa.design/brand/pythia), read on 17 December 2026 for its logo animation and motion section
 
 - [Adobe introduces Brand Intelligence (Adobe newsroom)](https://news.adobe.com/news/2026/04/adobe-introduces-brand-intelligence)
 - [Adobe expands AI assistant into creative workflows (SiliconANGLE)](https://siliconangle.com/2026/11/10/adobe-expands-ai-assistant-into-creative-workflows/)
