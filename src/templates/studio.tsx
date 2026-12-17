@@ -89,7 +89,7 @@ const pairings: Pairing[] = [
     body: { family: "'Instrument Sans', system-ui, sans-serif", weight: 400, strongWeight: 500, name: 'Instrument Sans' },
   },
   {
-    // Clean and neutral, in the spirit of Switzer: Geist for headings, Inter to read.
+    // Clean and neutral: Geist for headings, Inter to read (both open licence).
     // In both templates, so it carries over when the template changes.
     id: 'geist-inter',
     heading: { family: "'Geist Sans', system-ui, sans-serif", weight: 600, name: 'Geist' },

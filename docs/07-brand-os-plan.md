@@ -248,7 +248,7 @@ Seen in your own Vessa brand ("swivel 123456"), in its editor and preview. Nothi
 - Desktop, tablet and phone previews in Customise.
 - The Motion section: the logo animated from its own SVG (draw in, rise, build) and four motion styles of our own with copyable curves.
 - Our own navigation: a slim top bar and a full-screen index with a preview of each section, instead of a contents column like Vessa's.
-- A clean Geist and Inter font pairing, as the stand-in for Switzer.
+- A clean Geist and Inter font pairing, in place of Switzer (whose licence rules it out for Brand Book).
 - Your own fonts: any Google Fonts family (search or type a name) or an uploaded font file, for headings or body.
 - More layouts: Introduction (Cover, Centred, Logo first), Typography (In use), Applications (Card first, Posts first, Wall), Principles (Numbers), Tone of voice (Table), New section (Pull quote), and Shuffle layouts.
 - The PDF follows the book: section order, added sections drawn on A4, hidden ones left out.
@@ -286,9 +286,12 @@ From Vessa's public pages and changelog. Not confirmed: which AI model they use,
 
 ## Switzer
 
-Switzer is free from Fontshare under the ITF Free Font Licence, but it isn't on npm, and the licence may not allow putting the font files in a public repository like ours. Two ways forward, your call:
-- **Ask ITF / read the licence:** if bundling in a public repo is allowed, download it from Fontshare and add it as a pairing (Switzer for headings and body, or Switzer with Inter).
-- **Keep Geist and Inter:** already bundled, open licence (SIL OFL), and very close in feel. That's what the app uses now.
+Decided on 17 December: **Brand Book doesn't use Switzer.** Switzer is a "Closed Source" Fontshare font under the ITF Free Font License (version 2.0, 17 August 2026). Its terms rule out what we'd need:
+- **No public repository:** the font files may not be made available through "publicly accessible servers" or a repository, and ours is public.
+- **No font for users to pick:** section 02 forbids making the font "available as a selectable font for third-party users" in a SaaS platform, design tool or template editor, which is exactly what a look's fonts are in Brand Book.
+- **No changes:** no subsetting or format conversion without ITF's written consent.
+
+It would be fine on a designer's own website, but not inside our product. Geist for headings and Inter for reading stay: both are under the open SIL licence, bundled, and close in feel. Any Fontshare font a designer has a licence for can still be uploaded to their own book under "Your own fonts", which is their use, not ours.
 
 ## Where this collides with the current plan
 
@@ -343,7 +346,7 @@ The watermark, PNG downloads, logo assets and Pro in naira still need a place. T
 7. **The name.** "Brand Book" fits the PDF. If this grows into a live brand that a client keeps using, the name may need to grow too. There's no need to decide now.
 8. **Web page or A4 pages on screen. Decided on 17 December:** the book on screen is a web page, like Vessa's, and the PDF is laid out separately from the same content (section 2).
 9. **Motion. Done on 17 December:** the logo animation and motion styles are built. Uploaded GIF, MP4, WebM and Lottie files still wait for accounts and storage (phase 5a).
-10. **Switzer:** check its licence for a public repository, or keep Geist and Inter (see "Switzer").
+10. **Switzer:** settled. Its licence rules it out for Brand Book, so Geist and Inter stay (see "Switzer").
 11. **AI:** which provider, and what monthly limit per account (see "How Vessa uses AI").
 
 ## Prompts for each phase

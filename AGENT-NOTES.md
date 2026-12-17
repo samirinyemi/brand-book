@@ -11,7 +11,7 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
    - Replace the heading or body font with any Google Fonts family: search a built-in list of popular ones (each shown in its own face), or type any name.
    - Or upload a WOFF2, WOFF, TTF or OTF file, up to 1 MB.
    - A name Google doesn't have gets a plain message. The PDF waits for every font.
-5. **A clean Geist and Inter pairing** in both looks, as the Switzer stand-in.
+5. **A clean Geist and Inter pairing** in both looks, in place of Switzer.
 6. **More layouts.** Introduction: Cover, Centred, Logo first. Typography: In use. Applications: Card first, Posts first, Wall. Principles: Numbers. Tone of voice: Table. New section: Pull quote.
 7. **Shuffle layouts.** Customise → Sections gives every section a fresh layout in one click, with neighbours never sharing one.
 8. **The PDF follows the book.** Pages come in your section order. Sections you add (Statement, Principles, Tone of voice, Motion, your own) are now in the PDF, drawn in the same look; hidden sections drop out. The Index look's printed contents list the real pages.
@@ -35,6 +35,8 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 
 12. **Brand site download.** Assets has a new row, Brand site (HTML): the whole guide as one web page file, about 1 MB, with its fonts inside and working downloads for the logo, CSS, brand data and AI summary. Colour codes copy on click. A designer can email it or put it on any host, and the client reads it in a browser. It's view only. The animated logo shows still in it. This stands in for the share link until accounts exist.
 
+13. **Share link, without accounts.** The Share button now makes a link with the whole brand packed into it (after the "#", which browsers never send to a server). It opens the book view only: no Customise, no Share, nothing typeable, just reading and downloads, and it never touches the reader's own saved work. For the China test brand the link is about 1,400 characters. Logos and colours from a link are checked again on the way in. Fonts uploaded as files don't travel in a link. A link only shows the brand as it was when made; a hosted link that stays up to date still needs accounts. "See it as your client will" opens it, which is also the client preview.
+
 ## Checks I ran
 
 - Type check and build pass after every change.
@@ -57,7 +59,7 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 ## What needs you
 
 1. **Look at it**, especially the new navigation and index, which replace the contents column you didn't like.
-2. **Switzer:** its licence may not allow the files in a public repository. Either check the licence, or keep Geist and Inter.
+2. **Switzer: settled, nothing for you to do.** I read its licence (ITF Free Font License 2.0). It forbids putting the files in a public repository and offering the font as "a selectable font for third-party users" in a SaaS or template editor, which is what Brand Book does. So Geist and Inter stay.
 3. **AI start and MCP server:** pick a provider and a monthly limit per account. The plan is in docs/07-brand-os-plan.md ("How Vessa uses AI, and what we would do").
 4. **Going live:** a new Vercel project for `brand-os` and a push. I didn't do either, as they publish a new site.
 5. **Privacy:** Google fonts load from Google, which sees the visitor's address. That's normal for Google Fonts, but worth a line in a privacy note.

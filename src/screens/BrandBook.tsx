@@ -6,6 +6,7 @@ import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolv
 import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
+import { SharePanel } from '../components/share-panel';
 import { ensureClientFonts, FONT_CATEGORIES, FONT_FILE_TYPES, GOOGLE_FONTS, loadGoogleFont, previewFamily, readFontFile, resolvePairing, useClientFonts, type CustomFont, type FontCategory, type FontSlot } from '../lib/custom-fonts';
 import { getTemplate, templates } from '../templates';
 import type { Pairing, Template, WebAsset } from '../templates/types';
@@ -18,10 +19,12 @@ const two = (n: number) => String(n).padStart(2, '0');
  * designer's tools are one small floating bar; Customise opens the template,
  * colour and font controls in a drawer over the page.
  */
-export function BrandBookScreen({ client, onChange, onNewClient }: {
+export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = false }: {
   client: Client;
   onChange: (c: Client) => void;
   onNewClient: () => void;
+  /** Opened from a share link: reading and downloads only. */
+  viewOnly?: boolean;
 }) {
   const template = getTemplate(client.templateId);
   const basePairing = template.pairings.find((p) => p.id === client.pairingId) ?? template.pairings[0];
@@ -36,6 +39,7 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   const visible = visibleSections(client, template.web.book);
   const sections = visible.map((s) => ({ id: s.key, title: s.title }));
   const [open, setOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [indexOpen, setIndexOpen] = useState(false);
   const progress = useScrollProgress();
   const [tab, setTab] = useState<'sections' | 'style'>('style');
@@ -146,9 +150,11 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
 
       {/* The top bar: the client, where you are in the book, and the tools. The section name opens the index. */}
       <header className="site-top">
+{!viewOnly && (
         <button className="site-top-back" onClick={onNewClient} aria-label="All clients" title="All clients">
           <ArrowLeft size={18} strokeWidth={1.75} aria-hidden />
         </button>
+        )}
         <span className="site-top-client">{client.name}</span>
         <span className="site-top-sep" aria-hidden>/</span>
         <button className={`site-top-where${indexOpen ? ' is-on' : ''}`} aria-expanded={indexOpen} aria-controls="book-index" onClick={() => setIndexOpen((o) => !o)}>
@@ -157,19 +163,25 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
           <ChevronDown size={16} strokeWidth={1.75} aria-hidden className="site-top-chev" />
         </button>
         <div className="site-top-tools" role="toolbar" aria-label="Brand book tools">
-          <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" onClick={() => { setIndexOpen(false); setOpen((o) => !o); }}>
-            <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
-          </button>
-          <button className="site-bar-btn" disabled title="Share links come with accounts">
-            <Link2 size={16} strokeWidth={1.75} aria-hidden /><span>Share</span>
-          </button>
-          <button className="site-bar-btn is-primary" onClick={download.start} disabled={download.busy} aria-live="polite">
+          {!viewOnly && (
+            <>
+              <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" aria-label="Customise" onClick={() => { setIndexOpen(false); setShareOpen(false); setOpen((o) => !o); }}>
+                <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
+              </button>
+              <button className={`site-bar-btn${shareOpen ? ' is-on' : ''}`} aria-expanded={shareOpen} aria-controls="share" aria-label="Share" onClick={() => { setIndexOpen(false); setShareOpen((o) => !o); }}>
+                <Link2 size={16} strokeWidth={1.75} aria-hidden /><span>Share</span>
+              </button>
+            </>
+          )}
+          <button className="site-bar-btn is-primary" onClick={download.start} disabled={download.busy} aria-live="polite" aria-label={download.busy ? 'Getting your files ready' : 'Download PDF'}>
             {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
             <span>{download.busy ? 'Getting your files ready…' : 'Download PDF'}</span>
           </button>
         </div>
         <span className="site-top-progress" aria-hidden style={{ transform: `scaleX(${progress})` }} />
       </header>
+
+      {shareOpen && !viewOnly && <SharePanel client={client} onClose={() => setShareOpen(false)} />}
 
       {/* The index: every section, large, with a small preview of each. */}
       {indexOpen && (
