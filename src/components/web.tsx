@@ -103,12 +103,17 @@ export function printPages(template: Template, client: Client): PrintPage[] {
     used.add(id);
     out.push({ key, title: def.title, section: def.section, def });
   };
-  page('cover', 'cover');
-  for (const s of visibleSections(client, template.web.book)) {
+  const sections = visibleSections(client, template.web.book);
+  // A section the designer has rearranged prints from the web book, so the PDF
+  // shows things where they were put; the look's own A4 pages can't move them.
+  const rearranged = (sec: ResolvedSection) => Object.entries(sec.text ?? {}).some(([k, val]) => k.startsWith('move:') && val !== '0,0,1');
+  const intro = sections.find((sec) => sec.type === 'introduction');
+  if (!intro || !rearranged(intro)) page('cover', 'cover');
+  for (const s of sections) {
     if (s.type === 'assets') continue;
     const ids = PRINT_PAGES[s.type];
-    if (ids) ids.forEach((id) => page(id, `${s.key}:${id}`));
-    else out.push({ key: s.key, title: s.title, section: s.title, web: s });
+    if (ids && !rearranged(s)) ids.forEach((id) => page(id, `${s.key}:${id}`));
+    else if (!(s.type === 'introduction' && !rearranged(s))) out.push({ key: s.key, title: s.title, section: s.title, web: s });
   }
   return out;
 }

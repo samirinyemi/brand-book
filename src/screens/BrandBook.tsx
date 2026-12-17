@@ -76,12 +76,44 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   };
 
   const name = slug(client.name, 'client');
+  const [siteBusy, setSiteBusy] = useState(false);
+  /** The guide as one web page file. Customise closes first, so the file holds the book as a client reads it. */
+  async function saveSiteFile() {
+    if (siteBusy) return;
+    setSiteBusy(true);
+    try {
+      if (open) {
+        setOpen(false);
+        await new Promise((r) => setTimeout(r, 450));
+      }
+      await ensureClientFonts(client);
+      const book = document.querySelector<HTMLElement>('.site-main .wb');
+      if (!book) throw new Error('No book on the page');
+      const { saveSite } = await import('../lib/site-export');
+      await saveSite({
+        book, background: client.light,
+        title: `${client.name} brand guidelines`,
+        fileName: `${name}-brand-site.html`,
+        files: [
+          { label: 'Download Logo (SVG)', fileName: `${name}-logo.svg`, type: 'image/svg+xml', text: client.logo.svg },
+          { label: 'Download Colours for the web (CSS)', fileName: `${name}-colours.css`, type: 'text/css', text: coloursCss(client) },
+          { label: 'Download Brand data (JSON)', fileName: `${name}-brand.json`, type: 'application/json', text: brandJson(client, pairing, template) },
+          { label: 'Download Brand summary for AI (TXT)', fileName: `${name}-llms.txt`, type: 'text/plain', text: brandLlmsTxt(client, pairing, template) },
+        ],
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSiteBusy(false);
+    }
+  }
   const assets: WebAsset[] = [
     { id: 'pdf', name: 'Brand book', detail: `The whole guide, ${pages.length} A4 pages for print and sending on`, format: 'PDF', run: download.start, busy: download.busy },
     { id: 'logo', name: 'Logo', detail: `Full colour, as supplied (${client.logo.fileName})`, format: 'SVG', run: () => saveText(`${name}-logo.svg`, client.logo.svg, 'image/svg+xml') },
     { id: 'css', name: 'Colours for the web', detail: 'Every colour as a CSS variable, ready to paste', format: 'CSS', run: () => saveText(`${name}-colours.css`, coloursCss(client), 'text/css') },
     { id: 'json', name: 'Brand data', detail: 'Colours with their roles, fonts and sizes, logo rules, motion and voice, for other tools', format: 'JSON', run: () => saveText(`${name}-brand.json`, brandJson(client, pairing, template), 'application/json') },
     { id: 'llms', name: 'Brand summary for AI', detail: 'The same brand in plain words, for an AI to follow (llms.txt)', format: 'TXT', run: () => saveText(`${name}-llms.txt`, brandLlmsTxt(client, pairing, template), 'text/plain') },
+    { id: 'site', name: 'Brand site', detail: 'This guide as one web page file, to send to a client or put online. View only, with these files inside', format: 'HTML', run: saveSiteFile, busy: siteBusy },
   ];
 
   return (
