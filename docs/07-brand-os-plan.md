@@ -301,14 +301,14 @@ Built tonight: Showcase and Photography, uploads, more layouts, per-section shuf
 
 - ~~**Logo family**~~: built on 18 December (app icon, favicon sizes, profile picture, lockups). Separate mark and wordmark files still need uploads of their own.
 - ~~**Brand foundations**~~: built on 18 December (mission, vision, values, audience, tagline, boilerplate).
-- **Colour for data:** a chart palette (categorical, sequential) built from the brand colours, with contrast checked.
-- **Templates in use:** social templates (post, story, cover), email signature and newsletter header, slides, letterhead in Word.
-- **Physical:** packaging, signage, merchandise and uniforms, each a section that takes uploads.
+- ~~**Colour for data**~~: built on 17 December (categorical, sequential and diverging palettes from the brand, checked, with sample charts). Was: a chart palette (categorical, sequential) built from the brand colours, with contrast checked.
+- **Templates in use** (social posts built on 17 December; email, slides and Word still to do): social templates (post, story, cover), email signature and newsletter header, slides, letterhead in Word.
+- **Physical** (a first Packaging and signage section built on 17 December, drawn plus uploads): packaging, signage, merchandise and uniforms, each a section that takes uploads.
 - **Moodboard canvas:** a free board where pictures can be dragged and sized, not just a grid.
 - **More motion in use:** accordion, tabs, modal and page transition, beside the four loops we have.
 - ~~**Assets, grouped**~~: built on 18 December (logo files, typefaces with Google Fonts links, CSS, ASE and JSON colours, imagery with sizes, Download everything).
 - **Sound:** a sonic logo or a short sound, for brands that have one.
-- **People and history:** who owns the brand and how to reach them, and a changelog of what changed and when.
+- ~~**People and history**~~: built on 17 December. Was: who owns the brand and how to reach them, and a changelog of what changed and when.
 
 ## Switzer
 
@@ -427,3 +427,12 @@ One prompt per phase, ready to paste into a new session. Each one says what to r
 - [Puck visual editor (GitHub)](https://www.github.com/measuredco/puck)
 - [Brand guide contents (Adobe)](https://www.adobe.com/creativecloud/business/teams/resources/how-to/brand-guide.html) and [brand guidelines examples, including motion (Vidico)](https://vidico.com/news/brand-guidelines-examples/)
 - [W3C Design Tokens Community Group](https://www.designtokens.org/press-kit/)
+
+## Built on 17 December, afternoon
+
+- **Picking a section:** a clear lime frame and an "Editing" tag on the section open in Customise; its layouts are picked from pictures in the side panel, not a bar on the page.
+- **Logo kit:** every colourway, size and format from the one SVG, favicons and app icons, social pictures, and a "Make a logo file" picker in Assets.
+- **Design tokens:** W3C JSON (Figma Variables, Tokens Studio, code) and a Tailwind CSS 4 theme. This is the first part of phase 8's "export the brand as data".
+- **Sections:** Colour for data, Social templates, Packaging and signage, People and history.
+
+**Still to build (not accounts or Pro):** email signature and newsletter header, slides and Word templates; a free moodboard canvas; more motion in use (accordion, tabs, modal, page transitions); a sound section (needs audio uploads); separate mark and wordmark uploads; the brand check (phase 8, needs a server and AI); the hosted share link with a password (needs a Blob store you approve).

@@ -27,6 +27,10 @@ export type SectionType =
   | 'imagery'
   | 'family'
   | 'foundations'
+  | 'datacolour'
+  | 'social'
+  | 'physical'
+  | 'contacts'
   | 'text';
 
 export interface SectionLayout {
@@ -190,6 +194,38 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'sizes', name: 'Sizes only', hint: 'Just the app icon, favicon and profile picture.' },
     ],
   },
+  datacolour: {
+    title: 'Colour for data', group: 'Foundations', once: true,
+    blurb: 'Chart colours made from the palette: categories, low to high, and either side of a middle, each checked.',
+    layouts: [
+      { id: 'charts', name: 'With charts', hint: 'Sample bar, line and heat charts, then the palettes and checks.' },
+      { id: 'palettes', name: 'Palettes only', hint: 'The three palettes with their codes, and the checks.' },
+    ],
+  },
+  social: {
+    title: 'Social templates', group: 'Applications',
+    blurb: 'Ready-made posts in the brand: an announcement, a quote, a story and a carousel cover, with words you type.',
+    layouts: [
+      { id: 'grid', name: 'Grid', hint: 'All four side by side.' },
+      { id: 'row', name: 'Row', hint: 'One row you scroll sideways.' },
+    ],
+  },
+  physical: {
+    title: 'Packaging and signage', group: 'Applications',
+    blurb: 'The brand on boxes, signs and merchandise, drawn from the logo, plus your own mock-ups.',
+    layouts: [
+      { id: 'drawn', name: 'Drawn, then yours', hint: 'Packaging, a sign and merchandise drawn from the brand, then any mock-ups you add.' },
+      { id: 'yours', name: 'Yours only', hint: 'Only the mock-ups you add (the drawn ones show until you add some).' },
+    ],
+  },
+  contacts: {
+    title: 'People and history', group: 'Words', once: true,
+    blurb: 'Who looks after the brand and how to reach them, and what changed in the guide and when.',
+    layouts: [
+      { id: 'all', name: 'People and changes', hint: 'Who to ask, then the list of changes.' },
+      { id: 'people', name: 'People only', hint: 'Just who to ask.' },
+    ],
+  },
   foundations: {
     title: 'Brand foundations', group: 'Words', once: true,
     blurb: 'Mission, vision, values, audience, tagline and a boilerplate paragraph.',
@@ -251,7 +287,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
 };
 
 /** The order kinds appear in the section library. */
-export const LIBRARY: SectionType[] = ['foundations', 'statement', 'principles', 'voice', 'text', 'logo', 'family', 'misuse', 'colour', 'accessibility', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'gallery', 'imagery', 'introduction', 'assets'];
+export const LIBRARY: SectionType[] = ['foundations', 'statement', 'principles', 'voice', 'text', 'logo', 'family', 'misuse', 'colour', 'accessibility', 'datacolour', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'social', 'physical', 'gallery', 'imagery', 'contacts', 'introduction', 'assets'];
 
 /** One section in a client's book, as saved. */
 export interface BookSection {

@@ -137,3 +137,48 @@ export function brandLlmsTxt(client: Client, pairing: Pairing, template: Templat
   lines.push('', `Made with Brand Book. Sections: ${d.sections.map((s: { title: string }) => s.title).join(', ')}.`, '');
   return lines.join('\n');
 }
+
+/**
+ * Design tokens in the W3C format (DTCG): colours, fonts and type sizes.
+ * Figma (Variables > Import), Tokens Studio and Style Dictionary read it.
+ */
+export function designTokens(client: Client, pairing: Pairing, template: Template): string {
+  const key = (s: string) => slug(s, 'colour');
+  const color: Record<string, unknown> = {};
+  client.colours.forEach((c, i) => { color[key(c.name) + (Object.keys(color).includes(key(c.name)) ? `-${i}` : '')] = { $type: 'color', $value: c.hex.toUpperCase(), $description: i === 0 ? 'Primary' : i === 1 ? 'Secondary' : 'Accent' }; });
+  color.light = { $type: 'color', $value: client.light.toUpperCase(), $description: 'Backgrounds, and text on dark' };
+  color.dark = { $type: 'color', $value: client.dark.toUpperCase(), $description: 'Text, and dark backgrounds' };
+  const type: Record<string, unknown> = {};
+  for (const r of template.tokens.scale) {
+    type[key(r.name)] = {
+      $type: 'typography',
+      $value: {
+        fontFamily: r.font === 'head' ? '{font.heading}' : '{font.body}',
+        fontWeight: r.font === 'head' ? pairing.heading.weight : pairing.body.weight,
+        fontSize: { value: r.size, unit: 'px' }, lineHeight: +(r.line / r.size).toFixed(3),
+        letterSpacing: { value: parseFloat(r.tracking) || 0, unit: /px$/.test(r.tracking) ? 'px' : 'em' },
+      },
+      $description: r.use,
+    };
+  }
+  return JSON.stringify({
+    $description: `${client.name} design tokens, from Brand Book`,
+    color,
+    font: {
+      heading: { $type: 'fontFamily', $value: [pairing.heading.name, 'sans-serif'] },
+      body: { $type: 'fontFamily', $value: [pairing.body.name, 'sans-serif'] },
+    },
+    type,
+  }, null, 2);
+}
+
+/** The same tokens for Tailwind CSS 4 (a @theme block to paste into the main CSS file). */
+export function tailwindTheme(client: Client, pairing: Pairing, template: Template): string {
+  const lines = [`/* ${client.name} for Tailwind CSS 4: paste into your main CSS file */`, '@theme {'];
+  client.colours.forEach((c) => lines.push(`  --color-${slug(c.name, 'brand')}: ${c.hex.toUpperCase()};`));
+  lines.push(`  --color-light: ${client.light.toUpperCase()};`, `  --color-dark: ${client.dark.toUpperCase()};`);
+  lines.push(`  --font-heading: "${pairing.heading.name}", sans-serif;`, `  --font-body: "${pairing.body.name}", sans-serif;`);
+  for (const r of template.tokens.scale) lines.push(`  --text-${slug(r.name, 'size')}: ${r.size / 16}rem;`, `  --text-${slug(r.name, 'size')}--line-height: ${+(r.line / r.size).toFixed(3)};`);
+  lines.push('}');
+  return lines.join('\n') + '\n';
+}

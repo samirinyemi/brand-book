@@ -4,6 +4,7 @@ import type { Client } from '../lib/client';
 import { canAdd, LIBRARY, SECTION_KINDS, type ResolvedSection, type SectionType } from '../lib/sections';
 import type { Pairing, Template } from '../templates/types';
 import { MoveProvider, webVars } from './web';
+import { InlineControls } from './section-controls';
 
 /** The width a thumbnail draws its section at before shrinking it: a laptop. */
 const DRAW_W = 1280;
@@ -114,7 +115,7 @@ export function PageEditor({ template, client, pairing, section, number, first, 
       {extra && (
         <div className="pe-block">
           <h3 className="pe-label">Content</h3>
-          <div className="pe-extra">{extra}</div>
+          <div className="pe-extra"><InlineControls.Provider value>{extra}</InlineControls.Provider></div>
         </div>
       )}
       <div className="pe-block">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, createContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ImagePlus, SlidersHorizontal } from 'lucide-react';
 import type { Client } from '../lib/client';
 import { readItems, type MediaItem } from '../lib/media';
@@ -15,7 +15,11 @@ import { MediaManager } from './media';
 type Save = (field: string, value: string) => void;
 
 /** A button in the section bar that opens a panel under it. */
+/** Set by the side panel: controls show open, one under another, instead of as pop-ups. */
+export const InlineControls = createContext(false);
+
 function Pop({ icon, label, wide, children }: { icon: ReactNode; label: string; wide?: boolean; children: ReactNode }) {
+  const inline = useContext(InlineControls);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -26,6 +30,12 @@ function Pop({ icon, label, wide, children }: { icon: ReactNode; label: string; 
     window.addEventListener('keydown', esc, true);
     return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc, true); };
   }, [open]);
+  if (inline) return (
+    <div className="sp-inline" role="group" aria-label={label}>
+      <span className="sp-inline-label">{icon}{label}</span>
+      {children}
+    </div>
+  );
   return (
     <div className="sp" ref={ref}>
       <button className={`st-opt sp-btn${open ? ' is-on' : ''}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
@@ -137,6 +147,7 @@ export function SectionControls({ section, client, save }: { section: ResolvedSe
   }
   if (type === 'motion') return media('motion:items', 'Motion files', 'films or GIFs');
   if (type === 'gallery') return media('items', 'Pictures', 'pictures');
+  if (type === 'physical') return media('items', 'Mock-ups', 'mock-ups');
   if (type === 'imagery') return media('items', 'Photos', 'photos');
   if (type === 'digital') return media('site:items', 'Your designs', 'designs');
   return null;

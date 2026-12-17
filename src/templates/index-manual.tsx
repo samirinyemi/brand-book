@@ -12,6 +12,8 @@ import { ArrowUpRight, Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
 import { mediaSections } from '../components/media';
+import { LogoMaker } from '../components/logo-maker';
+import { systemSections } from "../components/system-sections";
 import { brandSections } from '../components/brand-sections';
 import { moreLayouts } from '../components/layouts';
 import { moreSections } from '../components/more-sections';
@@ -1247,7 +1249,8 @@ function WebAssets(props: WebSectionProps) {
             <span style={{ ...wLabel, display: 'inline-flex', alignItems: 'center', gap: 8, flex: 'none' }}><Download size={20} strokeWidth={1.75} aria-hidden />{all.format}</span>
           </button>
         )}
-        {groups.map((g, gi) => (
+        <LogoMaker client={client} />
+      {groups.map((g, gi) => (
           <section key={g.id} className="wb-assets-group" aria-label={g.title} style={{ marginTop: 'clamp(40px, 6cqi, 72px)', borderTop: heavy, paddingTop: 'var(--bb-space-s)' }}>
             <div>
               <span style={{ ...wLabel, color: v('primary-ink') }}>{String(gi + 1).padStart(2, '0')}</span>
@@ -1304,6 +1307,7 @@ export const indexManual: Template = {
       ...moreSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
       ...mediaSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
       ...brandSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
+      ...systemSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
     },
     book: ['introduction', 'logo', 'misuse', 'colour', 'accessibility', 'typography', 'iconography', 'grid', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'assets'],
   },

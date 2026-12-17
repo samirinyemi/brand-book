@@ -167,3 +167,8 @@ Branch `agent/template-2`, 16 December. Nothing is merged into `main`, so the li
 - **Checked:** type check and build pass. On the test client (not yours): clicking a page opens its panel at 1440, 768 and 375; picking each new colour layout changes the page; no sideways overflow at 375 or 1024 in Studio or Index; the PDF still makes 28 pages.
 - **Not checked:** Safari, a real phone, opening the PDF in a PDF reader.
 - **Still to do:** more layouts for the other sections (only Colour has many); the Logo, Type and Applications sections are next.
+
+## 17 December, afternoon: picking a section, logo kit, tokens, four sections
+
+- **Checked (test client, not yours):** type check and build pass. Opening Customise picks the section in view, outlines it in lime with an "Editing" tag, and the panel shows its layouts as pictures; clicking another section moves the frame. The logo kit ZIP has 47 files with the right sizes (4000 × 5556 PNG, 180 × 180 touch icon, 1200 × 630 preview, a 3-image .ico); one PNG on Primary at 1024 and one SVG on a colour came out right. The four new sections draw in Studio and Index at 1440 and 375 and print in the PDF (32 pages, about 7 seconds). No sideways overflow at 1280, 1024, 768 or 375 apart from the contrast table that scrolls sideways on phones by design.
+- **Not checked:** Safari, a real phone, opening the files in Figma, Illustrator or a PDF reader.

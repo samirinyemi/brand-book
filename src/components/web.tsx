@@ -38,7 +38,7 @@ export function jumpTo(id: string) {
   document.getElementById(sectionDomId(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-export function WebBook({ template, client, pairing, onJump, assets, tools, insert, edit }: {
+export function WebBook({ template, client, pairing, onJump, assets, tools, insert, edit, selected }: {
   template: Template; client: Client; pairing: Pairing; onJump: (id: string) => void; assets: WebAsset[];
   /** Controls drawn at the top of each section while the designer customises. */
   tools?: (section: ResolvedSection, index: number, count: number) => ReactNode;
@@ -46,6 +46,8 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
   insert?: (after: ResolvedSection) => ReactNode;
   /** While customising: saves words the designer changes on the page. */
   edit?: (key: string, field: string, value: string) => void;
+  /** While customising: the section open in the side panel, outlined on the page. */
+  selected?: string | null;
 }) {
   const book = visibleSections(client, template.web.book);
   const sections = book.map((s) => ({ id: s.key, title: s.title }));
@@ -59,7 +61,7 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
       {book.map((section, i) => {
         const Section = template.web.sections[section.type];
         return (
-          <section key={section.key} id={sectionDomId(section.key)} className="wb-section" data-section={section.key}>
+          <section key={section.key} id={sectionDomId(section.key)} className={`wb-section${edit ? ' is-pickable' : ''}${selected === section.key ? ' is-selected' : ''}`} data-section={section.key}>
             {tools?.(section, i, book.length)}
             <MoveProvider text={section.text} layout={section.layout}>
               <EditContext.Provider value={edit ? { editing: true, save: (field, value) => edit(section.key, field, value) } : null}>

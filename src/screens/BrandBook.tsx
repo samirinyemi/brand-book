@@ -4,9 +4,10 @@ import { BookPage, LogoMark } from '../components/book';
 import { printPages, saveText, useCurrentSection, WebBook, WebSectionPage } from '../components/web';
 import { SectionControls } from '../components/section-controls';
 import { itemsInBook, readMedia, saveMedia, saveZip, type MediaItem } from '../lib/media';
-import { addSection, bookOf, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
-import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
+import { addSection, bookOf, moveSection, removeSection, resolveSection, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
+import { brandJson, brandLlmsTxt, coloursCss, slug, designTokens, tailwindTheme } from '../lib/brand-files';
 import { PageEditor, SectionGallery } from '../components/page-editor';
+import { logoKit } from '../lib/logo-kit';
 import { aseSwatches, logoPng, recolourSvg, saveFile, sizeLabel } from '../lib/asset-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
@@ -165,6 +166,16 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
     return { id: `font-${slot}`, group: 'type', name, detail: `${role}. Free from Google Fonts, for print, web and apps`, format: 'FONT', href,
       run: () => { window.open(href, '_blank', 'noopener,noreferrer'); } };
   };
+  const [kitStep, setKitStep] = useState<string | null>(null);
+  const makeKit = async () => {
+    if (kitStep) return;
+    setKitStep('the files');
+    try {
+      const files = await logoKit(client, (d, t) => setKitStep(`file ${d} of ${t}`));
+      await saveZip(`${name}-logo-kit.zip`, files, []);
+    } catch (e) { console.error(e); }
+    setKitStep(null);
+  };
   const logoText = [
     { name: `logo/${name}-logo.svg`, text: client.logo.svg },
     { name: `logo/${name}-logo-dark.svg`, text: oneColour(client.dark) },
@@ -174,12 +185,16 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
     { id: 'logo', group: 'logo', name: 'Full colour', detail: `As supplied (${client.logo.fileName})`, format: 'SVG', run: () => saveText(`${name}-logo.svg`, client.logo.svg, 'image/svg+xml') },
     { id: 'logo-dark', group: 'logo', name: 'One colour, dark', detail: `In ${client.dark.toUpperCase()}, for light backgrounds`, format: 'SVG', run: () => saveText(`${name}-logo-dark.svg`, oneColour(client.dark), 'image/svg+xml') },
     { id: 'logo-light', group: 'logo', name: 'One colour, light', detail: `In ${client.light.toUpperCase()}, for dark backgrounds and photos`, format: 'SVG', run: () => saveText(`${name}-logo-light.svg`, oneColour(client.light), 'image/svg+xml') },
+    { id: 'logo-kit', group: 'logo', name: 'Logo kit', detail: kitStep ? `Making ${kitStep}` : 'Every colour as SVG, PNG and JPG at three sizes, on each brand colour, plus favicons, app icons and social pictures, in folders', format: 'ZIP', busy: !!kitStep,
+      run: () => { void makeKit(); } },
     { id: 'logo-png', group: 'logo', name: 'Full colour picture', detail: '2000 pixels wide, clear background, for slides and documents', format: 'PNG',
       run: () => { void logoPng(client.logo.svg).then((png) => saveFile(`${name}-logo.png`, png, 'image/png')).catch((e) => console.error(e)); } },
     fontAsset('heading'),
     fontAsset('body'),
     { id: 'css', group: 'colour', name: 'Colours for the web', detail: 'Every colour as a CSS variable, ready to paste', format: 'CSS', run: () => saveText(`${name}-colours.css`, coloursCss(client), 'text/css') },
     { id: 'ase', group: 'colour', name: 'Swatches for Adobe', detail: 'Open in Illustrator, Photoshop or InDesign (Swatches, Open Swatch Library)', format: 'ASE', run: () => saveFile(`${name}-colours.ase`, aseSwatches(client), 'application/octet-stream') },
+    { id: 'tokens', group: 'colour', name: 'Design tokens', detail: 'Colours, fonts and type sizes in the W3C format, for Figma (Variables, Import), Tokens Studio and code', format: 'JSON', run: () => saveText(`${name}-tokens.json`, designTokens(client, pairing, template), 'application/json') },
+    { id: 'tailwind', group: 'colour', name: 'Tailwind theme', detail: 'The same tokens as a Tailwind CSS 4 @theme block, ready to paste', format: 'CSS', run: () => saveText(`${name}-tailwind.css`, tailwindTheme(client, pairing, template), 'text/css') },
     { id: 'json', group: 'colour', name: 'Brand data', detail: 'Colours with their roles, fonts and sizes, logo rules, motion and voice, for other tools', format: 'JSON', run: () => saveText(`${name}-brand.json`, brandJson(client, pairing, template), 'application/json') },
     ...pieces.map(({ item, where }) => ({
       id: `m-${item.id}`, group: 'imagery' as const, name: item.title || 'Picture', detail: `From ${where}${item.link ? ', with a link to the original' : ''}`,
@@ -190,9 +205,11 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
     { id: 'llms', group: 'guide', name: 'Brand summary for AI', detail: 'The same brand in plain words, for an AI to follow (llms.txt)', format: 'TXT', run: () => saveText(`${name}-llms.txt`, brandLlmsTxt(client, pairing, template), 'text/plain') },
     { id: 'zip', name: 'Download everything', detail: `Logo files, colours, brand data and summary${pieces.length ? `, and ${pieces.length} picture${pieces.length === 1 ? '' : 's'}` : ''}, in one ZIP`, format: 'ZIP',
       run: () => { void (async () => {
-        const png = await logoPng(client.logo.svg).catch(() => undefined);
+        const kit = await logoKit(client).catch((e) => { console.error(e); return undefined; });
+        const png = kit ? undefined : await logoPng(client.logo.svg).catch(() => undefined);
         await saveZip(`${name}-brand-files.zip`, [
-          ...logoText, ...(png ? [{ name: `logo/${name}-logo.png`, data: png }] : []),
+          ...(kit ? kit.map((f) => ({ ...f, name: `logo/${f.name}` })) : [...logoText, ...(png ? [{ name: `logo/${name}-logo.png`, data: png }] : [])]),
+          { name: `tokens/${name}-tokens.json`, text: designTokens(client, pairing, template) }, { name: `tokens/${name}-tailwind.css`, text: tailwindTheme(client, pairing, template) },
           { name: `colours/${name}-colours.css`, text: coloursCss(client) }, { name: `colours/${name}-colours.ase`, data: aseSwatches(client) },
           { name: `${name}-brand.json`, text: brandJson(client, pairing, template) }, { name: `${name}-llms.txt`, text: brandLlmsTxt(client, pairing, template) },
           { name: 'fonts.txt', text: `${client.name} fonts\n\nHeadings: ${pairing.heading.name}\nBody text: ${pairing.body.name}\n\nGoogle Fonts families are free at https://fonts.google.com\n` },
@@ -225,7 +242,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
                 <button className="site-bar-btn" aria-label="Preview as client" title="Preview as client" onClick={() => { setOpen(false); setShareOpen(false); setIndexOpen(false); setPreviewing(true); }}>
                   <Eye size={16} strokeWidth={1.75} aria-hidden /><span>Preview</span>
                 </button>
-                <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" aria-label="Customise" onClick={() => { setIndexOpen(false); setShareOpen(false); setOpen((o) => !o); }}>
+                <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" aria-label="Customise" onClick={() => { setIndexOpen(false); setShareOpen(false); if (!open) { setSelected((k) => k ?? current ?? sections[0]?.id ?? null); setTab('sections'); } setOpen((o) => !o); }}>
                   <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
                 </button>
                 <button className={`site-bar-btn${shareOpen ? ' is-on' : ''}`} aria-expanded={shareOpen} aria-controls="share" aria-label="Share" onClick={() => { setIndexOpen(false); setShareOpen((o) => !o); }}>
@@ -249,18 +266,14 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           const key = t.closest<HTMLElement>('[data-section]')?.dataset.section;
           if (key) { setSelected(key); setTab('sections'); }
         } : undefined}>
-        {open && selected && <style>{`.site-main .wb [data-section="${selected.replace(/[^A-Za-z0-9_-]/g, '')}"] { outline: 2px solid var(--accent); outline-offset: -2px; }`}</style>}
-        <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets}
+        <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets} selected={open ? selected : null}
           edit={open ? (key, field, value) => onChange(setSectionText(client, defaults, key, field, value)) : undefined}
-          tools={open ? (section, i, count) => (
-            <SectionTools section={section} first={i === 0} last={i === count - 1} onOpen={() => openPage(section.key)}
-              onLayout={(layout) => onChange(updateSection(client, defaults, section.key, { layout }))}
+          tools={open ? (section, i, count) => section.key === selected ? (
+            <SectionTools section={section} number={i + 1} first={i === 0} last={i === count - 1}
               onMove={(by) => { onChange(moveSection(client, defaults, section.key, by)); requestAnimationFrame(() => jump(section.key)); }}
-              onHide={() => onChange(updateSection(client, defaults, section.key, { hidden: true }))}
-              onReset={section.text && Object.keys(section.text).some((k) => !k.endsWith('items')) ? () => onChange(updateSection(client, defaults, section.key, { text: keepItems(section.text) })) : undefined}
-              onConfirm={section.text?.[DRAFTED] ? () => onChange(confirmDraft(client, defaults, section.key)) : undefined}
-              extra={<SectionControls section={section} client={client} save={(field, value) => onChange(setSectionText(client, defaults, section.key, field, value))} />} />
-          ) : undefined}
+              onHide={() => { onChange(updateSection(client, defaults, section.key, { hidden: true })); setSelected(null); }}
+              onClose={() => setSelected(null)} />
+          ) : null : undefined}
           insert={open ? (after) => (
             inserting === after.key ? (
               <div className="wb-insert-panel">
@@ -736,56 +749,21 @@ function FontPicker({ slot, current, onPick }: { slot: FontSlot; current?: Custo
 }
 
 /** On the page while customising: the section's name, its layouts, and moving or hiding it. */
-function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset, onConfirm, onOpen, extra }: {
-  section: ResolvedSection; first: boolean; last: boolean; extra?: ReactNode; onOpen: () => void;
-  onLayout: (id: string) => void; onMove: (by: -1 | 1) => void; onHide: () => void; onReset?: () => void;
-  /** Set when the AI drafted this section's words and the designer hasn't checked them yet. */
-  onConfirm?: () => void;
+/** The picked section's tag on the page: which page is open in the panel, and quick moves. */
+function SectionTools({ section, number, first, last, onMove, onHide, onClose }: {
+  section: ResolvedSection; number: number; first: boolean; last: boolean;
+  onMove: (by: -1 | 1) => void; onHide: () => void; onClose: () => void;
 }) {
-  const layouts = SECTION_KINDS[section.type].layouts;
-  // A fresh layout for this section only.
-  const shuffle = () => {
-    if (!layouts || layouts.length < 2) return;
-    const others = layouts.filter((l) => l.id !== section.layout);
-    onLayout(others[Math.floor(Math.random() * others.length)].id);
-  };
   return (
-    <div className="st" role="group" aria-label={`${section.title} section`}>
-      <button className="st-name st-open" onClick={onOpen} title="Open this page in Customise: every layout, drawn in this brand">{section.title}<span className="st-open-hint">Layouts</span></button>
-      {layouts && layouts.length > 3 && (
-        <label className="st-pick">
-          <span className="st-pick-label">Layout</span>
-          <select value={section.layout} onChange={(e) => onLayout(e.target.value)} aria-label="Layout">
-            {layouts.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select>
-          <ChevronDown size={14} strokeWidth={1.75} aria-hidden />
-        </label>
-      )}
-      {layouts && layouts.length <= 3 && (
-        <div className="st-seg" role="radiogroup" aria-label="Layout">
-          {layouts.map((l) => (
-            <button key={l.id} role="radio" aria-checked={section.layout === l.id} title={l.hint}
-              className={`st-opt${section.layout === l.id ? ' is-on' : ''}`} onClick={() => onLayout(l.id)}>
-              {l.name}
-            </button>
-          ))}
-        </div>
-      )}
-      {layouts && layouts.length > 1 && (
-        <button className="st-icon" onClick={shuffle} aria-label="Shuffle this section's layout" title="Shuffle this section"><Shuffle size={15} strokeWidth={1.75} aria-hidden /></button>
-      )}
-      {extra}
-      {onConfirm && (
-        <span className="st-draft">
-          <span className="st-draft-dot" aria-hidden />Drafted, check it
-          <button className="st-draft-ok" onClick={onConfirm}><Check size={14} strokeWidth={2} aria-hidden />Looks right</button>
-        </span>
-      )}
+    <div className="st" role="group" aria-label={`${section.title}, open in Customise`}>
+      <span className="st-dot" aria-hidden />
+      <span className="st-name">Editing <span className="st-num">{two(number)}</span> {section.title}</span>
+      <span className="st-hint">Layouts and settings in the panel</span>
       <div className="st-acts">
         <button className="st-icon" onClick={() => onMove(-1)} disabled={first} aria-label="Move up" title="Move up"><ArrowUp size={15} strokeWidth={1.75} aria-hidden /></button>
         <button className="st-icon" onClick={() => onMove(1)} disabled={last} aria-label="Move down" title="Move down"><ArrowDown size={15} strokeWidth={1.75} aria-hidden /></button>
-        {onReset && <button className="st-icon" onClick={onReset} aria-label="Put back the original words" title="Put back the original words"><RotateCcw size={15} strokeWidth={1.75} aria-hidden /></button>}
         <button className="st-icon" onClick={onHide} aria-label="Hide section" title="Hide section"><EyeOff size={15} strokeWidth={1.75} aria-hidden /></button>
+        <button className="st-icon" onClick={onClose} aria-label="Done with this section" title="Done"><X size={15} strokeWidth={1.75} aria-hidden /></button>
       </div>
     </div>
   );
