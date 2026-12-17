@@ -173,6 +173,7 @@ export function SectionControls({ section, client, save }: { section: ResolvedSe
       </>
     );
   }
+  if (type === 'logo' && section.layout === 'photo') return media('logo:items', 'Picture', 'pictures');
   if (type === 'gallery') return media('items', 'Pictures', 'pictures');
   if (type === 'physical') return media('items', 'Mock-ups', 'mock-ups');
   if (type === 'imagery') return media('items', 'Photos', 'photos');

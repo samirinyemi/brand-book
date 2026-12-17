@@ -5,6 +5,7 @@ import type { SectionType } from '../lib/sections';
 import type { WebSection, WebSectionProps, WebTokens } from '../templates/types';
 import { FitLogo, useCopy } from './web';
 import type { Skin } from './web-sections';
+import { researchLayouts } from './layouts-more';
 
 /*
  * More ways to lay out the sections every look draws itself (colour, logo,
@@ -273,6 +274,9 @@ export function moreLayouts(skin: Skin) {
     logo: { backgrounds: LogoBackgrounds },
     typography: { glyphs: TypeGlyphs },
   };
+  for (const [type, more] of Object.entries(researchLayouts(skin)) as [SectionType, Record<string, (p: WebSectionProps) => ReactElement>][]) {
+    extra[type] = { ...extra[type], ...more };
+  }
 
   /** The look's own section, or one of these when its layout is picked. */
   return function wrap(type: SectionType, Base: WebSection): WebSection {
