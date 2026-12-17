@@ -42,6 +42,8 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 15. **Move any block, not just words and the logo.** In Customise, click a colour tile, a contrast card, a mock-up or any other block, and the same frame appears: drag, resize, or put back. A moved block shows in the PDF (that section prints from the web book), in the share link and in the brand site. One limit: blocks are counted in order, so if you add a colour after moving a tile, the move can land on the next tile. Put it back if that happens.
 16. **Preview as client.** The Preview button in the top bar shows the book exactly as your client will see it from a share link: no Customise, Share or back button, nothing editable. "Back to editing" returns you.
 
+17. **Tall sections run onto more PDF pages instead of shrinking.** When a section prints from the web book (because something in it was moved), it used to be squeezed onto one A4 page, which made a long section's text tiny. Now a section a little too tall is squeezed slightly; a much taller one continues over up to 8 pages. Breaks only fall where nothing is cut in half, and never just under a sub-heading. Some pages end with white space as a result. Checked in a headless Chrome: Colour and Typography each ran to 4 clean pages, and the whole PDF was 9 pages, 1.7 MB.
+
 ## Checks I ran
 
 - Type check and build pass after every change.

@@ -118,42 +118,101 @@ export function printPages(template: Template, client: Client): PrintPage[] {
   return out;
 }
 
+/** Space kept clear at the top of a continued page and the bottom of every page. */
+const PRINT_TOP = 56;
+const PRINT_BOTTOM = 48;
+
 /**
- * A web section on an A4 page, for the PDF. It is laid out at the page's
- * width, as on a wide screen, and scaled down if it runs taller than the page.
+ * A web section on A4 pages, for the PDF. It is laid out at the page's width,
+ * as on a wide screen. If it is a little too tall it is scaled down to fit one
+ * page; if it is much taller it runs on over more pages, each break falling
+ * at the top of a block so nothing is cut in half.
  */
 export function WebSectionPage({ template, client, pairing, section, number, total }: {
   template: Template; client: Client; pairing: Pairing; section: ResolvedSection; number: number; total: number;
 }) {
   const { width, height } = template.tokens.page;
-  const inner = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const measure = useRef<HTMLDivElement>(null);
+  const [plan, setPlan] = useState<{ scale: number; cuts: number[]; full: number }>({ scale: 1, cuts: [0], full: height });
   useLayoutEffect(() => {
-    const el = inner.current;
+    const el = measure.current;
     if (!el) return;
-    const fit = () => setScale(Math.min(1, height / Math.max(1, el.scrollHeight)));
+    const fit = () => {
+      // The content's own height: the outer copy can stretch with the area around it.
+      const content = el.firstElementChild as HTMLElement | null;
+      const full = Math.max(1, (content?.offsetHeight ?? el.scrollHeight) + PRINT_BOTTOM);
+      if (full <= height) return setPlan({ scale: 1, cuts: [0], full });
+      // A small squeeze reads better than a nearly empty second page.
+      if (full * 0.8 <= height) return setPlan({ scale: height / full, cuts: [0], full });
+      const top0 = (content ?? el).getBoundingClientRect().top;
+      // Every block, line of words and picture, as the span of page it covers.
+      // Anything taller than most of a page is a container, and may be broken across pages.
+      const tallest = (height - PRINT_BOTTOM - PRINT_TOP) * 0.8;
+      const spans = Array.from((content ?? el).querySelectorAll<HTMLElement>('*'))
+        .map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top - top0), Math.round(r.bottom - top0)] as const; })
+        .filter(([t, b]) => b > t && b - t < tallest);
+      // A clean break is the top of something that nothing else crosses.
+      // A sub-heading stays with what follows it: no break just under one.
+      const heads = Array.from((content ?? el).querySelectorAll<HTMLElement>('h3'))
+        .map((h) => { const r = h.getBoundingClientRect(); return Math.round(r.bottom - top0); });
+      const clean = [...new Set(spans.map(([t]) => t))]
+        .filter((y) => y > 0 && !spans.some(([t, b]) => t < y - 2 && b > y + 2))
+        .filter((y) => !heads.some((b) => b <= y + 2 && y - b < 110))
+        .sort((a, b) => a - b);
+      const cuts = [0];
+      let start = 0;
+      // Never more than a handful of pages for one section, whatever goes wrong in measuring.
+      while (full - start > height - (start ? PRINT_TOP : 0) && cuts.length < 8) {
+        const room = height - PRINT_BOTTOM - (start ? PRINT_TOP : 0);
+        const limit = start + room;
+        // The last clean break that fits; a later one is better than an early one.
+        const fits = clean.filter((y) => y > start + 40 && y <= limit);
+        // If what would be left for the next page fits on it, leave it a fair share, not a scrap.
+        const last = full - limit <= height - PRINT_TOP;
+        const fair = last ? fits.filter((y) => full - y >= room * 0.3 && y > start + room * 0.4) : [];
+        const pick = fair.length ? fair : fits;
+        const next = pick.length ? pick[pick.length - 1] : limit;
+        cuts.push(next);
+        start = next;
+      }
+      setPlan({ scale: 1, cuts, full });
+    };
     fit();
     const ro = new ResizeObserver(fit);
-    ro.observe(el);
+    ro.observe((el.firstElementChild as HTMLElement | null) ?? el);
     return () => ro.disconnect();
   }, [height]);
   const Section = template.web.sections[section.type];
   // The page's own number and the book's page count, for the section's running head.
   const pages = Array.from({ length: total }, (_, i) => ({ id: `page-${i + 1}`, title: '' }));
+  const look = `wb wb-print wb-${template.id}`;
+  const base: CSSProperties = {
+    ...webVars(template, client, pairing),
+    background: 'var(--bb-light)', color: 'var(--bb-dark)',
+    fontFamily: 'var(--bb-body)', fontWeight: 'var(--bb-body-weight)' as unknown as number,
+    fontSize: 'var(--bw-body-size)', lineHeight: 'var(--bw-body-line)', fontKerning: 'normal',
+  };
+  const body = (
+    <MoveProvider text={section.text} layout={section.layout}>
+      <Section client={client} pairing={pairing} number={number} section={section} sections={pages} jump={() => undefined} assets={[]} />
+    </MoveProvider>
+  );
   return (
-    <div className={`bb-page wb wb-print wb-${template.id}`} style={{
-      ...webVars(template, client, pairing),
-      width, height, overflow: 'hidden', position: 'relative',
-      background: 'var(--bb-light)', color: 'var(--bb-dark)',
-      fontFamily: 'var(--bb-body)', fontWeight: 'var(--bb-body-weight)' as unknown as number,
-      fontSize: 'var(--bw-body-size)', lineHeight: 'var(--bw-body-line)', fontKerning: 'normal',
-    }}>
-      <div ref={inner} style={{ width, paddingBottom: 48, transform: `scale(${scale})`, transformOrigin: 'top center' }}>
-        <MoveProvider text={section.text} layout={section.layout}>
-          <Section client={client} pairing={pairing} number={number} section={section} sections={pages} jump={() => undefined} assets={[]} />
-        </MoveProvider>
-      </div>
-    </div>
+    <>
+      {/* Drawn once at full height, out of sight, to find where the pages break. Not captured. */}
+      <div ref={measure} className={look} aria-hidden style={{ ...base, width, position: 'absolute', left: 0, top: 0, height: 'auto', minHeight: 0, visibility: 'hidden' }}><div>{body}</div></div>
+      {plan.cuts.map((start, k) => {
+        const end = plan.cuts[k + 1] ?? plan.full;
+        const top = k ? PRINT_TOP : 0;
+        return (
+          <div key={start} className={`bb-page ${look}`} style={{ ...base, width, height, overflow: 'hidden', position: 'relative' }}>
+            <div style={{ position: 'absolute', left: 0, top, width, height: plan.cuts.length > 1 ? end - start : height, overflow: 'hidden' }}>
+              <div style={{ width, paddingBottom: PRINT_BOTTOM, transform: `translateY(${-start}px) scale(${plan.scale})`, transformOrigin: 'top center' }}>{body}</div>
+            </div>
+          </div>
+        );
+      })}
+    </>
   );
 }
 

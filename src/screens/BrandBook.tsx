@@ -293,7 +293,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
       {download.busy && (
         <div className="bb-export" ref={download.ref} aria-hidden>
           {pages.map((p, i) => (
-            <div key={p.key} data-export-page>
+            <div key={p.key} data-export-page style={{ position: 'relative' }}>
               {p.def ? (
                 <BookPage template={template} client={client} pairing={pairing}>
                   <p.def.Page client={client} pairing={pairing} number={i + 1} total={pages.length} section={p.section} contents={contents} />
@@ -317,14 +317,16 @@ function usePdfDownload(template: Template, client: Client, pairing: Pairing) {
 
   useEffect(() => {
     if (!busy || !ref.current) return;
-    const pages = Array.from(ref.current.querySelectorAll<HTMLElement>('[data-export-page] > .bb-page'));
+    const root = ref.current;
     let live = true;
     // The PDF code loads only when someone downloads, to keep the app quick to open.
     // The designer's own fonts first, so no page is captured in a stand-in.
     ensureClientFonts(client)
       .then(() => import('../lib/pdf'))
+      // A tall web section may have split into more pages once its fonts arrived, so count them now.
+      .then(async (pdf) => { await new Promise((r) => setTimeout(r, 60)); return pdf; })
       .then(({ pdfFileName, savePagesAsPdf }) => savePagesAsPdf({
-        pages, ...template.tokens.page, pairing,
+        pages: Array.from(root.querySelectorAll<HTMLElement>('[data-export-page] > .bb-page')), ...template.tokens.page, pairing,
         title: `${client.name} brand guidelines`,
         fileName: pdfFileName(client.name),
         background: client.light,
