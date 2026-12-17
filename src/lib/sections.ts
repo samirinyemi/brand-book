@@ -101,6 +101,8 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'row', name: 'Row', hint: 'One row that runs off the edge and scrolls.' },
       { id: 'pairs', name: 'Do and don\'t', hint: 'The logo as it should be, beside each mistake.' },
       { id: 'large', name: 'Large', hint: 'One mistake at a time, big, with its number.' },
+      { id: 'badges', name: 'Badges', hint: 'Wide tiles, each with a round cross in the corner.' },
+      { id: 'lists', name: 'Two lists', hint: 'Please do and please don’t, as words only.' },
     ],
   },
   colour: {
@@ -217,6 +219,10 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'stack', name: 'Stack', hint: 'One under the other, full width, at their own shape.' },
       { id: 'moodboard', name: 'Moodboard', hint: 'Packed in columns at their own shapes, like a pinned-up board.' },
       { id: 'row', name: 'Row', hint: 'One row that scrolls sideways.' },
+      { id: 'circles', name: 'Cut-outs', hint: 'Round cut-outs in a row that runs off the edge.' },
+      { id: 'wall', name: 'Wall', hint: 'Many pictures packed edge to edge, some larger.' },
+      { id: 'hero', name: 'Hero and thumbnails', hint: 'One wide picture, small ones under it.' },
+      { id: 'rows', name: 'In threes', hint: 'Sets of three tall pictures, each set with a label.' },
     ],
   },
   family: {
@@ -292,6 +298,10 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'moodboard', name: 'Moodboard', hint: 'Photos packed in columns, then the rules.' },
       { id: 'feature', name: 'Feature', hint: 'One photo wide, the rest below, then the rules.' },
       { id: 'rules', name: 'Rules first', hint: 'What to look for and avoid, beside the photos.' },
+      { id: 'circles', name: 'Cut-outs', hint: 'Round cut-outs in a row that runs off the edge, then the rules.' },
+      { id: 'wall', name: 'Wall', hint: 'Many photos packed edge to edge, then the rules.' },
+      { id: 'hero', name: 'Hero and thumbnails', hint: 'One wide photo, small ones under it, then the rules.' },
+      { id: 'rows', name: 'In threes', hint: 'Sets of three tall photos, each set labelled, then the rules.' },
     ],
   },
   statement: {
@@ -301,6 +311,9 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'large', name: 'Large', hint: 'The sentence large, on the page.' },
       { id: 'colour', name: 'On colour', hint: 'The sentence on a full-width block of the main colour.' },
       { id: 'centred', name: 'Centred', hint: 'The sentence in the middle, with room around it.' },
+      { id: 'card', name: 'Card', hint: 'The statement in capitals, centred on a soft card.' },
+      { id: 'side', name: 'Side label', hint: 'A tinted band, the label left, the statement across the rest.' },
+      { id: 'quote', name: 'Quote first', hint: 'A short quote, the statement, then a line that sums it up.' },
     ],
   },
   principles: {
@@ -310,6 +323,8 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'columns', name: 'Columns', hint: 'Three columns side by side.' },
       { id: 'list', name: 'List', hint: 'Large numbered rows, one under the other.' },
       { id: 'numbers', name: 'Numbers', hint: 'Three tiles in the main colour, each with a large number.' },
+      { id: 'pillars', name: 'Pillars', hint: 'Three centred cards, title in capitals, a dashed rule between.' },
+      { id: 'grid', name: 'Two by two', hint: 'Four principles in a square, titles in the main colour.' },
     ],
   },
   voice: {
@@ -319,6 +334,9 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'pairs', name: 'Pairs', hint: 'We are, and we are not, side by side.' },
       { id: 'cards', name: 'Cards', hint: 'Each trait on its own card.' },
       { id: 'table', name: 'Table', hint: 'What we are, what we are not, and what we do about it.' },
+      { id: 'examples', name: 'Examples', hint: 'Four lines we would really write, each with why it works.' },
+      { id: 'spectrum', name: 'Spectrum', hint: 'A band of traits, each pointing to the one to avoid.' },
+      { id: 'ledger', name: 'Do and don’t', hint: 'For a headline, an error and a button: what to write, and what not.' },
     ],
   },
   text: {

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Copy, RotateCcw, X } from 'lucide-react';
+import { Check, Copy, RotateCcw, X } from 'lucide-react';
 import type { Logo } from '../lib/client';
 import { bezierCss, motionCss, motionStyle, MOTION_STYLES, type Bezier, type MotionStyle } from '../lib/motion';
 import { inlineSvg } from '../lib/svg';
@@ -182,6 +182,38 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
         </div>
       );
     }
+    if (section.layout === 'card') {
+      return (
+        <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
+          <div style={{ borderTop: rule, paddingTop: 'var(--bb-space-s)', color: v('muted'), marginBottom: 'var(--bb-space-m)' }}>{label}</div>
+          <div style={{ background: `color-mix(in srgb, ${v('dark')} 5%, ${v('light')})`, borderRadius: `calc(${w('radius')} * 2)`, padding: 'clamp(40px, 9cqi, 140px) clamp(24px, 7cqi, 110px)', textAlign: 'center' }}>
+            {words({ maxWidth: '16em', marginInline: 'auto', textTransform: 'uppercase', letterSpacing: '-0.01em', fontSize: `calc(${statementSize} * 0.9)` })}
+            <Editable as="p" section={section} field="summary" fallback="What we believe, in one line." style={{ ...wText('small'), color: v('muted'), margin: 'var(--bb-space-m) 0 0' }} />
+          </div>
+        </div>
+      );
+    }
+    if (section.layout === 'side') {
+      return (
+        <div style={{ marginTop: w('section-gap'), background: `color-mix(in srgb, ${v('primary')} 12%, ${v('light')})` }}>
+          <div className="wb-wrap" style={{ paddingTop: 'clamp(48px, 9cqi, 140px)', paddingBottom: 'clamp(48px, 9cqi, 140px)' }}>
+            <div className="wb-grid" style={{ rowGap: 'var(--bb-space-m)', alignItems: 'start' }}>
+              <div {...cell(3, undefined, { color: v('primary-ink'), borderTop: '1px solid currentColor', paddingTop: 'var(--bb-space-s)' })}>{label}</div>
+              <div {...cell(9, 4)}>{words({ maxWidth: '20em' })}</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    if (section.layout === 'quote') {
+      return (
+        <Frame {...props} intro="The line to remember. It sets the tone for everything after it.">
+          <Editable as="p" section={section} field="quote" fallback="“Better, every day.”" style={{ ...wHead('heading'), color: v('primary-ink'), margin: '0 0 var(--bb-space-m)' }} />
+          {words({ maxWidth: '20em' })}
+          <Editable as="p" section={section} field="summary" fallback="What we believe, in one line." style={{ ...wText('lead'), color: v('muted'), margin: 'var(--bb-space-m) 0 0', borderTop: rule, paddingTop: 'var(--bb-space-s)', maxWidth: '32em' }} />
+        </Frame>
+      );
+    }
     return (
       <Frame {...props} intro="The line to remember. It sets the tone for everything after it.">
         {words({ maxWidth: '18em' })}
@@ -202,6 +234,41 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
       title: <Editable as="h3" section={section} field={`p${i + 1}`} fallback={t} style={{ ...wHead('heading'), fontSize: section.layout === 'list' ? `calc(${w('heading-size')} * 1.6)` : undefined }} />,
       body: <Editable as="p" section={section} field={`p${i + 1}b`} fallback={b} multiline style={{ margin: 0, color: section.layout === 'numbers' ? 'inherit' : v('muted'), maxWidth: '30em' }} />,
     }));
+    if (section.layout === 'pillars') {
+      return (
+        <Frame {...props} intro={`Three ideas behind every choice ${client.name} makes.`}>
+          <div className="wb-tiles" style={{ '--cols': 3, rowGap: 'clamp(20px, 3cqi, 32px)' } as CSSProperties}>
+            {items.map((k) => (
+              <div key={k.n} style={{ background: `color-mix(in srgb, ${v('dark')} 5%, ${v('light')})`, borderRadius: `calc(${w('radius')} * 2)`, padding: 'clamp(24px, 4cqi, 52px) clamp(18px, 2.6cqi, 32px)', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--bb-space-s)', minWidth: 0 }}>
+                <span style={{ ...wLabel, color: v('primary-ink') }}>{k.n}</span>
+                <div style={{ textTransform: 'uppercase' }}>{k.title}</div>
+                <span aria-hidden style={{ width: '40%', borderTop: `1px dashed ${v('rule')}` }} />
+                {k.body}
+              </div>
+            ))}
+          </div>
+        </Frame>
+      );
+    }
+    if (section.layout === 'grid') {
+      const four = [...items, {
+        n: '04',
+        title: <Editable as="h3" section={section} field="p4" fallback="Keep promises" style={wHead('heading')} />,
+        body: <Editable as="p" section={section} field="p4b" fallback="Say what we will do, then do it, on time." multiline style={{ margin: 0, color: v('muted'), maxWidth: '30em' }} />,
+      }];
+      return (
+        <Frame {...props} intro={`Four ideas behind every choice ${client.name} makes.`}>
+          <div className="wb-tiles" style={{ '--cols': 2, rowGap: 'clamp(32px, 5cqi, 64px)', columnGap: 'clamp(24px, 5cqi, 80px)' } as CSSProperties}>
+            {four.map((k) => (
+              <div key={k.n} style={{ borderTop: rule, paddingTop: 'var(--bb-space-s)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', minWidth: 0 }}>
+                <div style={{ color: v('primary-ink'), fontSize: '1.25em' }}>{k.title}</div>
+                {k.body}
+              </div>
+            ))}
+          </div>
+        </Frame>
+      );
+    }
     return (
       <Frame {...props} intro={`Three ideas behind every choice ${client.name} makes.`}>
         {section.layout === 'numbers' ? (
@@ -260,6 +327,74 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
         ))}
       </div>
     );
+    if (section.layout === 'examples') {
+      const ex = [
+        ['Thanks for waiting. Your order left today.', 'Say the news first', 'Lead with what the reader wants to know.'],
+        ['That didn’t work. Try the card again, or use another.', 'Own the problem', 'Say what went wrong and what to do next.'],
+        ['New in: the spring range.', 'Keep it short', 'Five words beat fifteen when they say the same.'],
+        ['We’re here from 9 to 6, every weekday.', 'Be specific', 'Times, dates and names, not "soon" and "someone".'],
+      ];
+      return (
+        <Frame {...props} intro={`How ${client.name} sounds, shown in lines we would really write.`}>
+          <div className="wb-tiles" style={{ '--cols': 2, rowGap: 'clamp(28px, 4cqi, 48px)' } as CSSProperties}>
+            {ex.map(([line, head, note], i) => (
+              <figure key={i} style={{ margin: 0, minWidth: 0 }}>
+                <div style={{ background: `color-mix(in srgb, ${v('dark')} 5%, ${v('light')})`, borderRadius: `calc(${w('radius')} * 2)`, padding: 'clamp(28px, 5cqi, 64px) clamp(20px, 3.4cqi, 44px)', minHeight: 'clamp(180px, 22cqi, 300px)', display: 'flex', alignItems: 'center' }}>
+                  <Editable as="p" section={section} field={`ex${i + 1}`} fallback={line} multiline style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.4)`, margin: 0 }} />
+                </div>
+                <figcaption style={{ marginTop: 'var(--bb-space-s)' }}>
+                  <Editable as="span" section={section} field={`ex${i + 1}h`} fallback={head} style={{ ...wHead('body'), display: 'block' }} />
+                  <Editable as="span" section={section} field={`ex${i + 1}n`} fallback={note} style={{ ...wText('small'), color: v('muted') }} />
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </Frame>
+      );
+    }
+    if (section.layout === 'spectrum') {
+      return (
+        <Frame {...props} intro={`Where ${client.name} sits between two ways of sounding. Lean to the left; never reach the right.`}>
+          <div className="wb-tiles" style={{ '--cols': 3, gap: 0, borderRadius: w('radius'), overflow: 'hidden' } as CSSProperties}>
+            {TRAITS.map((_, i) => (
+              <div key={i} style={{ background: i % 2 ? `color-mix(in srgb, ${v('primary')} 18%, ${v('light')})` : v('primary'), color: i % 2 ? v('dark') : v('on-primary'), padding: 'clamp(24px, 4cqi, 52px) clamp(18px, 2.6cqi, 32px)', minHeight: 'clamp(200px, 24cqi, 320px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 'var(--bb-space-m)', minWidth: 0 }}>
+                <span style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.7)`, lineHeight: 1.05, overflowWrap: 'break-word', minWidth: 0 }}>{is(i)}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '0.6em', ...wText('body') }}><span aria-hidden>→</span><span style={{ textDecoration: 'line-through', opacity: 0.8 }}>{not(i)}</span></span>
+              </div>
+            ))}
+          </div>
+          {example}
+        </Frame>
+      );
+    }
+    if (section.layout === 'ledger') {
+      const rows = [
+        ['A headline', 'Fresh bread, every morning.', 'The ultimate artisanal bakery experience awaits you!'],
+        ['An error', 'We couldn’t save that. Check your connection and try again.', 'Error 0x80. Operation failed.'],
+        ['A button', 'Book a table', 'Click here to proceed'],
+      ];
+      return (
+        <Frame {...props} intro={`What ${client.name} would write, and what it wouldn't, for the places words turn up most.`}>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {rows.map(([where, yes, no], i) => (
+              <div key={i} className="wb-grid" style={{ borderTop: rule, padding: 'clamp(20px, 3cqi, 32px) 0', rowGap: 'var(--bb-space-s)', alignItems: 'start' }}>
+                <span {...cell(3)}><Editable as="span" section={section} field={`l${i + 1}`} fallback={where} style={{ ...wLabel, color: v('muted') }} /></span>
+                <div {...cell(9, 4, { display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)' })}>
+                  <div style={{ display: 'flex', gap: 'var(--bb-space-s)', alignItems: 'stretch' }}>
+                    <span aria-hidden style={{ width: 4, background: v('primary'), borderRadius: 2, flex: 'none' }} />
+                    <span><span style={{ ...wLabel, color: v('primary-ink'), display: 'block' }}>Do</span><Editable as="span" section={section} field={`l${i + 1}y`} fallback={yes} style={{ ...wHead('heading') }} /></span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 'var(--bb-space-s)', alignItems: 'stretch', color: v('muted') }}>
+                    <span aria-hidden style={{ width: 4, background: v('rule'), borderRadius: 2, flex: 'none' }} />
+                    <span><span style={{ ...wLabel, display: 'block' }}>Don’t</span><Editable as="span" section={section} field={`l${i + 1}n`} fallback={no} style={{ textDecoration: 'line-through' }} /></span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Frame>
+      );
+    }
     return (
       <Frame {...props} intro={`How ${client.name} sounds, in writing and out loud.`}>
         {section.layout === 'table' ? (
@@ -344,6 +479,40 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
                   <span style={{ ...wHead('heading'), display: 'flex', alignItems: 'center', gap: '0.4em' }}><X size={18} strokeWidth={2} aria-hidden />Don't {k.says}</span>
                 </figcaption>
               </figure>
+            ))}
+          </div>
+        </Frame>
+      );
+    }
+    if (section.layout === 'badges') {
+      return (
+        <Frame {...props} intro={intro}>
+          <div className="wb-tiles" style={{ '--cols': 2, rowGap: 'clamp(24px, 3.4cqi, 40px)' } as CSSProperties}>
+            {cases.map((k) => (
+              <figure key={k.says} style={{ margin: 0, minWidth: 0 }}>
+                <div style={{ position: 'relative', aspectRatio: '16 / 9', background: k.bg === c.light ? `color-mix(in srgb, ${v('dark')} 4%, ${v('light')})` : k.bg, borderRadius: w('radius'), display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  {k.art}
+                  <span aria-label="Not allowed" style={{ position: 'absolute', left: 'var(--bb-space-s)', top: 'var(--bb-space-s)', width: 28, height: 28, borderRadius: '50%', background: v('dark'), color: v('light'), display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={16} strokeWidth={2.5} aria-hidden /></span>
+                </div>
+                <figcaption style={{ ...wHead('body'), marginTop: 'var(--bb-space-xs)' }}>Don't {k.says}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </Frame>
+      );
+    }
+    if (section.layout === 'lists') {
+      const dos = ['Use the logo files as supplied', 'Give it clear space on every side', 'Use Light or Dark over photographs', 'Keep it level and the right way up', 'Make it large enough to read'];
+      return (
+        <Frame {...props} intro={intro}>
+          <div className="wb-grid" style={{ rowGap: 'clamp(28px, 4cqi, 48px)' }}>
+            {[{ head: 'Please do', list: dos, mark: <Check size={18} strokeWidth={2.2} aria-hidden /> }, { head: 'Please don’t', list: cases.map((k) => k.says.charAt(0).toUpperCase() + k.says.slice(1)), mark: <X size={18} strokeWidth={2.2} aria-hidden /> }].map((col, i) => (
+              <div key={col.head} {...cell(5, i ? 7 : undefined)}>
+                <span style={{ ...wHead('heading'), display: 'block', marginBottom: 'var(--bb-space-s)' }}>{col.head}</span>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                  {col.list.map((t) => <li key={t} style={{ display: 'flex', gap: '0.7em', alignItems: 'baseline', borderTop: rule, padding: 'var(--bb-space-s) 0', color: i ? v('muted') : undefined }}><span style={{ color: i ? v('muted') : v('primary-ink'), position: 'relative', top: 3 }}>{col.mark}</span>{t}</li>)}
+                </ul>
+              </div>
             ))}
           </div>
         </Frame>

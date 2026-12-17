@@ -67,7 +67,7 @@ function Piece({ item, ratio, edge }: { item: MediaItem; ratio?: string; edge: s
   );
 }
 
-export type GalleryLayout = 'grid' | 'stack' | 'feature' | 'moodboard' | 'row';
+export type GalleryLayout = 'grid' | 'stack' | 'feature' | 'moodboard' | 'row' | 'circles' | 'wall' | 'hero' | 'rows';
 
 /** A set of pieces in one of the gallery layouts. */
 export function MediaGrid({ items, layout, empty }: { items: MediaItem[]; layout: GalleryLayout; empty: ReactNode }) {
@@ -89,6 +89,58 @@ export function MediaGrid({ items, layout, empty }: { items: MediaItem[]; layout
     return (
       <div className="wb-scroll-row">
         {items.map((i) => <div key={i.id} style={{ flex: '0 0 clamp(240px, 34cqi, 420px)' }}><Piece item={i} ratio="4 / 3" edge={edge} /></div>)}
+      </div>
+    );
+  }
+  if (layout === 'circles') {
+    // Round cut-outs in a row that runs off the edge.
+    return (
+      <div className="wb-scroll-row">
+        {items.map((i) => (
+          <figure key={i.id} style={{ margin: 0, flex: '0 0 clamp(180px, 26cqi, 340px)' }}>
+            <div style={{ aspectRatio: '1', borderRadius: '50%', overflow: 'hidden', background: `color-mix(in srgb, ${v('dark')} 4%, ${v('light')})` }}><MediaView item={i} /></div>
+            {i.title && <figcaption style={{ ...wText('small'), textAlign: 'center', marginTop: 'var(--bb-space-xs)', color: v('muted') }}>{i.title}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    );
+  }
+  if (layout === 'wall') {
+    // Many pictures packed edge to edge, some larger than others.
+    return (
+      <div className="wb-wall" style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gridAutoRows: 'clamp(70px, 11cqi, 150px)', gridAutoFlow: 'dense', gap: 4, borderRadius: w('radius'), overflow: 'hidden' }}>
+        {items.map((i, k) => (
+          <div key={i.id} style={{ gridColumn: k % 7 === 0 ? 'span 2' : k % 5 === 2 ? 'span 2' : 'span 1', gridRow: k % 7 === 0 ? 'span 2' : k % 4 === 3 ? 'span 2' : 'span 1', overflow: 'hidden', background: `color-mix(in srgb, ${v('dark')} 4%, ${v('light')})` }}><MediaView item={i} /></div>
+        ))}
+      </div>
+    );
+  }
+  if (layout === 'hero') {
+    // One wide picture, then small ones in a tight row under it.
+    const [first, ...rest] = items;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 1.6cqi, 20px)' }}>
+        <Piece item={first} ratio="21 / 9" edge={edge} />
+        {rest.length > 0 && <div className="wb-tiles" data-keep="" style={{ '--cols': Math.min(4, rest.length), gap: 'clamp(8px, 1.2cqi, 14px)' } as CSSProperties}>{rest.map((i) => <Piece key={i.id} item={i} ratio="1" edge={edge} />)}</div>}
+      </div>
+    );
+  }
+  if (layout === 'rows') {
+    // In threes, each three under its own label.
+    const groups: MediaItem[][] = [];
+    items.forEach((i, k) => { if (k % 3 === 0) groups.push([]); groups[groups.length - 1].push(i); });
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(28px, 4.4cqi, 56px)' }}>
+        {groups.map((g, k) => (
+          <div key={k} className="wb-grid" style={{ rowGap: 'var(--bb-space-s)' }}>
+            <span {...{ 'data-span': '', style: { '--span': 3, ...wLabel, color: v('muted'), borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)' } as CSSProperties }}>{g[0].title || `Set ${k + 1}`}</span>
+            <div {...{ 'data-span': '', style: { '--span': 9 } as CSSProperties }}>
+              <div className="wb-tiles" data-keep="" style={{ '--cols': 3, gap: 'clamp(8px, 1.2cqi, 14px)' } as CSSProperties}>
+                {g.map((i) => <div key={i.id} style={{ aspectRatio: '4 / 5', borderRadius: w('radius'), overflow: 'hidden', background: `color-mix(in srgb, ${v('dark')} 4%, ${v('light')})` }}><MediaView item={i} /></div>)}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
@@ -239,7 +291,7 @@ export function mediaSections(skin: Skin): Record<'gallery' | 'imagery', WebSect
     }
     return (
       <Frame {...props} intro={`The pictures ${client.name} uses, and what makes one right.`}>
-        <MediaGrid items={items} layout={section.layout === 'feature' ? 'feature' : 'moodboard'} empty={empty} />
+        <MediaGrid items={items} layout={(['feature', 'circles', 'wall', 'hero', 'rows'].includes(section.layout) ? section.layout : 'moodboard') as GalleryLayout} empty={empty} />
         <div style={{ marginTop: 'clamp(28px, 4cqi, 48px)' }}>{rules}</div>
       </Frame>
     );

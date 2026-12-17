@@ -177,3 +177,18 @@ Branch `agent/template-2`, 16 December. Nothing is merged into `main`, so the li
 
 - **Checked (test client):** type check and build pass. Both sections draw in Studio and Index at 1440 and 375 with nothing off the side. The PowerPoint has four slides, set in Geist and Inter, with the logo; macOS Quick Look opened all four correctly (in a fallback serif, as Geist and Inter aren't installed on this Mac). Copy signature put HTML with the logo inside and plain text on the clipboard. The newsletter header came out 1200 × 400 in the brand fonts; the signature ZIP holds the page and the logo. The PDF prints both sections without their buttons (34 pages).
 - **Not checked:** pasting the signature into real Gmail, Outlook or Apple Mail; opening the deck in PowerPoint, Keynote or Google Slides themselves.
+
+## 17 December, evening: covers, picture backgrounds and 51 more layouts
+
+- **Built:**
+  - 13 new covers, and a picture or film behind any cover (Background, then Over the picture: shade, logo colour, keep in view).
+  - 19 logo, colour and type layouts.
+  - 14 layouts for Wrong ways, Statement, Principles, Tone of voice, Photography and Showcase.
+  - In all, 132 layouts across the sections, up from 81.
+- **Research:** two research agents read about a dozen published guideline sites. A summary, with what is built and what is not yet, is in docs/08-layout-research.md.
+- **Checked (test client):**
+  - The type check and build pass.
+  - Every new cover is shown in Index over a test photo and in Studio without one, at 1440 wide. All 16 fit at 375 wide.
+  - Every new section layout is shown at 1440 and checked at 375. Nothing runs off the side, except the cut-out row, which scrolls on purpose.
+  - The PDF builds (35 pages), and a pictured cover prints full-page.
+- **Not checked:** a real video as a cover background (only a still photo was tested), Safari, a real phone.

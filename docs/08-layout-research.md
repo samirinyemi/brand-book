@@ -1,0 +1,155 @@
+# 08. Layout research: how published brand guidelines lay out each section
+
+Researched 17 December 2026, to give every section of the book more layouts. The sources were brand guideline sites people can open without signing in:
+- **Vessa:** vessa.design (Vanta, Pythia).
+- **Standards:** live.standards.site (Kvadrat, Folkland, OKO, ChowNow) and the example pages on standards.site.
+- **Brandpad:** brandpad.io (Icelandair).
+- **Company sites:** brand.seatgeek.com, the design pages on developer.spotify.com, atlassian.design, brand.github.com, Mailchimp's brand assets, and brand.burton.com and brand.docusign.com for motion.
+
+We borrow **how things are arranged**, never a brand's look, words or artwork.
+
+Some sources could not be read:
+- **Locked or empty:** Corebook keeps its examples private. Uber's and Mozilla's sites showed no section content.
+- **Not reached:** Wise, Slack and Behance.
+
+**Built** means it is a layout in the app. **Not yet** means it is a good idea we haven't built yet.
+
+## What repeats across good guidelines
+
+- A small label in a narrow left column, and the content across the rest (columns 4 to 12).
+- A section opens with a label, a short paragraph and an action, in three columns.
+- Every tile has a small caption under it.
+- Text on a colour switches to Light or Dark so it stays readable.
+- Over a photograph, text sits on a shade: a gradient behind the logo at the top, and one behind the title at the bottom.
+
+## Cover (16 layouts)
+
+Built:
+- Cover (the look's own), Centred, Logo first.
+- Full bleed: a picture or film fills the screen, the name low on it.
+- Centre stage: the logo alone in the middle of the picture.
+- Split: the main colour beside the picture.
+- Framed: the picture in a frame on Light, the name under it.
+- Band: a solid band of the main colour across the picture.
+- Giant name: the name as large as the page allows, the colours in a strip.
+- Colour bands: the palette as tall bands, the main colour widest.
+- Logo crop: the logo so large it runs off the page.
+- Four corners: the logo in the middle, one fact in each corner.
+- With contents: a numbered list of every section.
+- Collage: up to three pictures.
+- Logo pattern: the logo repeated, the name on a card.
+- Editorial: a large headline, the picture running to the edge.
+
+Every cover can sit over an uploaded picture or film. There are settings for the shade, the logo colour and which part of the picture stays in view.
+
+Not yet:
+- Picture only, with the title in a plain band underneath.
+- A card over the photo, with a colour strip holding the logo.
+- An inset panel with the picture turned into a halftone in the main colour.
+- The wordmark stretched across the full width as a masthead.
+- A bento preview: an uneven grid of tiles previewing the book.
+
+## Logo (10 layouts)
+
+Built:
+- Showcase, Grid, Stage, On colours.
+- Three tiles: on Light, on Dark, and clear space.
+- Side notes: each version large, with a note beside it.
+- Full width.
+- Colourways: including over a photograph.
+- Clear space guides: hairlines from the logo out to the page, like crop marks.
+- Size ladder: four sizes, down to the minimum.
+
+Not yet:
+- Numbered versions (symbol, wordmark, lockup). This needs separate mark and wordmark uploads.
+- Labelled parts, with leader lines out to labels.
+- Minimum size shown for both the full logo and the icon.
+
+## Colour (16 layouts)
+
+Built:
+- Mosaic, Proportions, Sheet, Stack, Swatches.
+- Tints and shades, Circles, Pairings, Gradients.
+- Columns, Squares.
+- Main and supporting: two tiers.
+- Lead colour: the main colour full width, then Light and Dark, then the rest.
+- Stripes: stripes in proportion, then tints.
+- Roles: a table of what each colour is for, with its name in code.
+- In use: three small posters.
+
+Not yet:
+- A mosaic with the accent colour as a full-width row.
+- Pantone numbers. These need a lookup table.
+
+## Typography (10 layouts)
+
+Built:
+- Specimen, Scale, In use, Characters.
+- Font names: each name set huge in its own font.
+- Two letters: the character set and one huge pair.
+- Alphabet rows that run off the edge.
+- Hierarchy: a sample page with each level named in the margin.
+- Font cards.
+- Cropped letters.
+
+Not yet:
+- A weight row (Regular, Medium, Bold), once more weights are bundled.
+- A poster mock-up set in the fonts.
+
+## Wrong ways (6 layouts)
+
+Built:
+- Grid, Row, Do and don't, Large.
+- Badges: wide tiles with a round cross.
+- Two lists: please do and please don't, as words only.
+
+Not yet:
+- The logo on low-contrast colours and on a busy photo, each with a cross.
+
+## Photography and Showcase (7 and 9 layouts)
+
+Built:
+- The earlier layouts, plus four new ones for both sections:
+  - Cut-outs: round pictures in a row that runs off the edge.
+  - Wall: pictures packed edge to edge.
+  - Hero and thumbnails.
+  - In threes: sets of three tall pictures, each with a label.
+
+Not yet:
+- A loose cloud of pictures that can switch to even columns.
+- A photo cut into an arch on a colour tile.
+
+## Statement, principles, tone of voice
+
+Built:
+- **Statement:** Card (in capitals, centred on a soft card), Side label (on a tinted band), Quote first.
+- **Principles:** Pillars (centred cards), Two by two (four principles).
+- **Tone of voice:** Examples (four real lines, each with why it works), Spectrum (each trait pointing to the one to avoid), Do and don't (for a headline, an error and a button).
+
+Not yet:
+- **Statement:** a statement with two audience cards under it.
+- **Principles:** trait columns (stacks of adjectives).
+- **Tone of voice:** a long list of sample headlines; bars showing how the tone changes for each audience; sample words in place on web, email and social wireframes.
+
+## Applications, social, motion, patterns, icons (not yet)
+
+- **Applications:**
+  - Mock-ups in an even grid, or a mosaic where wide signs take two columns.
+  - A product line-up.
+  - One mock-up on a field of the main colour.
+- **Social:**
+  - A 4 × 2 feed that alternates photo, pattern, words on colour and a four-cell split.
+  - A profile, a story and a post side by side.
+  - Two posters in 4:5.
+- **Motion:**
+  - Logo animations looping in a grid of tiles.
+  - A transition shown as three frames.
+  - Each principle followed by a clip, with the wrong way before the right way.
+- **Patterns:**
+  - A grid of pattern swatches.
+  - A pattern band as a divider between sections.
+  - Narrow border strips.
+- **Icons:**
+  - A dense icon wall.
+  - Icons in use on cards.
+  - A keyline diagram with do and don't pairs.
