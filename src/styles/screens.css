@@ -385,3 +385,18 @@
   display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border: 0; border-radius: var(--radius-pill);
   background: #FFFFFF; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
 }
+
+/* ---- Preview as client: one pill to get back ---- */
+.site-preview-bar {
+  position: fixed; z-index: 60; left: 50%; bottom: var(--space-5, 24px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: var(--space-3); padding: 6px 6px 6px 18px; border-radius: var(--radius-pill);
+  background: var(--ink); color: #FFFFFF; font-size: 14px; white-space: nowrap;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.2);
+}
+.site-preview-bar .btn-primary { background: #FFFFFF; color: var(--ink); height: 36px; }
+.site-preview-short { display: none; }
+@media (max-width: 520px) {
+  .site-preview-bar { gap: var(--space-2); padding-left: 14px; }
+  .site-preview-long { display: none; }
+  .site-preview-short { display: inline; }
+}

@@ -39,6 +39,9 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 
 14. **Draft the words (AI), switched off until you turn it on.** Type a few sentences about the brand, press Draft the words, and the AI writes the statement, three principles, the tone of voice, the type samples, the website headline and the line under every section. Statement, Principles and Voice are added if the book doesn't have them. Every drafted section shows "Drafted, check it" with Looks right in its bar, and Undo the draft puts the whole book back. Here at localhost it says plainly that AI isn't switched on.
 
+15. **Move any block, not just words and the logo.** In Customise, click a colour tile, a contrast card, a mock-up or any other block, and the same frame appears: drag, resize, or put back. A moved block shows in the PDF (that section prints from the web book), in the share link and in the brand site. One limit: blocks are counted in order, so if you add a colour after moving a tile, the move can land on the next tile. Put it back if that happens.
+16. **Preview as client.** The Preview button in the top bar shows the book exactly as your client will see it from a share link: no Customise, Share or back button, nothing editable. "Back to editing" returns you.
+
 ## Checks I ran
 
 - Type check and build pass after every change.

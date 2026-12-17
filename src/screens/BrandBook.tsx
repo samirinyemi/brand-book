@@ -42,6 +42,9 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
   const sections = visible.map((s) => ({ id: s.key, title: s.title }));
   const [open, setOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  // "Preview as client": the book exactly as a share link shows it, without leaving the editor.
+  const [previewing, setPreviewing] = useState(false);
+  const reading = viewOnly || previewing;
   const [indexOpen, setIndexOpen] = useState(false);
   const progress = useScrollProgress();
   const [tab, setTab] = useState<'sections' | 'style'>('style');
@@ -153,7 +156,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
 
       {/* The top bar: the client, where you are in the book, and the tools. The section name opens the index. */}
       <header className="site-top">
-{!viewOnly && (
+{!reading && (
         <button className="site-top-back" onClick={onNewClient} aria-label="All clients" title="All clients">
           <ArrowLeft size={18} strokeWidth={1.75} aria-hidden />
         </button>
@@ -166,8 +169,11 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           <ChevronDown size={16} strokeWidth={1.75} aria-hidden className="site-top-chev" />
         </button>
         <div className="site-top-tools" role="toolbar" aria-label="Brand book tools">
-          {!viewOnly && (
+          {!reading && (
             <>
+              <button className="site-bar-btn" aria-label="Preview as client" title="Preview as client" onClick={() => { setOpen(false); setShareOpen(false); setIndexOpen(false); setPreviewing(true); }}>
+                <Eye size={16} strokeWidth={1.75} aria-hidden /><span>Preview</span>
+              </button>
               <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" aria-label="Customise" onClick={() => { setIndexOpen(false); setShareOpen(false); setOpen((o) => !o); }}>
                 <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
               </button>
@@ -184,7 +190,15 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
         <span className="site-top-progress" aria-hidden style={{ transform: `scaleX(${progress})` }} />
       </header>
 
-      {shareOpen && !viewOnly && <SharePanel client={client} onClose={() => setShareOpen(false)} />}
+      {previewing && (
+        <div className="site-preview-bar" role="status">
+          <Eye size={16} strokeWidth={1.75} aria-hidden />
+          <span className="site-preview-long">This is how your client sees it</span>
+          <span className="site-preview-short">Client view</span>
+          <button className="btn btn-primary" onClick={() => setPreviewing(false)}>Back to editing</button>
+        </div>
+      )}
+      {shareOpen && !reading && <SharePanel client={client} onClose={() => setShareOpen(false)} />}
 
       {/* The index: every section, large, with a small preview of each. */}
       {indexOpen && (

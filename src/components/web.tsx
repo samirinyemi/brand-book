@@ -60,7 +60,7 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
         return (
           <section key={section.key} id={sectionDomId(section.key)} className="wb-section" data-section={section.key}>
             {tools?.(section, i, book.length)}
-            <MoveProvider text={section.text}>
+            <MoveProvider text={section.text} layout={section.layout}>
               <EditContext.Provider value={edit ? { editing: true, save: (field, value) => edit(section.key, field, value) } : null}>
                 <Section client={client} pairing={pairing} number={i + 1} section={section} sections={sections} jump={onJump} assets={assets} />
               </EditContext.Provider>
@@ -149,7 +149,7 @@ export function WebSectionPage({ template, client, pairing, section, number, tot
       fontSize: 'var(--bw-body-size)', lineHeight: 'var(--bw-body-line)', fontKerning: 'normal',
     }}>
       <div ref={inner} style={{ width, paddingBottom: 48, transform: `scale(${scale})`, transformOrigin: 'top center' }}>
-        <MoveProvider text={section.text}>
+        <MoveProvider text={section.text} layout={section.layout}>
           <Section client={client} pairing={pairing} number={number} section={section} sections={pages} jump={() => undefined} assets={[]} />
         </MoveProvider>
       </div>
@@ -377,8 +377,42 @@ export function colourShares(client: Client, pr: TemplateTokens['proportions']) 
  */
 const MoveContext = createContext<Record<string, string> | undefined>(undefined);
 
-export function MoveProvider({ text, children }: { text?: Record<string, string>; children: ReactNode }) {
-  return <MoveContext.Provider value={text}>{children}</MoveContext.Provider>;
+/** The blocks a section is built from: grid cells and tiles. Words and logos move on their own. */
+const BLOCKS = '.wb-grid > :not([data-move]), .wb-tiles > :not([data-move])';
+
+/**
+ * Gives a section's moved things their places. Words and logos read theirs
+ * through useMoveStyle; blocks (cells and tiles) are found in the drawn
+ * section and named by their place in the layout, so any of them can move.
+ */
+export function MoveProvider({ text, layout, children }: { text?: Record<string, string>; layout?: string; children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
+  // After every draw: name each block, and put moved ones where they were left.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    el.querySelectorAll<HTMLElement>(BLOCKS).forEach((b, i) => {
+      const id = `block-${layout ?? 'base'}-${i + 1}`;
+      b.dataset.moveBlock = id;
+      const m = parseMove(text?.[`move:${id}`]);
+      if (m && !(m.x === 0 && m.y === 0 && m.s === 1)) {
+        b.style.transform = `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`;
+        b.style.transformOrigin = 'center';
+        b.style.position = 'relative';
+        b.style.zIndex = '1';
+        b.dataset.moved = '1';
+      } else if (b.dataset.moved) {
+        b.style.transform = '';
+        b.style.zIndex = '';
+        delete b.dataset.moved;
+      }
+    });
+  });
+  return (
+    <MoveContext.Provider value={text}>
+      <div ref={root} style={{ display: 'contents' }}>{children}</div>
+    </MoveContext.Provider>
+  );
 }
 
 export function parseMove(raw?: string): { x: number; y: number; s: number } | null {
@@ -457,7 +491,8 @@ function MoveLayer({ save }: { save: (key: string, field: string, value: string)
     const down = (e: PointerEvent) => {
       const el = e.target as HTMLElement;
       if (el.closest('.mv')) return;
-      const hit = el.closest<HTMLElement>('.wb [data-move]');
+      // The innermost thing that can move: a line of words, a logo, or the block around them.
+      const hit = el.closest<HTMLElement>('.wb [data-move], .wb [data-move-block]');
       setTarget(hit && hit.closest('[data-section]') ? hit : null);
     };
     document.addEventListener('pointerdown', down, true);
@@ -474,7 +509,7 @@ function MoveLayer({ save }: { save: (key: string, field: string, value: string)
   }, [target]);
 
   if (!target || !target.isConnected) return null;
-  const id = target.dataset.move!;
+  const id = (target.dataset.move ?? target.dataset.moveBlock)!;
   const key = target.closest<HTMLElement>('[data-section]')!.dataset.section!;
   const book = target.closest<HTMLElement>('.wb')!;
   const now = () => {
@@ -485,7 +520,7 @@ function MoveLayer({ save }: { save: (key: string, field: string, value: string)
     target.style.transform = `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`;
     if (!target.style.transformOrigin) {
       const a = getComputedStyle(target).textAlign;
-      target.style.transformOrigin = target.dataset.move === 'logo' || a === 'center' ? 'center' : a === 'right' || a === 'end' ? 'right center' : 'left center';
+      target.style.transformOrigin = target.dataset.move === 'logo' || target.dataset.moveBlock || a === 'center' ? 'center' : a === 'right' || a === 'end' ? 'right center' : 'left center';
     }
     target.style.position = 'relative';
     target.style.zIndex = '1';
@@ -511,7 +546,7 @@ function MoveLayer({ save }: { save: (key: string, field: string, value: string)
   };
   const end = () => { if (drag.current) { drag.current = null; commit(now()); } };
   const step = (by: number) => { const m = now(); const next = { ...m, s: Math.min(4, Math.max(0.25, Number((m.s * by).toFixed(3)))) }; apply(next); commit(next); };
-  const reset = () => { target.style.transform = ''; commit({ x: 0, y: 0, s: 1 }); };
+  const reset = () => { target.style.transform = ''; delete target.dataset.moved; commit({ x: 0, y: 0, s: 1 }); };
 
   const r = target.getBoundingClientRect();
   const moved = target.style.transform !== '';
