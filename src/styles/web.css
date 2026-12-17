@@ -132,3 +132,8 @@
 .wb-lockups { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--bw-gutter, 24px); }
 @container (max-width: 899px) { .wb-lockups { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wb-lockups > :first-child { grid-column: 1 / -1; } }
 @container (max-width: 479px) { .wb-lockups { grid-template-columns: minmax(0, 1fr); } }
+
+/* Covers: two halves side by side, stacked on a narrow book. */
+.wb-cover-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@container (max-width: 699px) { .wb-cover-split { grid-template-columns: minmax(0, 1fr); } .wb-cover-split > :first-child { min-height: 70svh; } }
+@container (max-width: 599px) { .wb-cover-bands { flex-direction: column; } .wb-cover-bands-rest { flex: none !important; height: 22svh; } }

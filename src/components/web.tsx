@@ -4,6 +4,7 @@ import { Minus, Move, Plus, RotateCcw } from 'lucide-react';
 import type { Client, Logo } from '../lib/client';
 import { visibleSections, type ResolvedSection, type SectionType } from '../lib/sections';
 import { svgDataUrl } from '../lib/svg';
+import { readItems } from '../lib/media';
 import { ASSET_GROUPS } from '../templates/types';
 import type { PageDef, Pairing, Template, TemplateTokens, WebAsset } from '../templates/types';
 import { bookVars } from './book';
@@ -110,13 +111,20 @@ export function printPages(template: Template, client: Client): PrintPage[] {
   // A section the designer has rearranged prints from the web book, so the PDF
   // shows things where they were put; the look's own A4 pages can't move them.
   const rearranged = (sec: ResolvedSection) => Object.entries(sec.text ?? {}).some(([k, val]) => k.startsWith('move:') && val !== '0,0,1');
+  // The look's own A4 cover stands in for its own cover layout only; any other
+  // cover, or one over a picture, prints as it is on screen.
+  const ownCover = (sec: ResolvedSection) => sec.layout === 'cover' && !rearranged(sec) && !readItems(sec.text?.['cover:media']).length;
   const intro = sections.find((sec) => sec.type === 'introduction');
-  if (!intro || !rearranged(intro)) page('cover', 'cover');
+  if (!intro || ownCover(intro)) page('cover', 'cover');
   for (const s of sections) {
     if (s.type === 'assets') continue;
+    if (s.type === 'introduction') {
+      if (!ownCover(s)) out.push({ key: s.key, title: s.title, section: s.title, web: s });
+      continue;
+    }
     const ids = PRINT_PAGES[s.type];
     if (ids && !rearranged(s)) ids.forEach((id) => page(id, `${s.key}:${id}`));
-    else if (!(s.type === 'introduction' && !rearranged(s))) out.push({ key: s.key, title: s.title, section: s.title, web: s });
+    else out.push({ key: s.key, title: s.title, section: s.title, web: s });
   }
   return out;
 }
@@ -136,6 +144,7 @@ export function WebSectionPage({ template, client, pairing, section, number, tot
 }) {
   const { width, height } = template.tokens.page;
   const measure = useRef<HTMLDivElement>(null);
+  const cover = section.type === 'introduction';
   // The section is laid out as on a laptop (vw wide) and scaled onto the page, so a page holds what a screen does.
   const [plan, setPlan] = useState<{ vw: number; scale: number; cuts: number[]; full: number }>({ vw: width, scale: 1, cuts: [0], full: height });
   useLayoutEffect(() => {
@@ -147,7 +156,8 @@ export function WebSectionPage({ template, client, pairing, section, number, tot
       // shrink below 1 draws the section smaller than the page is wide, so more of it fits on each page.
       const k = (width / vw) * shrink;
       // The page, the running head and the foot, in the section's own (unscaled) pixels.
-      const H = height / k, TOP = PRINT_TOP / k, BOTTOM = PRINT_BOTTOM / k;
+      // A cover fills its page to the foot, with no margin kept under it.
+      const H = height / k, TOP = PRINT_TOP / k, BOTTOM = cover ? 0 : PRINT_BOTTOM / k;
       const full = Math.max(1, (content?.offsetHeight ?? el.scrollHeight) + BOTTOM);
       if (full <= H) return { vw, scale: k, cuts: [0], full, empty: 0, shrink };
       // A small squeeze reads better than a nearly empty second page.
@@ -208,7 +218,7 @@ export function WebSectionPage({ template, client, pairing, section, number, tot
     const ro = new ResizeObserver(() => fit());
     ro.observe(content ?? el);
     return () => ro.disconnect();
-  }, [height, width]);
+  }, [height, width, cover]);
   const Section = template.web.sections[section.type];
   // The page's own number and the book's page count, for the section's running head.
   const pages = Array.from({ length: total }, (_, i) => ({ id: `page-${i + 1}`, title: '' }));
@@ -218,7 +228,9 @@ export function WebSectionPage({ template, client, pairing, section, number, tot
     background: 'var(--bb-light)', color: 'var(--bb-dark)',
     fontFamily: 'var(--bb-body)', fontWeight: 'var(--bb-body-weight)' as unknown as number,
     fontSize: 'var(--bw-body-size)', lineHeight: 'var(--bw-body-line)', fontKerning: 'normal',
-  };
+    // A cover is as tall as the page it prints on, laid out at a laptop's width.
+    ...(cover ? { '--bw-cover-h': `${Math.floor((height * Math.max(1440, width)) / width)}px` } : {}),
+  } as CSSProperties;
   const body = (
     <MoveProvider text={section.text} layout={section.layout}>
       <Section client={client} pairing={pairing} number={number} section={section} sections={pages} jump={() => undefined} assets={[]} />

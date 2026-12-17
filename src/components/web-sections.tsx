@@ -10,6 +10,8 @@ import { readItems } from '../lib/media';
 import { MediaGrid, MotionInUse } from './media';
 import { MisusePairs } from './layouts';
 import { Editable, FitLogo, ScaleBox, useCopy, useEditing } from './web';
+import { CoverBackdrop, coverLogo } from './covers';
+import { coverSettings } from './section-controls';
 
 /**
  * The sections a designer can add to any book: a statement, principles,
@@ -58,39 +60,40 @@ export function AltIntro({ client, section, sections }: WebSectionProps) {
   if (section.layout === 'logo') {
     const onDark = client.logo.tone === 'light';
     return (
-      <div style={{ background: onDark ? v('dark') : v('primary'), color: onDark ? v('light') : v('on-primary') }}>
-        <div className="wb-wrap" style={{ minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column', paddingTop: w('pad'), paddingBottom: w('pad') }}>
+      <CoverBackdrop client={client} section={section} base={onDark ? v('dark') : v('primary')} ink={onDark ? v('light') : v('on-primary')} shade="even">
+        <div className="wb-wrap" style={{ minHeight: 'max(560px, var(--bw-cover-h, 100svh))', display: 'flex', flexDirection: 'column', paddingTop: w('pad'), paddingBottom: w('pad') }}>
           <div style={{ ...wLabel, display: 'flex', justifyContent: 'space-between', gap: '1em' }}>
             <span>{client.name}</span><span>Brand guidelines</span>
           </div>
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(40px, 8cqi, 120px) 0' }}>
             <div style={{ width: 'min(62%, 720px)', aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxHeight: '46svh' }}>
-              <FitLogo logo={client.logo} colour={onDark ? undefined : 'var(--bb-on-primary)'} move="logo" />
+              <FitLogo logo={client.logo} colour={coverLogo(client, section, onDark ? undefined : 'var(--bb-on-primary)')} move="logo" />
             </div>
           </div>
           <div className="wb-tiles" data-keep="" style={{ '--cols': 3, paddingTop: 'var(--bb-space-s)', borderTop: '1px solid currentColor', ...wText('small') } as CSSProperties}>
             {facts.map(([k, val]) => <div key={k}><div style={{ opacity: 0.7 }}>{k}</div><div>{val}</div></div>)}
           </div>
         </div>
-      </div>
+      </CoverBackdrop>
     );
   }
   // Centred, on Light.
   const onDark = client.logo.tone === 'light';
+  const pictured = coverSettings(section.text).media.length > 0;
   return (
-    <div style={{ background: onDark ? v('dark') : v('light'), color: onDark ? v('light') : v('dark') }}>
-      <div className="wb-wrap" style={{ minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 'clamp(24px, 4cqi, 48px)', paddingTop: w('pad'), paddingBottom: w('pad') }}>
+    <CoverBackdrop client={client} section={section} base={onDark ? v('dark') : v('light')} ink={onDark ? v('light') : v('dark')} shade="even">
+      <div className="wb-wrap" style={{ minHeight: 'max(560px, var(--bw-cover-h, 100svh))', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 'clamp(24px, 4cqi, 48px)', paddingTop: w('pad'), paddingBottom: w('pad') }}>
         <div style={{ height: 'clamp(72px, 12cqi, 160px)', aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxWidth: '70%' }}>
-          <FitLogo logo={client.logo} move="logo" />
+          <FitLogo logo={client.logo} colour={coverLogo(client, section, undefined)} move="logo" />
         </div>
-        <h1 style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize * 0.8})`, overflowWrap: 'break-word', maxWidth: '100%' }}>{client.name}</h1>
-        <p style={{ ...wText('lead'), margin: 0, maxWidth: '30em', color: onDark ? undefined : v('muted') }}>The {client.name} logo, colours and type, and how to use them.</p>
+        <Editable as="h1" section={section} field="cover-title" fallback={client.name} multiline style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize * 0.8})`, overflowWrap: 'break-word', maxWidth: '100%' }} />
+        <Editable as="p" section={section} field="cover-line" fallback={`The ${client.name} logo, colours and type, and how to use them.`} multiline style={{ ...wText('lead'), margin: 0, maxWidth: '30em', color: onDark || pictured ? undefined : v('muted') }} />
         <div style={{ display: 'flex', gap: 'clamp(20px, 4cqi, 56px)', ...wText('small'), flexWrap: 'wrap', justifyContent: 'center' }}>
           {facts.map(([k, val]) => <span key={k}><span style={{ opacity: 0.6 }}>{k} </span>{val}</span>)}
           <span style={{ display: 'inline-flex', gap: 6 }} aria-hidden>{[...client.colours.map((k) => k.hex), c.dark].slice(0, 5).map((hex, i) => <span key={i} style={{ width: 14, height: 14, borderRadius: 7, background: hex, boxShadow: 'inset 0 0 0 1px rgba(127,127,127,0.3)' }} />)}</span>
         </div>
       </div>
-    </div>
+    </CoverBackdrop>
   );
 }
 

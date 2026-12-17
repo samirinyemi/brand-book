@@ -16,6 +16,7 @@ import { brandSections } from '../components/brand-sections';
 import { moreLayouts } from '../components/layouts';
 import { moreSections } from '../components/more-sections';
 import { AltIntro, ApplicationsWall, extraSections, TypeInUse } from '../components/web-sections';
+import { CoverBackdrop, coverLogo, isSharedCover, SharedCover } from '../components/covers';
 import { clearSpaceBox, colourShares, Editable, groupAssets, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { BrandColour, Client } from '../lib/client';
 import type { PageProps, Pairing, Template, TemplateTokens, WebAsset, WebSectionProps, WebTokens } from './types';
@@ -743,32 +744,30 @@ function WebOpener({ client, number, sections, section, intro }: WebSectionProps
   );
 }
 
-function WebIntro({ client, sections }: WebSectionProps) {
+function WebIntro({ client, section, sections }: WebSectionProps) {
   const n = client.name.length;
   const nameSize = n > 22 ? 0.55 : n > 12 ? 0.75 : 1;
   const logoH = 'clamp(36px, 6cqi, 64px)';
   return (
     <>
-      <div style={{ background: v('primary'), color: v('on-primary') }}>
-        <div className="wb-wrap" style={{ minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column', paddingTop: w('pad'), paddingBottom: w('pad') }}>
+      <CoverBackdrop client={client} section={section} base={v('primary')} ink={v('on-primary')}>
+        <div className="wb-wrap" style={{ minHeight: 'max(560px, var(--bw-cover-h, 100svh))', display: 'flex', flexDirection: 'column', paddingTop: w('pad'), paddingBottom: w('pad') }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: w('gutter') }}>
             <div style={{ height: logoH, aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxWidth: '50%' }}>
-              <FitLogo logo={client.logo} colour="var(--bb-on-primary)" move="logo" />
+              <FitLogo logo={client.logo} colour={coverLogo(client, section, 'var(--bb-on-primary)')} move="logo" />
             </div>
             <span style={wLabel}>Brand guidelines</span>
           </div>
           <div style={{ flex: 1, minHeight: 'clamp(48px, 10cqi, 140px)' }} />
-          <h1 style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize})`, overflowWrap: 'break-word' }}>{client.name}</h1>
-          <p style={{ ...wText('lead'), margin: 'clamp(16px, 2.4cqi, 28px) 0 0', maxWidth: '34em' }}>
-            The {client.name} logo, colours and type, and how to use them.
-          </p>
+          <Editable as="h1" section={section} field="cover-title" fallback={client.name} multiline style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize})`, overflowWrap: 'break-word' }} />
+          <Editable as="p" section={section} field="cover-line" fallback={`The ${client.name} logo, colours and type, and how to use them.`} multiline style={{ ...wText('lead'), margin: 'clamp(16px, 2.4cqi, 28px) 0 0', maxWidth: '34em' }} />
           <div className="wb-tiles" data-keep="" style={{ '--cols': 4, marginTop: 'clamp(32px, 6cqi, 72px)', paddingTop: 'var(--bb-space-s)', borderTop: '1px solid currentColor', ...wText('small') } as CSSProperties}>
             {[['Sections', two(sections.length)], ['Version', '1.0'], ['Updated', monthYear()], ['Formats', 'Web and PDF']].map(([k, val]) => (
               <div key={k}><div style={{ opacity: 0.75 }}>{k}</div><div>{val}</div></div>
             ))}
           </div>
         </div>
-      </div>
+      </CoverBackdrop>
       <div className="wb-wrap" style={{ paddingTop: w('section-gap') }}>
         <div className="wb-grid">
           <div {...cell(5)}>
@@ -1238,7 +1237,7 @@ export const studio: Template = {
   web: {
     tokens: webTokens,
     sections: {
-      introduction: (p: WebSectionProps) => (p.section.layout === 'centred' || p.section.layout === 'logo' ? <AltIntro {...p} /> : <WebIntro {...p} />),
+      introduction: (p: WebSectionProps) => (isSharedCover(p.section.layout) ? <SharedCover {...p} /> : p.section.layout === 'centred' || p.section.layout === 'logo' ? <AltIntro {...p} /> : <WebIntro {...p} />),
       logo: wrap('logo', WebLogo),
       colour: wrap('colour', WebColour),
       typography: wrap('typography', WebType),

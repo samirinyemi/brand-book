@@ -18,6 +18,7 @@ import { brandSections } from '../components/brand-sections';
 import { moreLayouts } from '../components/layouts';
 import { moreSections } from '../components/more-sections';
 import { AltIntro, ApplicationsWall, extraSections, TypeInUse } from '../components/web-sections';
+import { CoverBackdrop, isSharedCover, SharedCover } from '../components/covers';
 import { clearSpaceBox, colourShares, Editable, groupAssets, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { Client } from '../lib/client';
 import type { PageDef, PageProps, Pairing, Template, TemplateTokens, WebAsset, WebSectionProps, WebTokens } from './types';
@@ -828,23 +829,25 @@ function WebShell({ client, number, sections, section, intro, children }: WebSec
   );
 }
 
-function WebIntro({ client, sections, jump }: WebSectionProps) {
+function WebIntro({ client, section, sections, jump }: WebSectionProps) {
   const p = logoPanel(client);
   const n = client.name.length;
   const nameSize = n > 24 ? 0.42 : n > 14 ? 0.56 : n > 8 ? 0.76 : 1;
   return (
     <div className="wb-grid" style={{ gap: 0 }}>
-      <div {...cell(8, undefined, { background: v('primary'), color: v('on-primary'), padding: w('pad'), minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column' })}>
+      <div {...cell(8, undefined, { display: 'flex', flexDirection: 'column' })}>
+       <CoverBackdrop client={client} section={section} base={v('primary')} ink={v('on-primary')} style={{ flex: 1 }} inner={{ padding: w('pad'), minHeight: 'max(560px, var(--bw-cover-h, 100svh))', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
         <div style={{ ...wLabel, display: 'flex', justifyContent: 'space-between', paddingBottom: 'var(--bb-space-s)', borderBottom: '2px solid currentColor' }}>
           <span>Brand guidelines</span>
           <span>Version 1.0</span>
         </div>
         <div style={{ flex: 1, minHeight: 'clamp(48px, 10cqi, 140px)' }} />
-        <h1 style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize})`, overflowWrap: 'break-word' }}>{client.name}</h1>
+        <Editable as="h1" section={section} field="cover-title" fallback={client.name} multiline style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize})`, overflowWrap: 'break-word' }} />
         <div style={{ ...wText('small'), marginTop: 'clamp(24px, 4cqi, 40px)', display: 'flex', justifyContent: 'space-between', gap: w('gutter') }}>
-          <span>Logo, colour, type and use</span>
+          <Editable as="span" section={section} field="cover-line" fallback="Logo, colour, type and use" />
           <span>{monthYear()}</span>
         </div>
+       </CoverBackdrop>
       </div>
       <div {...cell(4, undefined, { background: p.onDark ? v('dark') : v('light'), color: p.onDark ? v('light') : v('dark'), padding: w('pad'), display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 'clamp(32px, 6cqi, 64px)', boxShadow: p.onDark ? 'none' : `inset 0 0 0 1px ${v('rule')}` })}>
         <div style={{ height: 'clamp(48px, 8cqi, 96px)', aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxWidth: '100%' }}>
@@ -1297,7 +1300,7 @@ export const indexManual: Template = {
   web: {
     tokens: webTokens,
     sections: {
-      introduction: (p: WebSectionProps) => (p.section.layout === 'centred' || p.section.layout === 'logo' ? <AltIntro {...p} /> : <WebIntro {...p} />),
+      introduction: (p: WebSectionProps) => (isSharedCover(p.section.layout) ? <SharedCover {...p} /> : p.section.layout === 'centred' || p.section.layout === 'logo' ? <AltIntro {...p} /> : <WebIntro {...p} />),
       logo: wrap('logo', WebLogo),
       colour: wrap('colour', WebColour),
       typography: wrap('typography', WebType),

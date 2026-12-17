@@ -100,6 +100,18 @@ export function patternSettings(t: Record<string, string> | undefined, client: C
   };
 }
 
+/** The cover's picture or film, and how it sits behind the words. */
+export function coverSettings(t: Record<string, string> | undefined) {
+  const logo = t?.['cover:logo'];
+  const focus = t?.['cover:focus'];
+  return {
+    media: readItems(t?.['cover:media']),
+    scrim: num(t, 'cover:scrim', 40),
+    logo: (logo === 'full' || logo === 'dark' ? logo : 'light') as 'light' | 'full' | 'dark',
+    focus: (focus === 'top' || focus === 'bottom' ? focus : 'center') as 'top' | 'center' | 'bottom',
+  };
+}
+
 /** The tools a kind of section adds to its bar. Null when it has none. */
 export function SectionControls({ section, client, save }: { section: ResolvedSection; client: Client; save: Save }) {
   const t = section.text;
@@ -146,6 +158,21 @@ export function SectionControls({ section, client, save }: { section: ResolvedSe
     );
   }
   if (type === 'motion') return media('motion:items', 'Motion files', 'films or GIFs');
+  if (type === 'introduction') {
+    const c = coverSettings(t);
+    return (
+      <>
+        {media('cover:media', 'Background', 'pictures or films')}
+        {c.media.length > 0 && (
+          <Pop icon={<SlidersHorizontal size={14} strokeWidth={1.75} aria-hidden />} label="Over the picture">
+            <Range label="Shade" value={c.scrim} min={0} max={80} step={5} unit="%" onChange={(n) => save('cover:scrim', String(n))} />
+            <Choice label="Logo" value={c.logo} options={[{ id: 'light', name: 'Light' }, { id: 'full', name: 'Full colour' }, { id: 'dark', name: 'Dark' }]} onChange={(id) => save('cover:logo', id)} />
+            <Choice label="Keep in view" value={c.focus} options={[{ id: 'top', name: 'Top' }, { id: 'center', name: 'Middle' }, { id: 'bottom', name: 'Bottom' }]} onChange={(id) => save('cover:focus', id)} />
+          </Pop>
+        )}
+      </>
+    );
+  }
   if (type === 'gallery') return media('items', 'Pictures', 'pictures');
   if (type === 'physical') return media('items', 'Mock-ups', 'mock-ups');
   if (type === 'imagery') return media('items', 'Photos', 'photos');
