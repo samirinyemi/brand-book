@@ -9,7 +9,7 @@
  * so nothing can spend money before a spending limit is in place.
  */
 import { generateText, Output } from 'ai';
-import { DRAFT_SYSTEM, draftPrompt, draftRequestSchema, draftSchema } from '../src/lib/draft-schema';
+import { DRAFT_SYSTEM, draftPrompt, draftRequestSchema, draftSchema } from '../src/lib/draft-schema.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
