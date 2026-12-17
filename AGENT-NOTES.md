@@ -60,7 +60,7 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 
 1. **Look at it**, especially the new navigation and index, which replace the contents column you didn't like.
 2. **Switzer: settled, nothing for you to do.** I read its licence (ITF Free Font License 2.0). It forbids putting the files in a public repository and offering the font as "a selectable font for third-party users" in a SaaS or template editor, which is what Brand Book does. So Geist and Inter stay.
-3. **AI start and MCP server:** pick a provider and a monthly limit per account. The plan is in docs/07-brand-os-plan.md ("How Vessa uses AI, and what we would do").
+3. **AI start:** I chose the provider (Vercel AI Gateway with a Claude model, which needs no key on Vercel) and wrote the design in docs/07-brand-os-plan.md ("How Vessa uses AI"). Left for you: approve the Vercel project, set a monthly spending limit, and say whether only signed-in designers may use it. It isn't built, because it can only be tested on Vercel and an open AI endpoint costs money per call.
 4. **Going live:** a new Vercel project for `brand-os` and a push. I didn't do either, as they publish a new site.
 5. **Privacy:** Google fonts load from Google, which sees the visitor's address. That's normal for Google Fonts, but worth a line in a privacy note.
 

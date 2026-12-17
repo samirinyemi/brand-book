@@ -282,7 +282,16 @@ From Vessa's public pages and changelog. Not confirmed: which AI model they use,
 2. **brand.json and llms.txt (can start now):** our Assets section already downloads the brand as data. Grow it to cover colours with roles and usage, fonts and type sizes, logo versions and clear space, motion curves, voice and sections. With the share link, publish both at the client's link.
 3. **MCP server (after the share link):** the same actions the editor uses (read a brand, edit a section, change colours and fonts, add or reorder sections, choose a layout), so a designer's own AI can work on a book. Sign-in per designer, nothing destructive, and the open book updates live.
 
-**Needs you:** the AI provider and its key (in Vercel's settings, never in the code), and a monthly limit per account so costs stay predictable.
+**Decided on 17 December (so only approvals are left):**
+- **Provider:** Vercel AI Gateway, calling a Claude model (Sonnet 5.5 for drafting). On Vercel the app signs in to the gateway on its own (OIDC), so **there is no key to create, paste or keep**, and nothing secret is ever in the code.
+- **Where it runs:** one Vercel Function, `api/draft`, next to the app. It takes the brand's name, colours, fonts and the designer's few sentences (or a website address) and returns the words for each section plus a suggested set of sections and layouts, as JSON the book already understands (`section.text` fields and `book` order).
+- **In the book:** a "Draft the words" button in Customise. Drafted sections get a small "Drafted, check it" mark with Looks right and Rewrite, on the page. The book is copied before every AI change, so Undo always works.
+- **Why it isn't built yet:** it can only be tested on Vercel (the gateway sign-in only exists there), and an open AI endpoint costs money every time anyone calls it. Building it untested and unprotected would be worse than waiting a day.
+
+**Needs you, and only this:**
+1. **Approve the new Vercel project for `brand-os`** (it is a new public site). The AI then works with no key.
+2. **A monthly spending limit** for the AI Gateway on your Vercel team, in your currency of choice. It is your money, so the number is yours.
+3. **Who may use it:** signed-in designers only (needs accounts, stage 2), or, until then, a per-visitor limit with Vercel's firewall. I'd pick signed-in only.
 
 ## Switzer
 
