@@ -670,7 +670,7 @@ function SectionList({ book, current, onJump, onMove, onToggle, onRemove, librar
   return (
     <section className="sl">
       <h2 className="t-heading">Sections</h2>
-      <p className="t-small t-muted cc-note">Click a title on the page to change it. Hidden sections stay here, out of the book.</p>
+      <p className="t-small t-muted cc-note">Click words on the page to change them, or a block to move it. Hold Option (Alt) and click to move any single thing. Hidden sections stay here, out of the book.</p>
       <ol className="sl-list">
         {book.map((raw, i) => {
           const s = resolveSection(raw);

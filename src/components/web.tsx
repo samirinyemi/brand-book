@@ -439,6 +439,40 @@ const MoveContext = createContext<Record<string, string> | undefined>(undefined)
 /** The blocks a section is built from: grid cells and tiles. Words and logos move on their own. */
 const BLOCKS = '.wb-grid > :not([data-move]), .wb-tiles > :not([data-move])';
 
+/** Where an element sits inside a section, as child numbers from the section's root: "0.2.1". */
+export function elementPath(root: Element, el: Element): string | null {
+  const steps: number[] = [];
+  let at: Element | null = el;
+  while (at && at !== root) {
+    const parent: Element | null = at.parentElement;
+    if (!parent) return null;
+    steps.unshift(Array.prototype.indexOf.call(parent.children, at));
+    at = parent;
+  }
+  return at === root ? steps.join('.') : null;
+}
+
+function atPath(root: Element, path: string): HTMLElement | null {
+  let at: Element | undefined = root;
+  for (const step of path.split('.')) at = at?.children[Number(step)];
+  return at instanceof HTMLElement || at instanceof SVGElement ? (at as HTMLElement) : null;
+}
+
+function placeMoved(b: HTMLElement, m: { x: number; y: number; s: number } | null) {
+  if (m && !(m.x === 0 && m.y === 0 && m.s === 1)) {
+    b.style.transform = `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`;
+    b.style.transformOrigin = 'center';
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    b.style.zIndex = '1';
+    if (getComputedStyle(b).display === 'inline') b.style.display = 'inline-block';
+    b.dataset.moved = '1';
+  } else if (b.dataset.moved) {
+    b.style.transform = '';
+    b.style.zIndex = '';
+    delete b.dataset.moved;
+  }
+}
+
 /**
  * Gives a section's moved things their places. Words and logos read theirs
  * through useMoveStyle; blocks (cells and tiles) are found in the drawn
@@ -453,23 +487,21 @@ export function MoveProvider({ text, layout, children }: { text?: Record<string,
     el.querySelectorAll<HTMLElement>(BLOCKS).forEach((b, i) => {
       const id = `block-${layout ?? 'base'}-${i + 1}`;
       b.dataset.moveBlock = id;
-      const m = parseMove(text?.[`move:${id}`]);
-      if (m && !(m.x === 0 && m.y === 0 && m.s === 1)) {
-        b.style.transform = `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`;
-        b.style.transformOrigin = 'center';
-        b.style.position = 'relative';
-        b.style.zIndex = '1';
-        b.dataset.moved = '1';
-      } else if (b.dataset.moved) {
-        b.style.transform = '';
-        b.style.zIndex = '';
-        delete b.dataset.moved;
-      }
+      placeMoved(b, parseMove(text?.[`move:${id}`]));
     });
+    // Any single element, picked with Option-click: found again by where it sits.
+    const prefix = `move:el-${layout ?? 'base'}-`;
+    for (const [key, raw] of Object.entries(text ?? {})) {
+      if (!key.startsWith(prefix)) continue;
+      const b = atPath(el, key.slice(prefix.length));
+      if (!b) continue;
+      b.dataset.moveBlock = key.slice('move:'.length);
+      placeMoved(b, parseMove(raw));
+    }
   });
   return (
     <MoveContext.Provider value={text}>
-      <div ref={root} style={{ display: 'contents' }}>{children}</div>
+      <div ref={root} data-move-root={layout ?? 'base'} style={{ display: 'contents' }}>{children}</div>
     </MoveContext.Provider>
   );
 }
@@ -550,6 +582,18 @@ function MoveLayer({ save }: { save: (key: string, field: string, value: string)
     const down = (e: PointerEvent) => {
       const el = e.target as HTMLElement;
       if (el.closest('.mv')) return;
+      // Option (Alt) picks exactly the element under the pointer, whatever it is.
+      const root = el.closest<HTMLElement>('.wb [data-move-root]');
+      if (e.altKey && root) {
+        const pick = (el.closest('svg') as Element | null) ?? el;
+        const path = elementPath(root, pick);
+        if (path && pick !== root) {
+          (pick as HTMLElement).dataset.moveBlock = `el-${root.dataset.moveRoot}-${path}`;
+          e.preventDefault();
+          setTarget(pick as HTMLElement);
+          return;
+        }
+      }
       // The innermost thing that can move: a line of words, a logo, or the block around them.
       const hit = el.closest<HTMLElement>('.wb [data-move], .wb [data-move-block]');
       setTarget(hit && hit.closest('[data-section]') ? hit : null);
