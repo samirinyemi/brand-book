@@ -73,7 +73,7 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 3. **AI start: built, switched off.** "Draft the words" (Customise > Sections) sends a few sentences to `api/draft`, which uses Claude through Vercel's AI Gateway (no key needed on Vercel). It stays off until `AI_DRAFT_ENABLED=1` is set on Vercel. Left for you: approve the Vercel project, set a monthly spending limit, then switch it on. I tested everything except the live model call, which only works on Vercel.
 4. **Live links:** after the Vercel project exists, create a private Blob store and connect it to the project (Storage → Blob, access Private). Nothing else to set: the function finds the store by itself.
 5. **Going live:** a new Vercel project for `brand-os` and a push. I didn't do either, as they publish a new site.
-5. **Privacy:** Google fonts load from Google, which sees the visitor's address. That's normal for Google Fonts, but worth a line in a privacy note.
+6. **Privacy:** Google fonts load from Google, which sees the visitor's address. That's normal for Google Fonts, but worth a line in a privacy note.
 
 ---
 
