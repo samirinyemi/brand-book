@@ -1,3 +1,55 @@
+# Morning notes: brand-os, the night of 17 December
+
+Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http://localhost:5174**. Nothing is pushed and nothing is live; brand-book-nine.vercel.app hasn't changed. Your own client in that browser wasn't touched; I tested on a separate copy (check.localhost:5174).
+
+## What's new tonight
+
+1. **Our own navigation.** The contents column (too close to Vessa's) is gone, so the book runs the full width. A slim top bar shows the client, the section you're reading and a reading-progress line. Click the section name for a full-screen index: one card per section, each with a small preview in the client's colours and fonts.
+2. **Motion section.** The client's own SVG logo animates from its shapes: Draw in, Rise or Build. Four motion styles of our own (Gentle, Crisp, Bouncy, Measured) set the curves and timings, and they copy as CSS. The logo stays still for people who turn motion off.
+3. **Preview sizes.** Customise shows the book at desktop, tablet or phone width.
+4. **Your own fonts.** Under the pairings in Customise → Style:
+   - Replace the heading or body font with any Google Fonts family: search a built-in list of popular ones (each shown in its own face), or type any name.
+   - Or upload a WOFF2, WOFF, TTF or OTF file, up to 1 MB.
+   - A name Google doesn't have gets a plain message. The PDF waits for every font.
+5. **A clean Geist and Inter pairing** in both looks, as the Switzer stand-in.
+6. **More layouts.** Introduction: Cover, Centred, Logo first. Typography: In use. Applications: Card first, Posts first, Wall. Principles: Numbers. Tone of voice: Table. New section: Pull quote.
+7. **Shuffle layouts.** Customise → Sections gives every section a fresh layout in one click, with neighbours never sharing one.
+8. **The PDF follows the book.** Pages come in your section order. Sections you add (Statement, Principles, Tone of voice, Motion, your own) are now in the PDF, drawn in the same look; hidden sections drop out. The Index look's printed contents list the real pages.
+9. **brand.json and llms.txt.** The Assets section's brand data now holds:
+   - colour roles, codes, usage shares and readable text colours
+   - fonts with their source, and the type sizes
+   - logo rules: clear space, smallest size and the wrong ways
+   - the motion curves, voice, principles and sections
+
+   The same brand also downloads in plain words as llms.txt, for an AI to follow.
+
+## Checks I ran
+
+- Type check and build pass after every change.
+- 1440, 1280, 1024, 768 and 375 wide: nothing runs off the screen. The index jumps to the right section, and the Customise drawer sits under the top bar.
+- Every new layout in both looks, by eye at 1440, and checked for overflow at 768 and 375.
+- A wide white wordmark (the Swivel logo with its name) across 14 sections and every logo layout: nothing spills, and it sits on dark wherever it would vanish.
+- Fonts: Playfair Display from search, "Anybody" typed in, an uploaded file, and a made-up name. All work, and they survive a reload.
+- The PDF:
+  - With Google fonts, I pulled the typography page out of the file and checked the fonts by eye.
+  - A 12-section book gives 16 pages in both looks. I checked them all on a contact sheet.
+
+## What I couldn't check
+
+- The saved PDF in a real PDF reader. The test browser doesn't save downloads, so I read the pages out of the file instead.
+- Safari and real phones.
+- The first PDF download in a background tab is slow, because the browser pauses drawing there. In the front it takes about 2 to 4 seconds.
+
+## What needs you
+
+1. **Look at it**, especially the new navigation and index, which replace the contents column you didn't like.
+2. **Switzer:** its licence may not allow the files in a public repository. Either check the licence, or keep Geist and Inter.
+3. **AI start and MCP server:** pick a provider and a monthly limit per account. The plan is in docs/07-brand-os-plan.md ("How Vessa uses AI, and what we would do").
+4. **Going live:** a new Vercel project for `brand-os` and a push. I didn't do either, as they publish a new site.
+5. **Privacy:** Google fonts load from Google, which sees the visitor's address. That's normal for Google Fonts, but worth a line in a privacy note.
+
+---
+
 # Agent notes: template 2
 
 Branch `agent/template-2`, 16 December. Nothing is merged into `main`, so the live app has not changed.

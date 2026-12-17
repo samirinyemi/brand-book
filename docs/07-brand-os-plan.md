@@ -249,6 +249,10 @@ Seen in your own Vessa brand ("swivel 123456"), in its editor and preview. Nothi
 - The Motion section: the logo animated from its own SVG (draw in, rise, build) and four motion styles of our own with copyable curves.
 - Our own navigation: a slim top bar and a full-screen index with a preview of each section, instead of a contents column like Vessa's.
 - A clean Geist and Inter font pairing, as the stand-in for Switzer.
+- Your own fonts: any Google Fonts family (search or type a name) or an uploaded font file, for headings or body.
+- More layouts: Introduction (Cover, Centred, Logo first), Typography (In use), Applications (Card first, Posts first, Wall), Principles (Numbers), Tone of voice (Table), New section (Pull quote), and Shuffle layouts.
+- The PDF follows the book: section order, added sections drawn on A4, hidden ones left out.
+- brand.json grown toward a full brand file, plus llms.txt.
 
 ## Looks, not templates
 
