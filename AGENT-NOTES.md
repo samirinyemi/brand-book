@@ -172,3 +172,8 @@ Branch `agent/template-2`, 16 December. Nothing is merged into `main`, so the li
 
 - **Checked (test client, not yours):** type check and build pass. Opening Customise picks the section in view, outlines it in lime with an "Editing" tag, and the panel shows its layouts as pictures; clicking another section moves the frame. The logo kit ZIP has 47 files with the right sizes (4000 × 5556 PNG, 180 × 180 touch icon, 1200 × 630 preview, a 3-image .ico); one PNG on Primary at 1024 and one SVG on a colour came out right. The four new sections draw in Studio and Index at 1440 and 375 and print in the PDF (32 pages, about 7 seconds). No sideways overflow at 1280, 1024, 768 or 375 apart from the contrast table that scrolls sideways on phones by design.
 - **Not checked:** Safari, a real phone, opening the files in Figma, Illustrator or a PDF reader.
+
+## 17 December, evening: Email and Slides
+
+- **Checked (test client):** type check and build pass. Both sections draw in Studio and Index at 1440 and 375 with nothing off the side. The PowerPoint has four slides, set in Geist and Inter, with the logo; macOS Quick Look opened all four correctly (in a fallback serif, as Geist and Inter aren't installed on this Mac). Copy signature put HTML with the logo inside and plain text on the clipboard. The newsletter header came out 1200 × 400 in the brand fonts; the signature ZIP holds the page and the logo. The PDF prints both sections without their buttons (34 pages).
+- **Not checked:** pasting the signature into real Gmail, Outlook or Apple Mail; opening the deck in PowerPoint, Keynote or Google Slides themselves.

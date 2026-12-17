@@ -8,6 +8,7 @@ import { addSection, bookOf, moveSection, removeSection, resolveSection, setSect
 import { brandJson, brandLlmsTxt, coloursCss, slug, designTokens, tailwindTheme } from '../lib/brand-files';
 import { PageEditor, SectionGallery } from '../components/page-editor';
 import { logoKit } from '../lib/logo-kit';
+import { emailWords, newsletterHeader, signatureFiles, slideDeck, slideWords } from '../lib/office-files';
 import { aseSwatches, logoPng, recolourSvg, saveFile, sizeLabel } from '../lib/asset-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
@@ -166,7 +167,17 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
     return { id: `font-${slot}`, group: 'type', name, detail: `${role}. Free from Google Fonts, for print, web and apps`, format: 'FONT', href,
       run: () => { window.open(href, '_blank', 'noopener,noreferrer'); } };
   };
+  const mailWords = emailWords(client, book.find((b) => b.type === 'email')?.text);
+  const deckWords = slideWords(client, book.find((b) => b.type === 'slides')?.text);
   const [kitStep, setKitStep] = useState<string | null>(null);
+  /** The everyday templates, for Download everything; any that fails is left out. */
+  const officeFiles = async () => {
+    const out: { name: string; text?: string; data?: Uint8Array }[] = [];
+    try { const f = await signatureFiles(client, pairing, mailWords, name); out.push({ name: `templates/email/${name}-signature.html`, text: f.html }, { name: `templates/email/${name}-signature-logo.png`, data: f.logo }); } catch (e) { console.error(e); }
+    try { out.push({ name: `templates/email/${name}-newsletter-header.png`, data: await newsletterHeader(client, pairing, mailWords) }); } catch (e) { console.error(e); }
+    try { out.push({ name: `templates/${name}-slides.pptx`, data: await slideDeck(client, pairing, deckWords) }); } catch (e) { console.error(e); }
+    return out;
+  };
   const makeKit = async () => {
     if (kitStep) return;
     setKitStep('the files');
@@ -200,6 +211,12 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
       id: `m-${item.id}`, group: 'imagery' as const, name: item.title || 'Picture', detail: `From ${where}${item.link ? ', with a link to the original' : ''}`,
       meta: pieceInfo[item.id], format: item.kind === 'video' ? 'FILM' : 'IMG', run: () => { void saveMedia(item); },
     })),
+    { id: 'signature', group: 'templates', name: 'Email signature', detail: 'For Gmail, Outlook and Apple Mail: the signature, its logo, and how to put it in', format: 'ZIP',
+      run: () => { void (async () => { const f = await signatureFiles(client, pairing, mailWords, name); await saveZip(`${name}-email-signature.zip`, [{ name: `${name}-signature.html`, text: f.html }, { name: `${name}-signature-logo.png`, data: f.logo }], []); })().catch((e) => console.error(e)); } },
+    { id: 'newsletter', group: 'templates', name: 'Newsletter header', detail: '600 × 200, at twice the size for sharp screens', format: 'PNG',
+      run: () => { void newsletterHeader(client, pairing, mailWords).then((png) => saveFile(`${name}-newsletter-header.png`, png, 'image/png')).catch((e) => console.error(e)); } },
+    { id: 'slides', group: 'templates', name: 'Slides', detail: 'Title, section, content and closing slides, for PowerPoint, Keynote and Google Slides', format: 'PPTX',
+      run: () => { void slideDeck(client, pairing, deckWords).then((f) => saveFile(`${name}-slides.pptx`, f, 'application/vnd.openxmlformats-officedocument.presentationml.presentation')).catch((e) => console.error(e)); } },
     { id: 'pdf', group: 'guide', name: 'Brand book', detail: "The whole guide on A4 pages, for print and sending on", format: 'PDF', run: download.start, busy: download.busy },
     { id: 'site', group: 'guide', name: 'Brand site', detail: 'This guide as one web page file, to send to a client or put online. View only, with these files inside', format: 'HTML', run: saveSiteFile, busy: siteBusy },
     { id: 'llms', group: 'guide', name: 'Brand summary for AI', detail: 'The same brand in plain words, for an AI to follow (llms.txt)', format: 'TXT', run: () => saveText(`${name}-llms.txt`, brandLlmsTxt(client, pairing, template), 'text/plain') },
@@ -209,6 +226,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
         const png = kit ? undefined : await logoPng(client.logo.svg).catch(() => undefined);
         await saveZip(`${name}-brand-files.zip`, [
           ...(kit ? kit.map((f) => ({ ...f, name: `logo/${f.name}` })) : [...logoText, ...(png ? [{ name: `logo/${name}-logo.png`, data: png }] : [])]),
+          ...(await officeFiles()),
           { name: `tokens/${name}-tokens.json`, text: designTokens(client, pairing, template) }, { name: `tokens/${name}-tailwind.css`, text: tailwindTheme(client, pairing, template) },
           { name: `colours/${name}-colours.css`, text: coloursCss(client) }, { name: `colours/${name}-colours.ase`, data: aseSwatches(client) },
           { name: `${name}-brand.json`, text: brandJson(client, pairing, template) }, { name: `${name}-llms.txt`, text: brandLlmsTxt(client, pairing, template) },

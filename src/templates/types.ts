@@ -95,11 +95,12 @@ export interface WebSectionProps {
 
 /** One file in the book's Assets list. The screen makes them; templates only draw them. */
 /** Where an asset sits in the Assets section. */
-export type AssetGroup = 'logo' | 'type' | 'colour' | 'imagery' | 'guide';
+export type AssetGroup = 'logo' | 'type' | 'colour' | 'imagery' | 'templates' | 'guide';
 export const ASSET_GROUPS: { id: AssetGroup; title: string; note: string }[] = [
   { id: 'logo', title: 'Logo files', note: 'The logo as supplied, in one colour for each background, and as a picture.' },
   { id: 'type', title: 'Typefaces', note: 'The two fonts, and where to get them.' },
   { id: 'colour', title: 'Colours', note: 'Every colour, for the web, for Adobe apps and for other tools.' },
+  { id: 'templates', title: 'Templates', note: 'Everyday files in the brand: the email signature, a newsletter header and slides.' },
   { id: 'imagery', title: 'Imagery', note: 'The pictures and films in this guide, as they were uploaded.' },
   { id: 'guide', title: 'The guide', note: 'This guide, for print, for a website and for AI tools.' },
 ];

@@ -603,3 +603,6 @@
 .st-num { font-family: var(--font-mono, ui-monospace, monospace); color: var(--accent, #D4F25C); margin: 0 2px; }
 .st-hint { color: #9A9AA0; white-space: nowrap; }
 @media (max-width: 640px) { .st-hint { display: none; } }
+
+/* Buttons that only work on screen stay off the PDF pages. */
+.bb-export .wb-no-print { display: none !important; }

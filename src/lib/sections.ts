@@ -31,6 +31,8 @@ export type SectionType =
   | 'social'
   | 'physical'
   | 'contacts'
+  | 'email'
+  | 'slides'
   | 'text';
 
 export interface SectionLayout {
@@ -218,6 +220,22 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'yours', name: 'Yours only', hint: 'Only the mock-ups you add (the drawn ones show until you add some).' },
     ],
   },
+  email: {
+    title: 'Email', group: 'Applications', once: true,
+    blurb: 'An email signature to copy straight into Gmail, Outlook or Apple Mail, and a newsletter header.',
+    layouts: [
+      { id: 'both', name: 'Signature and header', hint: 'The signature beside the newsletter header.' },
+      { id: 'signature', name: 'Signature only', hint: 'Just the email signature.' },
+    ],
+  },
+  slides: {
+    title: 'Slides', group: 'Applications', once: true,
+    blurb: 'A four-slide deck in the brand, with your words, downloaded for PowerPoint, Keynote or Google Slides.',
+    layouts: [
+      { id: 'grid', name: 'Grid', hint: 'The four slides two by two.' },
+      { id: 'stack', name: 'One under another', hint: 'Each slide full width, like a deck.' },
+    ],
+  },
   contacts: {
     title: 'People and history', group: 'Words', once: true,
     blurb: 'Who looks after the brand and how to reach them, and what changed in the guide and when.',
@@ -287,7 +305,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
 };
 
 /** The order kinds appear in the section library. */
-export const LIBRARY: SectionType[] = ['foundations', 'statement', 'principles', 'voice', 'text', 'logo', 'family', 'misuse', 'colour', 'accessibility', 'datacolour', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'social', 'physical', 'gallery', 'imagery', 'contacts', 'introduction', 'assets'];
+export const LIBRARY: SectionType[] = ['foundations', 'statement', 'principles', 'voice', 'text', 'logo', 'family', 'misuse', 'colour', 'accessibility', 'datacolour', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'email', 'slides', 'social', 'physical', 'gallery', 'imagery', 'contacts', 'introduction', 'assets'];
 
 /** One section in a client's book, as saved. */
 export interface BookSection {

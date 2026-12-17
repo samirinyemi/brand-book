@@ -1,6 +1,10 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Check, Copy, Download, Loader2 } from 'lucide-react';
 import { contrast, hexToRgb, rgbToHex, textOn } from '../lib/colour';
-import { readItems } from '../lib/media';
+import { readItems, saveZip } from '../lib/media';
+import { saveFile } from '../lib/asset-files';
+import { slug } from '../lib/brand-files';
+import { copySignature, emailWords, newsletterHeader, officeColours, signatureFiles, slideDeck, slideWords } from '../lib/office-files';
 import type { WebSection, WebSectionProps, WebTokens } from '../templates/types';
 import { MediaGrid } from './media';
 import { Editable, FitLogo, useCopy } from './web';
@@ -99,7 +103,28 @@ function Heat({ colours }: { colours: string[] }) {
   );
 }
 
-export function systemSections(skin: Skin): Record<'datacolour' | 'social' | 'physical' | 'contacts', WebSection> {
+/** A button that runs a file job, with its own busy and done states. */
+function Act({ label, icon, run, done = 'Done' }: { label: string; icon: 'copy' | 'download'; run: () => Promise<boolean | void>; done?: string }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'fail'>('idle');
+  const go = async () => {
+    if (state === 'busy') return;
+    setState('busy');
+    try { const ok = await run(); setState(ok === false ? 'fail' : 'done'); } catch (e) { console.error(e); setState('fail'); }
+    setTimeout(() => setState('idle'), 2200);
+  };
+  const Icon = state === 'busy' ? Loader2 : state === 'done' ? Check : icon === 'copy' ? Copy : Download;
+  return (
+    <button onClick={go} disabled={state === 'busy'} style={{
+      display: 'inline-flex', alignItems: 'center', gap: 8, height: 44, padding: '0 18px', borderRadius: 'calc(var(--bw-radius) * 4)', cursor: 'pointer', font: 'inherit',
+      ...wText('small'), fontWeight: v('body-strong') as unknown as number, border: `1px solid ${v('dark')}`, background: icon === 'download' ? v('dark') : 'transparent', color: icon === 'download' ? v('light') : v('dark'),
+    }}>
+      <Icon size={16} strokeWidth={1.75} aria-hidden className={state === 'busy' ? 'spin' : undefined} />
+      {state === 'done' ? done : state === 'fail' ? 'Try again' : label}
+    </button>
+  );
+}
+
+export function systemSections(skin: Skin): Record<'datacolour' | 'social' | 'physical' | 'contacts' | 'email' | 'slides', WebSection> {
   const { Frame } = skin;
 
   function DataColour(props: WebSectionProps) {
@@ -170,7 +195,7 @@ export function systemSections(skin: Skin): Record<'datacolour' | 'social' | 'ph
       <Editable as="p" section={section} field={field} fallback={fallback} multiline style={{ fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: size, lineHeight: 1.02, letterSpacing: '-0.02em', margin: 0 }} />
     );
     const small = (field: string, fallback: string) => <Editable as="p" section={section} field={field} fallback={fallback} style={{ fontSize: '4.2cqi', margin: 0, opacity: 0.85 }} />;
-    const logo = (bg: string, h = '14cqi') => <div style={{ height: h, width: '44cqi' }}><FitLogo logo={client.logo} colour={logoOn(bg)} style={{ objectPosition: 'left center' }} /></div>;
+    const logo = (bg: string, h = '14cqi') => <div style={{ height: h, width: `min(44cqi, calc(${h} * ${client.logo.width / Math.max(1, client.logo.height)}))` }}><FitLogo logo={client.logo} colour={logoOn(bg)} style={{ objectPosition: 'left center' }} /></div>;
     const tiles = [
       tile('announce', 'Announcement · 1080 × 1350', '4 / 5', primary, <>
         {logo(primary)}
@@ -296,5 +321,120 @@ export function systemSections(skin: Skin): Record<'datacolour' | 'social' | 'ph
     );
   }
 
-  return { datacolour: DataColour, social: Social, physical: Physical, contacts: Contacts };
+  /** An email signature to copy into a mail app, and a newsletter header. */
+  function Email(props: WebSectionProps) {
+    const { client, section, pairing } = props;
+    const words = emailWords(client, section.text);
+    const c = officeColours(client);
+    const name = slug(client.name);
+    const field = (k: string, d: string, style: CSSProperties) => <Editable as="span" section={section} field={k} fallback={d} style={style} />;
+    const accent = c.primary;
+    const signature = (
+      <div style={{ background: '#FFFFFF', color: '#18181B', borderRadius: radius, boxShadow: `inset 0 0 0 1px ${v('rule')}`, padding: 'clamp(20px, 3cqi, 36px)', minWidth: 0 }}>
+        <div style={{ ...wLabel, color: '#8A8A8F', marginBottom: 14 }}>Email signature</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', fontFamily: v('body') }}>
+          <div style={{ height: 48, width: Math.min(160, 48 * client.logo.width / Math.max(1, client.logo.height)), paddingRight: 16, borderRight: `2px solid ${accent}`, boxSizing: 'content-box' }}>
+            <FitLogo logo={client.logo} colour={client.logo.tone === 'light' ? client.dark : undefined} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            {field('sig-name', words.name, { fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: 16 })}
+            {field('sig-role', words.role, { fontSize: 13, opacity: 0.7 })}
+            <span style={{ fontSize: 13, paddingTop: 4, display: 'flex', flexWrap: 'wrap', gap: '0 10px' }}>
+              {field('sig-phone', words.phone, {})}
+              {field('sig-email', words.email, { color: accent })}
+              {field('sig-site', words.site, { color: accent })}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+    const header = (
+      <div style={{ minWidth: 0 }}>
+        <div style={{ aspectRatio: '3 / 1', background: c.primary, color: c.onPrimary, borderRadius: radius, containerType: 'inline-size', position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', inset: 0, padding: '6cqi', display: 'flex', flexDirection: 'column' }}>
+            <div style={{ height: '5.4cqi', width: `min(30cqi, calc(5.4cqi * ${client.logo.width / Math.max(1, client.logo.height)}))` }}><FitLogo logo={client.logo} colour={c.onPrimary} style={{ objectPosition: 'left center' }} /></div>
+            <div style={{ marginTop: 'auto' }}>
+              {field('news-head', words.headline, { display: 'block', fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: '6cqi', lineHeight: 1.05, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })}
+              {field('news-sub', words.sub, { display: 'block', fontSize: '2.4cqi', opacity: 0.85, marginTop: '1.2cqi' })}
+            </div>
+          </div>
+        </div>
+        <div style={{ ...wLabel, color: v('muted'), marginTop: 'var(--bb-space-xs)' }}>Newsletter header · 600 × 200, sharp on every screen</div>
+      </div>
+    );
+    const actions = (
+      <div className="wb-no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 'var(--bb-space-s)' }}>
+        <Act label="Copy signature" done="Copied, now paste it" icon="copy" run={() => copySignature(client, pairing, words)} />
+        <Act label="Signature files" icon="download" run={async () => { const f = await signatureFiles(client, pairing, words, name); await saveZip(`${name}-email-signature.zip`, [{ name: `${name}-signature.html`, text: f.html }, { name: `${name}-signature-logo.png`, data: f.logo }], []); }} />
+        <Act label="Newsletter header" icon="download" run={async () => saveFile(`${name}-newsletter-header.png`, await newsletterHeader(client, pairing, words), 'image/png')} />
+      </div>
+    );
+    const intro = `Email in the ${client.name} brand: a signature anyone on the team can paste in, and a header for newsletters. Click any words to change them.`;
+    if (section.layout === 'signature') return <Frame {...props} intro={intro}>{signature}{actions}</Frame>;
+    return (
+      <Frame {...props} intro={intro}>
+        <div className="wb-tiles" style={{ '--cols': 2, alignItems: 'start', rowGap: 'clamp(20px, 3cqi, 32px)' } as CSSProperties}>{signature}{header}</div>
+        {actions}
+        <p className="wb-no-print" style={{ ...wText('small'), color: v('muted'), margin: 'var(--bb-space-s) 0 0', maxWidth: '44em' }}>Copy signature puts it on the clipboard with the logo inside; paste it into Gmail, Outlook or Apple Mail's signature settings. If Gmail drops the logo, use Signature files: it has the logo as a file and a page that says what to do.</p>
+      </Frame>
+    );
+  }
+
+  /** A short slide deck in the brand, drawn here and downloaded as a PowerPoint file. */
+  function Slides(props: WebSectionProps) {
+    const { client, section, pairing } = props;
+    const words = slideWords(client, section.text);
+    const c = officeColours(client);
+    const name = slug(client.name);
+    const ed = (k: string, d: string, style: CSSProperties) => <Editable as="span" section={section} field={k} fallback={d} multiline style={{ display: 'block', ...style }} />;
+    const headStyle = (size: string): CSSProperties => ({ fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: size, lineHeight: 1.05, letterSpacing: '-0.02em' });
+    const slide = (key: string, label: string, bg: string, ink: string, body: ReactNode) => (
+      <figure key={key} style={{ margin: 0, minWidth: 0 }}>
+        <div style={{ aspectRatio: '16 / 9', background: bg, color: ink, borderRadius: radius, boxShadow: `inset 0 0 0 1px ${v('rule')}`, containerType: 'inline-size', position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', inset: 0, padding: '5.4cqi', display: 'flex', flexDirection: 'column' }}>{body}</div>
+        </div>
+        <figcaption style={{ ...wLabel, color: v('muted'), marginTop: 'var(--bb-space-xs)' }}>{label}</figcaption>
+      </figure>
+    );
+    const logo = (bg: string, h: string, w: string) => <div style={{ height: h, width: `min(${w}, calc(${h} * ${client.logo.width / Math.max(1, client.logo.height)}))` }}><FitLogo logo={client.logo} colour={bg.toLowerCase() === client.light.toLowerCase() && client.logo.tone !== 'light' ? undefined : textOn(bg, client.light, client.dark)} style={{ objectPosition: 'left center' }} /></div>;
+    const numColour = c.primary.toLowerCase() === client.dark.toLowerCase() ? client.light : c.primary;
+    const slides = [
+      slide('s1', '01 · Title', c.primary, c.onPrimary, <>
+        {logo(c.primary, '7cqi', '18cqi')}
+        <div style={{ marginTop: 'auto' }}>{ed('s1-title', words.title, headStyle('7.2cqi'))}</div>
+        <div style={{ marginTop: '1.6cqi' }}>{ed('s1-sub', words.sub, { fontSize: '2.6cqi', opacity: 0.9 })}</div>
+      </>),
+      slide('s2', '02 · Section', client.dark, client.light, <>
+        {ed('s2-num', words.num, { ...headStyle('6.4cqi'), color: numColour })}
+        <div style={{ marginTop: 'auto' }}>{ed('s2-title', words.section, headStyle('6.4cqi'))}</div>
+      </>),
+      slide('s3', '03 · Content', client.light, client.dark, <>
+        <span aria-hidden style={{ width: '6.8cqi', height: '0.9cqi', background: c.primary, display: 'block' }} />
+        <div style={{ marginTop: '2.4cqi' }}>{ed('s3-head', words.heading, headStyle('4.8cqi'))}</div>
+        <ul style={{ margin: '3.6cqi 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1.8cqi', fontSize: '2.6cqi', maxWidth: '70%' }}>
+          {[1, 2, 3].map((n) => <li key={n} style={{ display: 'flex', gap: '1.4cqi' }}><span aria-hidden>—</span>{ed(`s3-p${n}`, words.points[n - 1], {})}</li>)}
+        </ul>
+        <div style={{ marginTop: 'auto', alignSelf: 'flex-end' }}>{logo(client.light, '3.8cqi', '9cqi')}</div>
+      </>),
+      slide('s4', '04 · Closing', c.second, c.onSecond, <>
+        <div style={{ marginTop: 'auto' }}>{ed('s4-title', words.close, headStyle('8.4cqi'))}</div>
+        <div style={{ marginTop: '1.6cqi' }}>{ed('s4-contact', words.contact, { fontSize: '2.6cqi' })}</div>
+        <div style={{ marginTop: '5cqi' }}>{logo(c.second, '6cqi', '14cqi')}</div>
+      </>),
+    ];
+    const intro = `A short deck in the ${client.name} brand: title, section, content and closing. Change the words here, then download it for PowerPoint, Keynote or Google Slides.`;
+    return (
+      <Frame {...props} intro={intro}>
+        {section.layout === 'stack'
+          ? <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 3cqi, 36px)' }}>{slides}</div>
+          : <div className="wb-tiles" style={{ '--cols': 2, rowGap: 'clamp(20px, 3cqi, 32px)' } as CSSProperties}>{slides}</div>}
+        <div className="wb-no-print" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 'var(--bb-space-s)' }}>
+          <Act label="Download PowerPoint" icon="download" run={async () => saveFile(`${name}-slides.pptx`, await slideDeck(client, pairing, words), 'application/vnd.openxmlformats-officedocument.presentationml.presentation')} />
+          <span style={{ ...wText('small'), color: v('muted') }}>Uses {pairing.heading.name} and {pairing.body.name}; install them from the Typefaces downloads so the slides match.</span>
+        </div>
+      </Frame>
+    );
+  }
+
+  return { datacolour: DataColour, social: Social, physical: Physical, contacts: Contacts, email: Email, slides: Slides };
 }
