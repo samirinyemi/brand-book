@@ -9,6 +9,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
+import { moreSections } from '../components/more-sections';
 import { AltIntro, ApplicationsWall, extraSections, TypeInUse } from '../components/web-sections';
 import { clearSpaceBox, colourShares, Editable, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { BrandColour, Client } from '../lib/client';
@@ -1209,7 +1210,8 @@ export const studio: Template = {
       applications: WebApplications,
       assets: WebAssets,
       ...extraSections({ Frame: WebFrame, rule: `1px solid ${v('rule')}`, misuse: tokens.misuse }),
+      ...moreSections({ Frame: WebFrame, rule: `1px solid ${v('rule')}`, misuse: tokens.misuse }),
     },
-    book: ['introduction', 'logo', 'misuse', 'colour', 'typography', 'motion', 'applications', 'assets'],
+    book: ['introduction', 'logo', 'misuse', 'colour', 'accessibility', 'typography', 'iconography', 'grid', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'assets'],
   },
 };

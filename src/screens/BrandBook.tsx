@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, FileDown, Eye, EyeOff, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, Shuffle, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, FileDown, Eye, EyeOff, Heart, Mail, Star, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, Shuffle, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BookPage, LogoMark } from '../components/book';
 import { printPages, saveText, useCurrentSection, WebBook, WebSectionPage } from '../components/web';
@@ -629,7 +629,7 @@ function SectionList({ book, current, onJump, onMove, onToggle, onRemove, librar
 function SectionLibrary({ client, defaults, onPick, onClose }: {
   client: Client; defaults: SectionType[]; onPick: (type: SectionType) => void; onClose?: () => void;
 }) {
-  const groups = ['Words', 'Logo', 'Foundations', 'Blank'] as const;
+  const groups = ['Words', 'Logo', 'Foundations', 'Applications', 'Blank'] as const;
   return (
     <div className="lib">
       <div className="lib-head">
@@ -715,6 +715,18 @@ function IndexPreview({ type, client, pairing }: { type: SectionType; client: Cl
       return box(client.light, <span style={{ ...head, color: client.dark, fontSize: 18 }}>Clear, <s style={{ opacity: 0.5 }}>cold</s></span>, true);
     case 'applications':
       return box(client.light, <span className="ip-card" style={{ background: client.dark }}><span style={{ background: primary }} /></span>, true);
+    case 'accessibility':
+      return box(client.dark, <span style={{ ...head, color: client.light, fontSize: 34 }}>Aa <span style={{ color: primary }}>Aa</span></span>);
+    case 'grid':
+      return box(client.light, <span className="ip-row" style={{ gap: 3, width: '70%', height: '60%' }}>{Array.from({ length: 6 }, (_, i) => <span key={i} style={{ flex: 1, background: primary, opacity: 0.25 }} />)}</span>, true);
+    case 'iconography':
+      return box(client.light, <span style={{ display: 'flex', gap: 10, color: client.dark }}><Heart size={24} strokeWidth={1.75} aria-hidden /><Star size={24} strokeWidth={1.75} aria-hidden /><Mail size={24} strokeWidth={1.75} aria-hidden /></span>, true);
+    case 'pattern':
+      return box(primary, <span style={{ display: 'flex', gap: 12, opacity: 0.35, transform: 'rotate(-12deg)' }}>{logo(18)}{logo(18)}{logo(18)}</span>);
+    case 'stationery':
+      return box(client.light, <span style={{ width: '34%', height: '78%', background: '#fff', boxShadow: '0 4px 12px rgba(0,0,0,0.12)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}><span style={{ height: '12%', background: primary }} /></span>, true);
+    case 'digital':
+      return box(client.light, <span style={{ width: '72%', height: '66%', borderRadius: 6, overflow: 'hidden', boxShadow: '0 0 0 1px var(--line)', display: 'flex', flexDirection: 'column' }}><span style={{ height: '18%', background: client.light }} /><span style={{ flex: 1, background: primary }} /></span>, true);
     case 'assets':
       return box(client.light, <FileDown size={30} strokeWidth={1.5} color={client.dark} aria-hidden />, true);
     default:

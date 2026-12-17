@@ -23,6 +23,14 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 
    The same brand also downloads in plain words as llms.txt, for an AI to follow.
 
+10. **Six more sections**, so a book now runs to 18 pages or more. A new book starts with them, and they're also in the library:
+    - **Contrast:** every colour on every other, with its grade, or only the safe pairs.
+    - **Grid and spacing:** the 12 columns over a page and the spacing scale, or three page layouts.
+    - **Icons:** a set drawn in one line style, in a grid or on the main colour.
+    - **Graphic elements:** a logo pattern, a close crop and colour bands.
+    - **Stationery:** a letterhead, an envelope and a compliments slip. Click the address to change it.
+    - **Digital:** a website, an email signature and profile pictures. Click the headline to change it.
+
 ## Checks I ran
 
 - Type check and build pass after every change.
@@ -32,9 +40,11 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 - Fonts: Playfair Display from search, "Anybody" typed in, an uploaded file, and a made-up name. All work, and they survive a reload.
 - The PDF:
   - With Google fonts, I pulled the typography page out of the file and checked the fonts by eye.
-  - A 12-section book gives 16 pages in both looks. I checked them all on a contact sheet.
+  - A 12-section book gives 16 pages in both looks, and the new 14-section starting book gives 18. I checked them all on a contact sheet.
 
 ## What I couldn't check
+
+- In the PDF, the tallest sections (Contrast, Grid and spacing, Stationery, Digital) are shrunk to fit one A4 page. They read, but they're small. Giving them their own print pages would be the next step.
 
 - The saved PDF in a real PDF reader. The test browser doesn't save downloads, so I read the pages out of the file instead.
 - Safari and real phones.

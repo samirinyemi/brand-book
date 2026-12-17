@@ -253,6 +253,7 @@ Seen in your own Vessa brand ("swivel 123456"), in its editor and preview. Nothi
 - More layouts: Introduction (Cover, Centred, Logo first), Typography (In use), Applications (Card first, Posts first, Wall), Principles (Numbers), Tone of voice (Table), New section (Pull quote), and Shuffle layouts.
 - The PDF follows the book: section order, added sections drawn on A4, hidden ones left out.
 - brand.json grown toward a full brand file, plus llms.txt.
+- Six more sections, in both looks and in print: Contrast (matrix or safe pairs), Grid and spacing (columns or three layouts), Icons (grid or on colour), Graphic elements (logo pattern, close crop, colour bands), Stationery (letterhead, envelope, compliments slip) and Digital (website, email signature, profile picture). New books start with 14 sections, which print as 18 A4 pages.
 
 ## Looks, not templates
 

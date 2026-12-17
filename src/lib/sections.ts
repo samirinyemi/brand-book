@@ -17,6 +17,12 @@ export type SectionType =
   | 'voice'
   | 'misuse'
   | 'motion'
+  | 'accessibility'
+  | 'grid'
+  | 'iconography'
+  | 'pattern'
+  | 'stationery'
+  | 'digital'
   | 'text';
 
 export interface SectionLayout {
@@ -35,7 +41,7 @@ export interface SectionKind {
   /** Only one of this kind makes sense in a book. */
   once?: boolean;
   /** Where it sits in the section library. */
-  group: 'Foundations' | 'Logo' | 'Words' | 'Blank';
+  group: 'Foundations' | 'Logo' | 'Words' | 'Applications' | 'Blank';
 }
 
 export const SECTION_KINDS: Record<SectionType, SectionKind> = {
@@ -93,11 +99,60 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     ],
   },
   applications: {
-    title: 'Applications', group: 'Foundations', blurb: 'The brand at work: a business card and social posts.',
+    title: 'Applications', group: 'Applications', blurb: 'The brand at work: a business card and social posts.',
     layouts: [
       { id: 'cards', name: 'Card first', hint: 'The business card, its notes, then the posts.' },
       { id: 'posts', name: 'Posts first', hint: 'The social posts large, then the card.' },
       { id: 'wall', name: 'Wall', hint: 'Every piece together on one surface, like a pinned-up wall.' },
+    ],
+  },
+  accessibility: {
+    title: 'Contrast', group: 'Foundations',
+    blurb: 'Which colours can be read on which, with their contrast and grade.',
+    layouts: [
+      { id: 'matrix', name: 'Matrix', hint: 'Every colour on every other, in one table.' },
+      { id: 'pairs', name: 'Safe pairs', hint: 'Only the pairs that read well, large, best first.' },
+    ],
+  },
+  grid: {
+    title: 'Grid and spacing', group: 'Foundations',
+    blurb: 'The 12 columns every layout sits on, and the steps of space between things.',
+    layouts: [
+      { id: 'columns', name: 'Columns', hint: 'The grid drawn over a page, then the spacing scale.' },
+      { id: 'layouts', name: 'Layouts', hint: 'Three page layouts built on the grid.' },
+    ],
+  },
+  iconography: {
+    title: 'Icons', group: 'Foundations',
+    blurb: 'The icon style: line weight, colour and sizes, with a set drawn in it.',
+    layouts: [
+      { id: 'grid', name: 'Grid', hint: 'The icons in an even grid, one on the main colour.' },
+      { id: 'colour', name: 'On colour', hint: 'The icons on a block of the main colour, then the sizes.' },
+    ],
+  },
+  pattern: {
+    title: 'Graphic elements', group: 'Foundations',
+    blurb: 'A pattern, a close crop and colour bands, made from the logo and palette.',
+    layouts: [
+      { id: 'tile', name: 'Pattern first', hint: 'The logo pattern large, the others below.' },
+      { id: 'crop', name: 'Crop first', hint: 'The close crop large, the others below.' },
+      { id: 'bands', name: 'Bands first', hint: 'The colour bands large, the others below.' },
+    ],
+  },
+  stationery: {
+    title: 'Stationery', group: 'Applications',
+    blurb: 'A letterhead, an envelope and a compliments slip.',
+    layouts: [
+      { id: 'set', name: 'The set', hint: 'All three together on one surface.' },
+      { id: 'letter', name: 'Letter', hint: 'The letterhead large, with notes.' },
+    ],
+  },
+  digital: {
+    title: 'Digital', group: 'Applications',
+    blurb: 'The website, an email signature and the profile picture.',
+    layouts: [
+      { id: 'stack', name: 'Website first', hint: 'The website wide, then the signature and picture.' },
+      { id: 'side', name: 'Side by side', hint: 'The website beside the signature and picture.' },
     ],
   },
   statement: {
@@ -143,7 +198,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
 };
 
 /** The order kinds appear in the section library. */
-export const LIBRARY: SectionType[] = ['statement', 'principles', 'voice', 'text', 'logo', 'misuse', 'colour', 'typography', 'motion', 'applications', 'introduction', 'assets'];
+export const LIBRARY: SectionType[] = ['statement', 'principles', 'voice', 'text', 'logo', 'misuse', 'colour', 'accessibility', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'introduction', 'assets'];
 
 /** One section in a client's book, as saved. */
 export interface BookSection {
