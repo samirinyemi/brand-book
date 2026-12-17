@@ -1,7 +1,10 @@
 // The small text files the book offers in its Assets list, made in the browser.
 import type { Client } from './client';
-import { hexToRgb } from './colour';
-import type { Pairing } from '../templates/types';
+import { cmykLabel, hexToRgb, hslLabel, textOn } from './colour';
+import type { Pairing, Template } from '../templates/types';
+import { colourShares } from '../components/web';
+import { bezierCss, motionStyle } from './motion';
+import { visibleSections } from './sections';
 
 export function slug(text: string, fallback = 'brand'): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || fallback;
@@ -27,16 +30,94 @@ export function coloursCss(client: Client): string {
   return `/* ${client.name} colours, from Brand Book */\n:root {\n${lines.join('\n')}\n}\n`;
 }
 
-/** The brand as data: its name, colours and fonts, for tools and AI. */
-export function brandJson(client: Client, pairing: Pairing): string {
-  return JSON.stringify({
-    name: client.name,
-    colours: allColours(client).map(({ name, hex }) => ({ name, hex: hex.toUpperCase(), rgb: hexToRgb(hex) })),
-    fonts: {
-      heading: { family: pairing.heading.name, weight: pairing.heading.weight },
-      body: { family: pairing.body.name, weights: [pairing.body.weight, pairing.body.strongWeight] },
+/**
+ * The brand as data: everything a tool or an AI needs to use it correctly.
+ * Colours with their roles and how much of a layout each should cover, the
+ * fonts and the type sizes, the logo's versions and clear space, the motion
+ * curves and the voice, and the sections of the guide.
+ */
+export function brandJson(client: Client, pairing: Pairing, template: Template): string {
+  const t = template.tokens;
+  const book = visibleSections(client, template.web.book);
+  const motion = book.find((s) => s.type === 'motion');
+  const voice = book.find((s) => s.type === 'voice');
+  const principles = book.find((s) => s.type === 'principles');
+  const statement = book.find((s) => s.type === 'statement');
+  const m = motion ? motionStyle(motion.text?.preset) : undefined;
+  const shares = colourShares(client, t.proportions);
+  const share = (hex: string) => shares.find((k) => k.hex === hex)?.share;
+  const role = (i: number) => (i === 0 ? 'primary' : i === 1 ? 'secondary' : 'accent');
+  const fontSource = (slot: 'heading' | 'body') => client.fonts?.[slot]?.source === 'google' ? 'google-fonts' : client.fonts?.[slot]?.source === 'upload' ? 'uploaded' : 'bundled';
+  const colour = (name: string, hex: string, r: string, usage?: number) => ({
+    name, role: r, hex: hex.toUpperCase(), rgb: hexToRgb(hex), hsl: hslLabel(hex), cmyk: cmykLabel(hex),
+    usagePercent: usage, textOn: textOn(hex, client.light, client.dark).toUpperCase(),
+  });
+  const data = {
+    contract: 'brand-book/1',
+    brand: {
+      name: client.name,
+      statement: statement?.text?.statement ?? `${client.name} makes the everyday a little better, and says so plainly.`,
     },
-    logo: { file: client.logo.fileName, format: 'svg', width: Math.round(client.logo.width), height: Math.round(client.logo.height) },
-    source: 'Brand Book',
-  }, null, 2) + '\n';
+    palette: [
+      ...client.colours.map((c, i) => colour(c.name, c.hex, role(i), share(c.hex))),
+      colour('Light', client.light, 'background and text on dark', share(client.light)),
+      colour('Dark', client.dark, 'text and background', share(client.dark)),
+    ],
+    typography: {
+      heading: { family: pairing.heading.name, weight: pairing.heading.weight, source: fontSource('heading') },
+      body: { family: pairing.body.name, weights: [...new Set([pairing.body.weight, pairing.body.strongWeight])], source: fontSource('body') },
+      scale: t.scale.map((r) => ({ name: r.name, font: r.font === 'head' ? 'heading' : 'body', sizePx: r.size, lineHeightPx: r.line, tracking: r.tracking, use: r.use })),
+    },
+    logo: {
+      file: client.logo.fileName, format: 'svg', width: Math.round(client.logo.width), height: Math.round(client.logo.height),
+      background: client.logo.tone === 'light' ? 'dark backgrounds only' : 'light or colour backgrounds',
+      versions: ['full colour', `one colour on ${client.colours[0]?.name ?? 'Primary'}`, 'one colour Dark', 'one colour Light'],
+      clearSpace: { shareOfHeight: t.clearSpace, rule: `Keep ${Math.round(t.clearSpace * 100)}% of the logo's height clear on every side.` },
+      minimumSize: { screenPx: t.minimum.screenPx, printMm: t.minimum.printMm },
+      dont: ['stretch or squash it', 'tilt it', 'recolour it outside the palette', 'add shadows or effects', 'place it on busy images', 'crowd it inside its clear space'],
+    },
+    motion: m ? {
+      style: m.name, feel: m.feel,
+      easings: { enter: bezierCss(m.ease.enter), move: bezierCss(m.ease.move), exit: bezierCss(m.ease.exit) },
+      durationsMs: m.ms,
+    } : undefined,
+    voice: voice ? {
+      traits: [1, 2, 3].map((i, k) => ({ is: voice.text?.[`is${i}`] ?? ['Clear', 'Warm', 'Confident'][k], isNot: voice.text?.[`not${i}`] ?? ['Cold', 'Gushing', 'Loud'][k] })),
+      sayThis: voice.text?.say, notThis: voice.text?.notsay,
+    } : undefined,
+    principles: principles ? [1, 2, 3].map((i, k) => principles.text?.[`p${i}`] ?? ['Say it plainly', 'Made with care', 'Leave room'][k]) : undefined,
+    sections: book.map((s, i) => ({ number: i + 1, title: s.title, type: s.type, layout: s.layout })),
+    meta: { look: template.name, made: new Date().toISOString().slice(0, 10), source: 'Brand Book' },
+  };
+  return JSON.stringify(data, null, 2) + '\n';
+}
+
+/** A plain summary of the brand for AI tools (llms.txt), from the same data as brand.json. */
+export function brandLlmsTxt(client: Client, pairing: Pairing, template: Template): string {
+  const d = JSON.parse(brandJson(client, pairing, template));
+  const lines = [
+    `# ${d.brand.name} brand guidelines`,
+    '',
+    `> ${d.brand.statement}`,
+    '',
+    '## Colours',
+    ...d.palette.map((c: { name: string; role: string; hex: string; usagePercent?: number; textOn: string }) =>
+      `- ${c.name} (${c.role}): ${c.hex}${c.usagePercent ? `, about ${c.usagePercent}% of a layout` : ''}. Text on it: ${c.textOn}.`),
+    '',
+    '## Type',
+    `- Headings: ${d.typography.heading.family}, weight ${d.typography.heading.weight}.`,
+    `- Body: ${d.typography.body.family}, weights ${d.typography.body.weights.join(' and ')}.`,
+    ...d.typography.scale.map((r: { name: string; sizePx: number; lineHeightPx: number; use: string }) => `- ${r.name}: ${r.sizePx}/${r.lineHeightPx} px. ${r.use}.`),
+    '',
+    '## Logo',
+    `- Use the SVG file as supplied, on ${d.logo.background}.`,
+    `- ${d.logo.clearSpace.rule}`,
+    `- Never smaller than ${d.logo.minimumSize.screenPx} px on screen or ${d.logo.minimumSize.printMm} mm in print.`,
+    `- Don't ${d.logo.dont.join(', ')}.`,
+  ];
+  if (d.motion) lines.push('', '## Motion', `- ${d.motion.style}: ${d.motion.feel}`, `- Enter ${d.motion.easings.enter}, move ${d.motion.easings.move}, exit ${d.motion.easings.exit}.`);
+  if (d.voice) lines.push('', '## Voice', ...d.voice.traits.map((t: { is: string; isNot: string }) => `- ${t.is}, not ${t.isNot}.`));
+  if (d.principles) lines.push('', '## Principles', ...d.principles.map((p: string) => `- ${p}`));
+  lines.push('', `Made with Brand Book. Sections: ${d.sections.map((s: { title: string }) => s.title).join(', ')}.`, '');
+  return lines.join('\n');
 }

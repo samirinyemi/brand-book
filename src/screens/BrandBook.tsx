@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BookPage, LogoMark } from '../components/book';
 import { saveText, useCurrentSection, WebBook } from '../components/web';
 import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
-import { brandJson, coloursCss, slug } from '../lib/brand-files';
+import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
 import { ensureClientFonts, FONT_CATEGORIES, FONT_FILE_TYPES, GOOGLE_FONTS, loadGoogleFont, previewFamily, readFontFile, resolvePairing, useClientFonts, type CustomFont, type FontCategory, type FontSlot } from '../lib/custom-fonts';
@@ -75,7 +75,8 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
     { id: 'pdf', name: 'Brand book', detail: `The whole guide, ${pages.length} A4 pages for print and sending on`, format: 'PDF', run: download.start, busy: download.busy },
     { id: 'logo', name: 'Logo', detail: `Full colour, as supplied (${client.logo.fileName})`, format: 'SVG', run: () => saveText(`${name}-logo.svg`, client.logo.svg, 'image/svg+xml') },
     { id: 'css', name: 'Colours for the web', detail: 'Every colour as a CSS variable, ready to paste', format: 'CSS', run: () => saveText(`${name}-colours.css`, coloursCss(client), 'text/css') },
-    { id: 'json', name: 'Brand data', detail: 'Name, colours, fonts and logo size, for other tools and AI', format: 'JSON', run: () => saveText(`${name}-brand.json`, brandJson(client, pairing), 'application/json') },
+    { id: 'json', name: 'Brand data', detail: 'Colours with their roles, fonts and sizes, logo rules, motion and voice, for other tools', format: 'JSON', run: () => saveText(`${name}-brand.json`, brandJson(client, pairing, template), 'application/json') },
+    { id: 'llms', name: 'Brand summary for AI', detail: 'The same brand in plain words, for an AI to follow (llms.txt)', format: 'TXT', run: () => saveText(`${name}-llms.txt`, brandLlmsTxt(client, pairing, template), 'text/plain') },
   ];
 
   return (
