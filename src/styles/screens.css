@@ -539,3 +539,48 @@
 .mm-acts button { width: 26px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: none; color: #A1A1A6; cursor: pointer; }
 .mm-acts button:hover:not(:disabled) { background: #2A2A2E; color: #FFFFFF; }
 .mm-acts button:disabled { opacity: 0.3; cursor: default; }
+
+/* A section drawn small in the client's brand: layout cards and the add-a-section gallery. */
+.pe-thumb { position: relative; width: 100%; overflow: hidden; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--line); }
+.pe-thumb > .wb { min-height: 0 !important; }
+
+/* One page open in Customise. */
+.pe { display: flex; flex-direction: column; gap: var(--space-6); }
+.pe-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: var(--ink-muted); font: inherit; font-size: 14px; cursor: pointer; }
+.pe-back:hover { color: var(--ink); }
+.pe-head { display: flex; flex-direction: column; gap: 4px; }
+.pe-num { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.pe-title { margin: 0; font-family: var(--font-heading, inherit); font-size: 40px; line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.pe-head p { margin: 4px 0 0; }
+.pe-draft { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: 14px; }
+.pe-block { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.pe-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.pe-label { margin: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.pe-label .t-muted { margin-left: 6px; }
+.pe-link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--ink-muted); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; }
+.pe-link:hover { color: var(--ink); }
+.pe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.pe-card { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: var(--ink); cursor: pointer; background: none; border: 0; padding: 0; border-radius: var(--radius-md); }
+.pe-card .pe-thumb { box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.2s, transform 0.3s var(--ease-out); }
+.pe-card:hover .pe-thumb { box-shadow: inset 0 0 0 1px var(--ink); transform: translateY(-2px); }
+.pe-card.is-on .pe-thumb { box-shadow: 0 0 0 2px var(--accent); }
+.pe-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pe-card-name { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; }
+.pe-card.is-on .pe-card-name { color: var(--accent); }
+.pe-card-hint { font-size: 12px; line-height: 1.35; color: var(--ink-muted); }
+.pe-extra { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pe-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pe-act { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--surface-sunken); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.pe-act:hover:not(:disabled) { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink); }
+.pe-act:disabled { opacity: 0.4; cursor: default; }
+.pe-act.is-danger:hover:not(:disabled) { color: var(--error, #F87171); box-shadow: inset 0 0 0 1px currentColor; }
+@media (max-width: 420px) { .pe-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* The section gallery shows each kind drawn small. */
+.lib-card .pe-thumb { margin-bottom: 6px; }
+.site-drawer .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* The section's name in its bar opens the page in Customise. */
+.st-open { cursor: pointer; border: 0; background: none; color: inherit; padding: 0; font: inherit; display: inline-flex; align-items: center; gap: 8px; }
+.st-open-hint { font-size: 11px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; }
+.st-open:hover .st-open-hint { opacity: 1; }

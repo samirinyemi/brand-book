@@ -4,8 +4,9 @@ import { BookPage, LogoMark } from '../components/book';
 import { printPages, saveText, useCurrentSection, WebBook, WebSectionPage } from '../components/web';
 import { SectionControls } from '../components/section-controls';
 import { itemsInBook, readMedia, saveMedia, saveZip, type MediaItem } from '../lib/media';
-import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
+import { addSection, bookOf, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
 import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
+import { PageEditor, SectionGallery } from '../components/page-editor';
 import { aseSwatches, logoPng, recolourSvg, saveFile, sizeLabel } from '../lib/asset-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
@@ -75,6 +76,8 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'phone'>('desktop');
   // Where the section library is open on the page: after this section's key.
   const [inserting, setInserting] = useState<string | null>(null);
+  // The page open in Customise: its layouts to pick from and its own controls.
+  const [selected, setSelected] = useState<string | null>(null);
   const defaults = template.web.book;
   const book = bookOf(client, defaults);
   const download = usePdfDownload(template, client, pairing);
@@ -103,9 +106,16 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
     const r = addSection(client, defaults, type, at);
     onChange(r.client);
     setInserting(null);
+    setSelected(r.key);
+    setTab('sections');
     // Let the new section draw, then bring it into view.
     requestAnimationFrame(() => requestAnimationFrame(() => jump(r.key)));
   };
+  /** Opens a page in Customise: its layouts and controls. */
+  const openPage = (key: string) => { setSelected(key); setTab('sections'); setOpen(true); };
+  const picked = selected ? book.find((b) => b.key === selected) : undefined;
+  const pickedSection = picked ? resolveSection(picked) : undefined;
+  const pickedIndex = picked ? book.indexOf(picked) : -1;
 
   const name = slug(client.name, 'client');
   const [siteBusy, setSiteBusy] = useState(false);
@@ -231,11 +241,19 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           <span className="site-top-progress" aria-hidden style={{ transform: `scaleX(${progress})` }} />
         </header>
 
-      <main className="site-main" data-device={open ? device : 'desktop'}>
+      <main className="site-main" data-device={open ? device : 'desktop'}
+        onClick={open ? (e) => {
+          // Clicking anywhere on a page opens it in Customise, unless the click was on a control.
+          const t = e.target as HTMLElement;
+          if (t.closest('.st, .wb-insert, .wb-insert-panel, button, a, input, select, textarea, [contenteditable="true"]')) return;
+          const key = t.closest<HTMLElement>('[data-section]')?.dataset.section;
+          if (key) { setSelected(key); setTab('sections'); }
+        } : undefined}>
+        {open && selected && <style>{`.site-main .wb [data-section="${selected.replace(/[^A-Za-z0-9_-]/g, '')}"] { outline: 2px solid var(--accent); outline-offset: -2px; }`}</style>}
         <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets}
           edit={open ? (key, field, value) => onChange(setSectionText(client, defaults, key, field, value)) : undefined}
           tools={open ? (section, i, count) => (
-            <SectionTools section={section} first={i === 0} last={i === count - 1}
+            <SectionTools section={section} first={i === 0} last={i === count - 1} onOpen={() => openPage(section.key)}
               onLayout={(layout) => onChange(updateSection(client, defaults, section.key, { layout }))}
               onMove={(by) => { onChange(moveSection(client, defaults, section.key, by)); requestAnimationFrame(() => jump(section.key)); }}
               onHide={() => onChange(updateSection(client, defaults, section.key, { hidden: true }))}
@@ -246,7 +264,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           insert={open ? (after) => (
             inserting === after.key ? (
               <div className="wb-insert-panel">
-                <SectionLibrary client={client} defaults={defaults} onPick={(type) => add(type, book.findIndex((s) => s.key === after.key) + 1)} onClose={() => setInserting(null)} />
+                <SectionGallery template={template} client={client} pairing={pairing} defaults={defaults} onPick={(type) => add(type, book.findIndex((s) => s.key === after.key) + 1)} onClose={() => setInserting(null)} />
               </div>
             ) : (
               <div className="wb-insert">
@@ -332,7 +350,19 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           ))}
         </nav>
         <div className="dw-body" key={tab}>
-        {tab === 'sections' ? (<>
+        {tab === 'sections' && pickedSection ? (
+          <PageEditor template={template} client={client} pairing={pairing} section={pickedSection}
+            number={Math.max(1, visible.findIndex((v) => v.key === pickedSection.key) + 1)}
+            first={pickedIndex === 0} last={pickedIndex === book.length - 1}
+            onBack={() => setSelected(null)}
+            onLayout={(layout) => onChange(updateSection(client, defaults, pickedSection.key, { layout }))}
+            onMove={(by) => { onChange(moveSection(client, defaults, pickedSection.key, by)); requestAnimationFrame(() => jump(pickedSection.key)); }}
+            onHide={() => { onChange(updateSection(client, defaults, pickedSection.key, { hidden: true })); setSelected(null); }}
+            onRemove={book.length > 1 ? () => { onChange(removeSection(client, defaults, pickedSection.key)); setSelected(null); } : undefined}
+            onReset={pickedSection.text && Object.keys(pickedSection.text).some((k) => !k.endsWith('items')) ? () => onChange(updateSection(client, defaults, pickedSection.key, { text: keepItems(pickedSection.text) })) : undefined}
+            onConfirm={pickedSection.text?.[DRAFTED] ? () => onChange(confirmDraft(client, defaults, pickedSection.key)) : undefined}
+            extra={<SectionControls section={pickedSection} client={client} save={(field, value) => onChange(setSectionText(client, defaults, pickedSection.key, field, value))} />} />
+        ) : tab === 'sections' ? (<>
           <DraftWords client={client} pairing={pairing} onDraft={(d) => onChange(applyDraft(client, defaults, d))} onUndo={onChange} />
           <div className="dw-shuffle">
             <button className="btn btn-secondary" onClick={() => onChange(shuffleLayouts(client, defaults))}>
@@ -341,11 +371,11 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
             <span className="t-small t-muted">A fresh layout for every section. Each one is still yours to change.</span>
           </div>
           <SectionList book={book} current={current}
-            onJump={(key) => jump(key)}
+            onJump={(key) => { openPage(key); jump(key); }}
             onMove={(key, by) => onChange(moveSection(client, defaults, key, by))}
             onToggle={(key, hidden) => onChange(updateSection(client, defaults, key, { hidden }))}
             onRemove={(key) => onChange(removeSection(client, defaults, key))}
-            library={<SectionLibrary client={client} defaults={defaults} onPick={(type) => add(type)} />} />
+            library={<SectionGallery template={template} client={client} pairing={pairing} defaults={defaults} onPick={(type) => add(type)} />} />
         </>) : (<>
         <TemplateSwitch current={template} onPick={(t) => {
           // Keep the pairing when the new template has it; otherwise start on its first.
@@ -706,8 +736,8 @@ function FontPicker({ slot, current, onPick }: { slot: FontSlot; current?: Custo
 }
 
 /** On the page while customising: the section's name, its layouts, and moving or hiding it. */
-function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset, onConfirm, extra }: {
-  section: ResolvedSection; first: boolean; last: boolean; extra?: ReactNode;
+function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset, onConfirm, onOpen, extra }: {
+  section: ResolvedSection; first: boolean; last: boolean; extra?: ReactNode; onOpen: () => void;
   onLayout: (id: string) => void; onMove: (by: -1 | 1) => void; onHide: () => void; onReset?: () => void;
   /** Set when the AI drafted this section's words and the designer hasn't checked them yet. */
   onConfirm?: () => void;
@@ -721,7 +751,7 @@ function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset,
   };
   return (
     <div className="st" role="group" aria-label={`${section.title} section`}>
-      <span className="st-name">{section.title}</span>
+      <button className="st-name st-open" onClick={onOpen} title="Open this page in Customise: every layout, drawn in this brand">{section.title}<span className="st-open-hint">Layouts</span></button>
       {layouts && layouts.length > 3 && (
         <label className="st-pick">
           <span className="st-pick-label">Layout</span>
@@ -795,42 +825,6 @@ function SectionList({ book, current, onJump, onMove, onToggle, onRemove, librar
       <div className="bb-rule" />
       {library}
     </section>
-  );
-}
-
-/** The kinds of section that can be added, grouped, each with what it is for. */
-function SectionLibrary({ client, defaults, onPick, onClose }: {
-  client: Client; defaults: SectionType[]; onPick: (type: SectionType) => void; onClose?: () => void;
-}) {
-  const groups = ['Words', 'Logo', 'Foundations', 'Applications', 'Blank'] as const;
-  return (
-    <div className="lib">
-      <div className="lib-head">
-        <h3 className="t-heading">Add a section</h3>
-        {onClose && <button className="btn-icon" onClick={onClose} aria-label="Close"><X size={18} strokeWidth={1.75} aria-hidden /></button>}
-      </div>
-      {groups.map((g) => {
-        const kinds = LIBRARY.filter((t) => SECTION_KINDS[t].group === g);
-        return (
-          <div key={g} className="lib-group">
-            <span className="t-label t-muted">{g}</span>
-            <div className="lib-grid">
-              {kinds.map((t) => {
-                const k = SECTION_KINDS[t];
-                const ok = canAdd(client, defaults, t);
-                return (
-                  <button key={t} className="lib-card" onClick={() => onPick(t)} disabled={!ok} title={ok ? undefined : 'Already in the book'}>
-                    <span className="lib-name"><Plus size={14} strokeWidth={2} aria-hidden />{k.title}</span>
-                    <span className="t-small t-muted">{k.blurb}</span>
-                    {k.layouts && <span className="lib-layouts t-small">{k.layouts.length} layouts</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
-    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { Check, Copy, X } from 'lucide-react';
-import { cmykLabel, rgbLabel, textOn } from '../lib/colour';
+import { cmykLabel, contrast, hexToRgb, rgbLabel, rgbToHex, textOn } from '../lib/colour';
 import type { SectionType } from '../lib/sections';
 import type { WebSection, WebSectionProps, WebTokens } from '../templates/types';
 import { FitLogo, useCopy } from './web';
@@ -43,6 +43,12 @@ function Code({ k, value, copied, copy, colour }: { k: string; value: string; co
       <Copy size={12} strokeWidth={1.75} aria-hidden style={{ flex: 'none', opacity: 0.6 }} />
     </button>
   );
+}
+
+/** A colour mixed toward another by t (0 keeps it, 1 gives the other). */
+function mix(hex: string, to: string, t: number): string {
+  const a = hexToRgb(hex), b = hexToRgb(to);
+  return rgbToHex(a.map((x, i) => Math.round(x + (b[i] - x) * t)) as [number, number, number]).toUpperCase();
 }
 
 export function moreLayouts(skin: Skin) {
@@ -148,8 +154,122 @@ export function moreLayouts(skin: Skin) {
     );
   }
 
+  /** Each colour from near white to near black, the brand colour itself marked. */
+  function ColourTints(props: WebSectionProps) {
+    const { copied, copy } = useCopy();
+    const brand = props.client.colours;
+    const steps = [0.9, 0.75, 0.55, 0.35, 0, 0.25, 0.45, 0.6, 0.75];
+    return (
+      <Frame {...props} intro={`Each ${props.client.name} colour from its lightest tint to its deepest shade. The brand colour sits in the middle. Click a step to copy its code.`}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 3cqi, 36px)' }}>
+          {brand.map((c) => (
+            <div key={c.id}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginBottom: 'var(--bb-space-xs)' }}>
+                <span style={{ ...wHead('heading') }}>{c.name}</span>
+                <span style={{ ...wText('small'), color: v('muted') }}>{c.hex.toUpperCase()}</span>
+              </div>
+              <div className="wb-tint-row" style={{ display: 'grid', gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`, borderRadius: w('radius'), overflow: 'hidden', boxShadow: `inset 0 0 0 1px ${v('rule')}` }}>
+                {steps.map((t, i) => {
+                  const hex = i === 4 ? c.hex.toUpperCase() : mix(c.hex, i < 4 ? '#FFFFFF' : '#000000', t);
+                  const ink = textOn(hex, props.client.light, props.client.dark);
+                  const id = `tint${c.id}${i}`;
+                  return (
+                    <button key={i} onClick={() => copy(hex, id)} aria-label={`Copy ${c.name} ${(i + 1) * 100} ${hex}`} className="wb-copy"
+                      style={{ background: hex, color: ink, border: 0, padding: 'clamp(8px, 1.2cqi, 14px)', minHeight: i === 4 ? 'clamp(120px, 15cqi, 190px)' : 'clamp(96px, 12cqi, 150px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'flex-start', gap: 2, font: 'inherit', cursor: 'copy', minWidth: 0, outline: i === 4 ? `2px solid ${ink}` : undefined, outlineOffset: -6 }}>
+                      <span style={{ ...wLabel }}>{(i + 1) * 100}</span>
+                      <span className="wb-wide-only" style={{ ...wText('small'), whiteSpace: 'nowrap' }}>{copied === id ? 'Copied' : hex}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Frame>
+    );
+  }
+
+  /** The palette as circles, sized by how much each colour is used. */
+  function ColourCircles(props: WebSectionProps) {
+    const { copied, copy } = useCopy();
+    const all = palette(props);
+    const size = (i: number) => (i === 0 ? 100 : i === 1 ? 72 : 56);
+    return (
+      <Frame {...props} intro={`The ${props.client.name} palette, each circle as large as its part in a layout. Click a code to copy it.`}>
+        <div className="wb-circles" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 'clamp(16px, 3cqi, 40px)' }}>
+          {all.map((c, i) => (
+            <figure key={c.hex} style={{ margin: 0, flex: `0 1 calc(${size(i)} * 0.28cqi + 60px)`, minWidth: 96, display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
+              <div style={{ aspectRatio: '1', borderRadius: '50%', background: c.hex, boxShadow: `inset 0 0 0 1px ${v('rule')}` }} />
+              <figcaption style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                <span style={{ ...wHead('heading') }}>{c.name}</span>
+                <button onClick={() => copy(c.hex.toUpperCase(), `circle${c.hex}`)} aria-label={`Copy ${c.name} ${c.hex.toUpperCase()}`} className="wb-copy"
+                  style={{ ...wText('small'), display: 'inline-flex', gap: 6, alignItems: 'center', background: 'none', border: 0, padding: 0, color: v('muted'), font: 'inherit', cursor: 'copy', whiteSpace: 'nowrap' }}>
+                  {copied === `circle${c.hex}` ? 'Copied' : c.hex.toUpperCase()}<Copy size={12} strokeWidth={1.75} aria-hidden style={{ opacity: 0.6 }} />
+                </button>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Frame>
+    );
+  }
+
+  /** Every pair of colours that reads, as words on a background, with its contrast. */
+  function ColourPairs(props: WebSectionProps) {
+    const all = palette(props);
+    const pairs = all.flatMap((bg) => all.filter((fg) => fg.hex !== bg.hex).map((fg) => ({ bg, fg, ratio: contrast(bg.hex, fg.hex) })))
+      .filter((p) => p.ratio >= 3)
+      .sort((a, b) => b.ratio - a.ratio)
+      .slice(0, 9);
+    return (
+      <Frame {...props} intro={`The ${props.client.name} colours in pairs that read well together: words on a background, with how strong the contrast is.`}>
+        <div className="wb-tiles" style={{ '--cols': 3, rowGap: 'clamp(16px, 2.4cqi, 28px)' } as CSSProperties}>
+          {pairs.map(({ bg, fg, ratio }) => (
+            <div key={bg.hex + fg.hex} style={{ background: bg.hex, color: fg.hex, borderRadius: w('radius'), boxShadow: `inset 0 0 0 1px ${v('rule')}`, padding: 'clamp(18px, 2.6cqi, 32px)', minHeight: 'clamp(150px, 18cqi, 220px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12, minWidth: 0 }}>
+              <span style={{ fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: 'clamp(40px, 6cqi, 72px)', lineHeight: 1 }}>Aa</span>
+              <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, ...wText('small') }}>
+                <span>{fg.name} on {bg.name}</span>
+                <span style={{ ...wLabel }}>{ratio >= 4.5 ? 'Any text' : 'Large text'} · {ratio.toFixed(1)}:1</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </Frame>
+    );
+  }
+
+  /** Smooth blends between brand colours, for backgrounds and motion, with CSS to copy. */
+  function ColourGradients(props: WebSectionProps) {
+    const { copied, copy } = useCopy();
+    const all = palette(props);
+    const [a, b] = [all[0], all[1] ?? all[all.length - 1]];
+    const dark = all.find((c) => c.name === 'Dark') ?? all[all.length - 1];
+    const light = all.find((c) => c.name === 'Light') ?? all[0];
+    const blends = [
+      { name: `${a.name} to ${b.name}`, css: `linear-gradient(135deg, ${a.hex} 0%, ${b.hex} 100%)` },
+      { name: `${a.name} to ${dark.name}`, css: `linear-gradient(180deg, ${a.hex} 0%, ${dark.hex} 100%)` },
+      { name: `${b.name} glow`, css: `radial-gradient(120% 120% at 0% 0%, ${b.hex} 0%, ${a.hex} 55%, ${dark.hex} 100%)` },
+      { name: `Soft ${a.name}`, css: `linear-gradient(180deg, ${light.hex} 0%, ${mix(a.hex, '#FFFFFF', 0.7)} 100%)` },
+    ];
+    return (
+      <Frame {...props} intro={`Blends made only from the ${props.client.name} colours, for backgrounds, covers and motion. Click to copy the CSS.`}>
+        <div className="wb-tiles" style={{ '--cols': 2, rowGap: 'clamp(16px, 2.4cqi, 28px)' } as CSSProperties}>
+          {blends.map((g, i) => (
+            <figure key={i} style={{ margin: 0, minWidth: 0 }}>
+              <div style={{ aspectRatio: '16 / 9', background: g.css, borderRadius: w('radius'), boxShadow: `inset 0 0 0 1px ${v('rule')}` }} />
+              <figcaption style={{ marginTop: 'var(--bb-space-xs)', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ ...wHead('heading') }}>{g.name}</span>
+                <Code k="CSS" value={g.css} copied={copied} copy={copy} />
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Frame>
+    );
+  }
+
   const extra: Partial<Record<SectionType, Record<string, (p: WebSectionProps) => ReactElement>>> = {
-    colour: { stack: ColourStack, swatches: ColourSwatches },
+    colour: { stack: ColourStack, swatches: ColourSwatches, tints: ColourTints, circles: ColourCircles, pairs: ColourPairs, gradients: ColourGradients },
     logo: { backgrounds: LogoBackgrounds },
     typography: { glyphs: TypeGlyphs },
   };

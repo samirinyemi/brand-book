@@ -160,3 +160,10 @@ Branch `agent/template-2`, 16 December. Nothing is merged into `main`, so the li
 4. **Decide whether new clients should choose a template.** New clients still start in Studio, and you switch to Index on the brand book screen. The plan's flow has a "Choose template" step, which is a stage 2 job.
 5. **The names:** "Index" for the template, and the four pairings. Rename anything you like. The name is in one line near the bottom of the template file.
 6. **Merge when you're happy.** Open a pull request from `agent/template-2` into `main`. Merging puts Index on the live app.
+
+## 17 December: open a page, layouts drawn in the brand
+
+- **What changed:** in Customise, clicking a section opens it as a page in the panel, with every layout it can take drawn small in the client's brand to pick from (like Vessa's layout cards, but drawn live with the client's own colours and logo, not fixed icons). The add-a-section gallery shows each kind drawn the same way. Colour gained four layouts: Tints and shades, Circles, Pairings and Gradients (nine in all).
+- **Checked:** type check and build pass. On the test client (not yours): clicking a page opens its panel at 1440, 768 and 375; picking each new colour layout changes the page; no sideways overflow at 375 or 1024 in Studio or Index; the PDF still makes 28 pages.
+- **Not checked:** Safari, a real phone, opening the PDF in a PDF reader.
+- **Still to do:** more layouts for the other sections (only Colour has many); the Logo, Type and Applications sections are next.

@@ -87,6 +87,10 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'sheet', name: 'Sheet', hint: 'The main colour beside equal spec tiles.' },
       { id: 'stack', name: 'Stack', hint: 'One full-width band per colour, the main colour tallest.' },
       { id: 'swatches', name: 'Swatches', hint: 'Each colour as a card, like a paint chip.' },
+      { id: 'tints', name: 'Tints and shades', hint: 'Each colour from lightest tint to deepest shade, nine steps.' },
+      { id: 'circles', name: 'Circles', hint: 'Each colour as a circle, as large as its part in a layout.' },
+      { id: 'pairs', name: 'Pairings', hint: 'Colours in pairs that read: words on a background, with contrast.' },
+      { id: 'gradients', name: 'Gradients', hint: 'Blends made only from the brand colours, with CSS to copy.' },
     ],
   },
   typography: {
