@@ -1,8 +1,8 @@
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, FileDown, Eye, EyeOff, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, FileDown, Eye, EyeOff, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, Shuffle, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BookPage, LogoMark } from '../components/book';
 import { saveText, useCurrentSection, WebBook } from '../components/web';
-import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
+import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
 import { brandJson, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
@@ -190,14 +190,20 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
             </button>
           ))}
         </div>
-        {tab === 'sections' ? (
+        {tab === 'sections' ? (<>
+          <div className="dw-shuffle">
+            <button className="btn btn-secondary" onClick={() => onChange(shuffleLayouts(client, defaults))}>
+              <Shuffle size={16} strokeWidth={1.75} aria-hidden />Shuffle layouts
+            </button>
+            <span className="t-small t-muted">A fresh layout for every section. Each one is still yours to change.</span>
+          </div>
           <SectionList book={book} current={current}
             onJump={(key) => jump(key)}
             onMove={(key, by) => onChange(moveSection(client, defaults, key, by))}
             onToggle={(key, hidden) => onChange(updateSection(client, defaults, key, { hidden }))}
             onRemove={(key) => onChange(removeSection(client, defaults, key))}
             library={<SectionLibrary client={client} defaults={defaults} onPick={(type) => add(type)} />} />
-        ) : (<>
+        </>) : (<>
         <TemplateSwitch current={template} onPick={(t) => {
           // Keep the pairing when the new template has it; otherwise start on its first.
           const pairingId = t.pairings.some((p) => p.id === client.pairingId) ? client.pairingId : t.pairings[0].id;

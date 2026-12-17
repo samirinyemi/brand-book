@@ -344,3 +344,6 @@
 .fp-error { margin: 0; color: var(--error); }
 .fp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .fp-note { margin: 0; }
+
+/* Shuffle layouts, at the top of the Sections tab. */
+.dw-shuffle { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }

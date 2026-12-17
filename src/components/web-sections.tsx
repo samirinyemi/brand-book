@@ -6,7 +6,7 @@ import { inlineSvg } from '../lib/svg';
 import type { SectionType } from '../lib/sections';
 import type { WebSection, WebSectionProps, WebTokens } from '../templates/types';
 import { bookColours } from './book';
-import { Editable, FitLogo, useCopy, useEditing } from './web';
+import { Editable, FitLogo, ScaleBox, useCopy, useEditing } from './web';
 
 /**
  * The sections a designer can add to any book: a statement, principles,
@@ -42,6 +42,104 @@ const cell = (n: number, start?: number, style?: CSSProperties) => ({
   style: { '--span': n, '--start': start ?? 'auto', ...style } as CSSProperties,
 });
 const statementSize = 'clamp(30px, 5.2cqi, 76px)';
+
+/**
+ * Two more openings for any look: the logo centred on Light, or the logo
+ * alone and large on the main colour. The look's own cover stays the first.
+ */
+export function AltIntro({ client, section, sections }: WebSectionProps) {
+  const c = bookColours(client);
+  const facts = [['Sections', two(sections.length)], ['Version', '1.0'], ['Formats', 'Web and PDF']];
+  const n = client.name.length;
+  const nameSize = n > 22 ? 0.5 : n > 12 ? 0.7 : 1;
+  if (section.layout === 'logo') {
+    const onDark = client.logo.tone === 'light';
+    return (
+      <div style={{ background: onDark ? v('dark') : v('primary'), color: onDark ? v('light') : v('on-primary') }}>
+        <div className="wb-wrap" style={{ minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column', paddingTop: w('pad'), paddingBottom: w('pad') }}>
+          <div style={{ ...wLabel, display: 'flex', justifyContent: 'space-between', gap: '1em' }}>
+            <span>{client.name}</span><span>Brand guidelines</span>
+          </div>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(40px, 8cqi, 120px) 0' }}>
+            <div style={{ width: 'min(62%, 720px)', aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxHeight: '46svh' }}>
+              <FitLogo logo={client.logo} colour={onDark ? undefined : 'var(--bb-on-primary)'} />
+            </div>
+          </div>
+          <div className="wb-tiles" data-keep="" style={{ '--cols': 3, paddingTop: 'var(--bb-space-s)', borderTop: '1px solid currentColor', ...wText('small') } as CSSProperties}>
+            {facts.map(([k, val]) => <div key={k}><div style={{ opacity: 0.7 }}>{k}</div><div>{val}</div></div>)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+  // Centred, on Light.
+  const onDark = client.logo.tone === 'light';
+  return (
+    <div style={{ background: onDark ? v('dark') : v('light'), color: onDark ? v('light') : v('dark') }}>
+      <div className="wb-wrap" style={{ minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 'clamp(24px, 4cqi, 48px)', paddingTop: w('pad'), paddingBottom: w('pad') }}>
+        <div style={{ height: 'clamp(72px, 12cqi, 160px)', aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxWidth: '70%' }}>
+          <FitLogo logo={client.logo} />
+        </div>
+        <h1 style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize * 0.8})`, overflowWrap: 'break-word', maxWidth: '100%' }}>{client.name}</h1>
+        <p style={{ ...wText('lead'), margin: 0, maxWidth: '30em', color: onDark ? undefined : v('muted') }}>The {client.name} logo, colours and type, and how to use them.</p>
+        <div style={{ display: 'flex', gap: 'clamp(20px, 4cqi, 56px)', ...wText('small'), flexWrap: 'wrap', justifyContent: 'center' }}>
+          {facts.map(([k, val]) => <span key={k}><span style={{ opacity: 0.6 }}>{k} </span>{val}</span>)}
+          <span style={{ display: 'inline-flex', gap: 6 }} aria-hidden>{[...client.colours.map((k) => k.hex), c.dark].slice(0, 5).map((hex, i) => <span key={i} style={{ width: 14, height: 14, borderRadius: 7, background: hex, boxShadow: 'inset 0 0 0 1px rgba(127,127,127,0.3)' }} />)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Applications as a wall: every piece pinned up together on one surface. */
+export function ApplicationsWall({ card, post, story, caption, radius }: {
+  card: { w: number; h: number; front: ReactNode; back: ReactNode };
+  post: { size: number; node: ReactNode };
+  story: { w: number; h: number; node: ReactNode };
+  caption: (text: string) => ReactNode;
+  radius: string;
+}) {
+  return (
+    <div style={{ background: `color-mix(in srgb, ${v('dark')} 6%, ${v('light')})`, borderRadius: w('radius'), padding: 'clamp(20px, 4cqi, 56px)' }}>
+      <div className="wb-grid" style={{ alignItems: 'start', rowGap: 'clamp(20px, 3cqi, 36px)' }}>
+        <div {...cell(5)}><ScaleBox width={post.size} height={post.size} style={{ borderRadius: radius, boxShadow: '0 18px 40px rgba(0,0,0,0.14)' }}>{post.node}</ScaleBox>{caption('Post')}</div>
+        <div {...cell(3, undefined, { maxWidth: 320, width: '100%', justifySelf: 'center' })}><ScaleBox width={story.w} height={story.h} style={{ borderRadius: radius, boxShadow: '0 18px 40px rgba(0,0,0,0.14)' }}>{story.node}</ScaleBox>{caption('Story')}</div>
+        <div {...cell(4, undefined, { display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 2.4cqi, 28px)' })}>
+          <div style={{ transform: 'rotate(-2deg)' }}><ScaleBox width={card.w} height={card.h} style={{ borderRadius: radius, boxShadow: '0 14px 30px rgba(0,0,0,0.16)' }}>{card.front}</ScaleBox></div>
+          <div style={{ transform: 'rotate(1.5deg)' }}><ScaleBox width={card.w} height={card.h} style={{ borderRadius: radius, boxShadow: '0 14px 30px rgba(0,0,0,0.16)' }}>{card.back}</ScaleBox></div>
+          {caption('Business card, front and back')}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Type in use: the two fonts setting a short editorial page, so the pairing is seen working. */
+export function TypeInUse({ client, section, rule }: WebSectionProps & { rule: string }) {
+  return (
+    <div style={{ borderTop: rule, paddingTop: 'clamp(24px, 4cqi, 48px)', marginTop: 'clamp(20px, 3cqi, 36px)' }}>
+      <div className="wb-grid" style={{ rowGap: 'clamp(20px, 3cqi, 32px)' }}>
+        <span {...cell(12, undefined, { ...wLabel, color: v('primary-ink') })}>Journal · {client.name}</span>
+        <div {...cell(10)}>
+          <Editable as="h3" section={section} field="sample-head" fallback="Good things take the time they need." multiline
+            style={{ ...wHead('display'), fontSize: 'clamp(40px, 7.4cqi, 112px)', lineHeight: 1.02 }} />
+        </div>
+        <div {...cell(7)}>
+          <Editable as="p" section={section} field="sample-lead" fallback={`How ${client.name} works, and why we keep it simple.`} multiline
+            style={{ ...wText('lead'), margin: 0, color: v('muted') }} />
+        </div>
+        <div {...cell(6, undefined, { display: 'flex', flexDirection: 'column', gap: '1em' })}>
+          <Editable as="p" section={section} field="sample-body" multiline style={{ margin: 0, maxWidth: '62ch' }}
+            fallback={'Headings use the heading font, large and tight. Everything you read for longer uses the body font, at a size and spacing made for reading.\n\nKeep lines between 60 and 75 characters, and let the space between paragraphs do the work of rules and boxes.'} />
+        </div>
+        <div {...cell(5, 8)}>
+          <Editable as="p" section={section} field="sample-quote" fallback="Clear type is a kindness to the reader." multiline
+            style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.5)`, lineHeight: 1.15, margin: 0, color: v('primary-ink'), borderLeft: rule, paddingLeft: 'var(--bb-space-s)' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function extraSections(skin: Skin): Record<Extract<SectionType, 'statement' | 'principles' | 'voice' | 'misuse' | 'motion' | 'text'>, WebSection> {
   const { Frame, rule } = skin;
@@ -96,11 +194,22 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
     const items = PRINCIPLES.map(([t, b], i) => ({
       n: two(i + 1),
       title: <Editable as="h3" section={section} field={`p${i + 1}`} fallback={t} style={{ ...wHead('heading'), fontSize: section.layout === 'list' ? `calc(${w('heading-size')} * 1.6)` : undefined }} />,
-      body: <Editable as="p" section={section} field={`p${i + 1}b`} fallback={b} multiline style={{ margin: 0, color: v('muted'), maxWidth: '30em' }} />,
+      body: <Editable as="p" section={section} field={`p${i + 1}b`} fallback={b} multiline style={{ margin: 0, color: section.layout === 'numbers' ? 'inherit' : v('muted'), maxWidth: '30em' }} />,
     }));
     return (
       <Frame {...props} intro={`Three ideas behind every choice ${client.name} makes.`}>
-        {section.layout === 'list' ? (
+        {section.layout === 'numbers' ? (
+          <div className="wb-tiles" style={{ '--cols': 3 } as CSSProperties}>
+            {items.map((k) => (
+              <div key={k.n} style={{ background: v('primary'), color: v('on-primary'), borderRadius: w('radius'), padding: 'clamp(20px, 3cqi, 36px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', minHeight: 'clamp(260px, 30cqi, 420px)', minWidth: 0 }}>
+                <span style={{ ...wHead('display'), fontSize: 'clamp(64px, 11cqi, 160px)', lineHeight: 0.9 }}>{k.n}</span>
+                <div style={{ flex: 1 }} />
+                <div style={{ color: 'inherit' }}>{k.title}</div>
+                <div style={{ opacity: 0.85 }}>{k.body}</div>
+              </div>
+            ))}
+          </div>
+        ) : section.layout === 'list' ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {items.map((k) => (
               <div key={k.n} className="wb-grid" style={{ borderTop: rule, padding: 'clamp(20px, 3cqi, 36px) 0', alignItems: 'baseline' }}>
@@ -126,6 +235,7 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
   }
 
   const TRAITS = [['Clear', 'Cold'], ['Warm', 'Gushing'], ['Confident', 'Loud']];
+  const HOW = ['Use short words and say the point first.', 'Write like a person, and thank people plainly.', 'State what we know, without shouting it.'];
 
   function Voice(props: WebSectionProps) {
     const { client, section } = props;
@@ -146,7 +256,22 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
     );
     return (
       <Frame {...props} intro={`How ${client.name} sounds, in writing and out loud.`}>
-        {section.layout === 'cards' ? (
+        {section.layout === 'table' ? (
+          <div role="table" aria-label="Tone of voice">
+            <div role="row" className="wb-grid" style={{ ...wLabel, color: v('muted'), paddingBottom: 'var(--bb-space-xs)' }}>
+              <span role="columnheader" {...cell(4)}>We are</span>
+              <span role="columnheader" {...cell(4, 5)}>But not</span>
+              <span role="columnheader" {...cell(4, 9)}>So we</span>
+            </div>
+            {TRAITS.map((_, i) => (
+              <div role="row" key={i} className="wb-grid" style={{ borderTop: rule, padding: 'var(--bb-space-s) 0', alignItems: 'baseline' }}>
+                <span role="cell" {...cell(4, undefined, { ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.3)` })}>{is(i)}</span>
+                <span role="cell" {...cell(4, 5, { ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.3)`, color: v('muted'), textDecoration: 'line-through' })}>{not(i)}</span>
+                <span role="cell" {...cell(4, 9, { color: v('muted') })}><Editable section={section} field={`how${i + 1}`} fallback={HOW[i]} /></span>
+              </div>
+            ))}
+          </div>
+        ) : section.layout === 'cards' ? (
           <div className="wb-tiles" style={{ '--cols': 3 } as CSSProperties}>
             {TRAITS.map((_, i) => (
               <div key={i} style={{ border: `1px solid ${v('rule')}`, borderRadius: w('radius'), padding: 'clamp(18px, 2.6cqi, 28px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)', minHeight: 'clamp(160px, 18cqi, 220px)', justifyContent: 'space-between', minWidth: 0 }}>
@@ -225,7 +350,16 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
     );
     return (
       <Frame {...props} intro="Your own words, laid out like the rest of the guide.">
-        {section.layout === 'wide' ? (
+        {section.layout === 'quote' ? (
+          <div className="wb-grid" style={{ rowGap: 'var(--bb-space-m)' }}>
+            <div {...cell(12)}>
+              <Editable as="blockquote" section={section} field="quote" multiline fallback="“Say the one thing that matters, and leave room around it.”"
+                style={{ ...wHead('title'), fontSize: statementSize, lineHeight: 1.08, margin: 0, color: v('primary-ink') }} />
+            </div>
+            <div {...cell(5)}>{lead}</div>
+            <div {...cell(6, 7)}>{body}</div>
+          </div>
+        ) : section.layout === 'wide' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-m)' }}>{lead}{body}</div>
         ) : (
           <div className="wb-grid">

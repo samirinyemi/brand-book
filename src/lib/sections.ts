@@ -41,6 +41,11 @@ export interface SectionKind {
 export const SECTION_KINDS: Record<SectionType, SectionKind> = {
   introduction: {
     title: 'Introduction', group: 'Foundations', once: true,
+    layouts: [
+      { id: 'cover', name: 'Cover', hint: 'The look’s own cover, in the main colour.' },
+      { id: 'centred', name: 'Centred', hint: 'The logo and name centred on Light.' },
+      { id: 'logo', name: 'Logo first', hint: 'The logo alone and large, on the main colour.' },
+    ],
     blurb: 'The opening: the name, the logo and a few facts, in the main colour.',
   },
   logo: {
@@ -75,6 +80,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     layouts: [
       { id: 'specimen', name: 'Specimen', hint: 'Both fonts large, then the sizes.' },
       { id: 'scale', name: 'Scale', hint: 'The sizes first, each set in its real size.' },
+      { id: 'inuse', name: 'In use', hint: 'The fonts setting a short page, then the fonts and sizes.' },
     ],
   },
   motion: {
@@ -86,7 +92,14 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'build', name: 'Build', hint: 'The logo builds up piece by piece.' },
     ],
   },
-  applications: { title: 'Applications', group: 'Foundations', blurb: 'The brand at work: a business card and social posts.' },
+  applications: {
+    title: 'Applications', group: 'Foundations', blurb: 'The brand at work: a business card and social posts.',
+    layouts: [
+      { id: 'cards', name: 'Card first', hint: 'The business card, its notes, then the posts.' },
+      { id: 'posts', name: 'Posts first', hint: 'The social posts large, then the card.' },
+      { id: 'wall', name: 'Wall', hint: 'Every piece together on one surface, like a pinned-up wall.' },
+    ],
+  },
   statement: {
     title: 'Statement', group: 'Words',
     blurb: 'One big sentence: the promise, the mission or a line to remember.',
@@ -102,6 +115,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     layouts: [
       { id: 'columns', name: 'Columns', hint: 'Three columns side by side.' },
       { id: 'list', name: 'List', hint: 'Large numbered rows, one under the other.' },
+      { id: 'numbers', name: 'Numbers', hint: 'Three tiles in the main colour, each with a large number.' },
     ],
   },
   voice: {
@@ -110,6 +124,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     layouts: [
       { id: 'pairs', name: 'Pairs', hint: 'We are, and we are not, side by side.' },
       { id: 'cards', name: 'Cards', hint: 'Each trait on its own card.' },
+      { id: 'table', name: 'Table', hint: 'What we are, what we are not, and what we do about it.' },
     ],
   },
   text: {
@@ -118,6 +133,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     layouts: [
       { id: 'columns', name: 'Two columns', hint: 'A lead on the left, the words on the right.' },
       { id: 'wide', name: 'Wide', hint: 'One wide column of words.' },
+      { id: 'quote', name: 'Pull quote', hint: 'A large quote, then the words in two columns.' },
     ],
   },
   assets: {
@@ -209,4 +225,24 @@ export function removeSection(client: Client, defaults: SectionType[], key: stri
 /** A kind can be added unless it is one-only and already in the book. */
 export function canAdd(client: Client, defaults: SectionType[], type: SectionType) {
   return !SECTION_KINDS[type].once || !bookOf(client, defaults).some((s) => s.type === type);
+}
+
+/**
+ * A fresh set of layouts for the whole book: every section with a choice
+ * gets a different one from what it has now, and neighbours avoid sharing
+ * the same layout name, so the book keeps changing pace as you scroll.
+ */
+export function shuffleLayouts(client: Client, defaults: SectionType[], random: () => number = Math.random): Client {
+  const book = bookOf(client, defaults);
+  let previous = '';
+  const next = book.map((s) => {
+    const layouts = SECTION_KINDS[s.type].layouts;
+    if (!layouts || layouts.length < 2) return s;
+    const now = s.layout ?? layouts[0].id;
+    const options = layouts.filter((l) => l.id !== now && l.id !== previous);
+    const pick = (options.length ? options : layouts.filter((l) => l.id !== now))[Math.floor(random() * Math.max(1, options.length || layouts.length - 1))] ?? layouts[0];
+    previous = pick.id;
+    return { ...s, layout: pick.id };
+  });
+  return { ...client, book: next };
 }

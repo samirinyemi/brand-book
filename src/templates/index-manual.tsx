@@ -11,7 +11,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
-import { extraSections } from '../components/web-sections';
+import { AltIntro, ApplicationsWall, extraSections, TypeInUse } from '../components/web-sections';
 import { clearSpaceBox, colourShares, Editable, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { Client } from '../lib/client';
 import type { PageDef, PageProps, Pairing, Template, TemplateTokens, WebSectionProps, WebTokens } from './types';
@@ -1149,13 +1149,13 @@ function WebType(props: WebSectionProps) {
   );
   return (
     <WebShell {...props} intro={`${pairing.heading.name} gives ${client.name} its voice in headings and big numbers. ${pairing.body.name} keeps longer text easy to read.`}>
-      {section.layout === 'scale' ? <>{sizes}<WebSub title="Typefaces">The two fonts behind every size above.</WebSub>{specimens}</> : <>{specimens}{sizes}</>}
+      {section.layout === 'scale' ? <>{sizes}<WebSub title="Typefaces">The two fonts behind every size above.</WebSub>{specimens}</> : section.layout === 'inuse' ? <><TypeInUse {...props} rule={`1px solid ${v('rule')}`} />{specimens}{sizes}</> : <>{specimens}{sizes}</>}
     </WebShell>
   );
 }
 
 function WebApplications(props: WebSectionProps) {
-  const { client, pairing } = props;
+  const { client, pairing, section } = props;
   const k = tokens.card;
   const { w: cw, h: ch, front, back } = cardSides(client);
   const { square, story } = postFrames(client);
@@ -1163,6 +1163,32 @@ function WebApplications(props: WebSectionProps) {
   const caption = (text: string) => <span style={{ ...wLabel, display: 'block', marginTop: 'var(--bb-space-xs)' }}>{text}</span>;
   return (
     <WebShell {...props} intro={`The brand at work. Each piece uses only the logo, colours and type in this guide.`}>
+      {section.layout === 'wall' ? (
+        <ApplicationsWall card={{ w: cw, h: ch, front, back }} post={{ size: p.square, node: square }} story={{ w: p.storyWidth, h: p.storyHeight, node: story }} caption={caption} radius={'0px'} />
+      ) : section.layout === 'posts' ? (
+        <>
+      <WebSub title="Social posts">A square post and a story. The logo sits under a heavy rule at the top, and the headline is set large in {pairing.heading.name}.</WebSub>
+      <div style={{ display: 'flex', gap: w('gutter'), alignItems: 'flex-start', marginTop: 'var(--bb-space-m)' }}>
+        <div style={{ flex: '1 1 0', minWidth: 0 }}><ScaleBox width={p.square} height={p.square} style={{ boxShadow: `inset 0 0 0 1px ${v('rule')}` }}>{square}</ScaleBox>{caption(`C · Post ${p.square} × ${p.square}`)}</div>
+        <div style={{ flex: `${p.storyWidth / p.storyHeight} 1 0`, minWidth: 0 }}><ScaleBox width={p.storyWidth} height={p.storyHeight}>{story}</ScaleBox>{caption('D · Story 9:16')}</div>
+      </div>
+          <div style={{ height: 'clamp(24px, 4cqi, 48px)' }} />
+      <div style={{ borderTop: heavy, paddingTop: 'var(--bb-space-xs)' }}>
+        <h3 style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.5)` }}>Business card</h3>
+        <p style={{ margin: 'var(--bb-space-xs) 0 var(--bb-space-m)', color: v('muted'), maxWidth: '36em' }}>{k.widthMm} × {k.heightMm} mm, shown larger here. Dark on the front with a strip of {client.colours[0]?.name ?? 'Primary'}; the details sit on the back.</p>
+      </div>
+      <div className="wb-tiles" style={{ '--cols': 2 } as CSSProperties}>
+        <div><ScaleBox width={cw} height={ch}>{front}</ScaleBox>{caption('A · Front')}</div>
+        <div><ScaleBox width={cw} height={ch} style={{ boxShadow: `inset 0 0 0 1px ${v('rule')}` }}>{back}</ScaleBox>{caption('B · Back')}</div>
+      </div>
+      <div className="wb-tiles" style={{ '--cols': 3, marginTop: 'var(--bb-space-m)' } as CSSProperties}>
+        <WebFact title="Size">{k.widthMm} × {k.heightMm} mm, with 3 mm extra on each side for trimming.</WebFact>
+        <WebFact title="Type">{pairing.heading.name} for the name, {pairing.body.name} for everything else.</WebFact>
+        <WebFact title="Logo">One colour in Light on the front; {client.logo.tone === 'light' ? 'Dark' : 'full colour'} on the back.</WebFact>
+      </div>
+        </>
+      ) : (
+        <>
       <div style={{ borderTop: heavy, paddingTop: 'var(--bb-space-xs)' }}>
         <h3 style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.5)` }}>Business card</h3>
         <p style={{ margin: 'var(--bb-space-xs) 0 var(--bb-space-m)', color: v('muted'), maxWidth: '36em' }}>{k.widthMm} × {k.heightMm} mm, shown larger here. Dark on the front with a strip of {client.colours[0]?.name ?? 'Primary'}; the details sit on the back.</p>
@@ -1181,6 +1207,8 @@ function WebApplications(props: WebSectionProps) {
         <div style={{ flex: '1 1 0', minWidth: 0 }}><ScaleBox width={p.square} height={p.square} style={{ boxShadow: `inset 0 0 0 1px ${v('rule')}` }}>{square}</ScaleBox>{caption(`C · Post ${p.square} × ${p.square}`)}</div>
         <div style={{ flex: `${p.storyWidth / p.storyHeight} 1 0`, minWidth: 0 }}><ScaleBox width={p.storyWidth} height={p.storyHeight}>{story}</ScaleBox>{caption('D · Story 9:16')}</div>
       </div>
+        </>
+      )}
     </WebShell>
   );
 }
@@ -1232,7 +1260,7 @@ export const indexManual: Template = {
   web: {
     tokens: webTokens,
     sections: {
-      introduction: WebIntro,
+      introduction: (p: WebSectionProps) => (p.section.layout === 'centred' || p.section.layout === 'logo' ? <AltIntro {...p} /> : <WebIntro {...p} />),
       logo: WebLogo,
       colour: WebColour,
       typography: WebType,
