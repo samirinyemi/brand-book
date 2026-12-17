@@ -842,7 +842,7 @@ function WebIntro({ client, sections, jump }: WebSectionProps) {
       </div>
       <div {...cell(4, undefined, { background: p.onDark ? v('dark') : v('light'), color: p.onDark ? v('light') : v('dark'), padding: w('pad'), display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 'clamp(32px, 6cqi, 64px)', boxShadow: p.onDark ? 'none' : `inset 0 0 0 1px ${v('rule')}` })}>
         <div style={{ height: 'clamp(48px, 8cqi, 96px)', aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxWidth: '100%' }}>
-          <FitLogo logo={client.logo} style={{ objectPosition: 'left center' }} />
+          <FitLogo logo={client.logo} style={{ objectPosition: 'left center' }} move="logo" />
         </div>
         <nav aria-label="Contents" style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ ...wLabel, paddingBottom: 'var(--bb-space-s)', borderBottom: '2px solid currentColor' }}>Contents · {sections.length} sections</span>
@@ -891,7 +891,7 @@ function WebLogo(props: WebSectionProps) {
       ) : section.layout === 'stage' ? (
         <>
           <div style={{ ...panel, aspectRatio: '21 / 9', background: p.bg, borderTop: heavy }}>
-            <div style={{ width: '44%', height: '40%' }}><FitLogo logo={client.logo} /></div>
+            <div style={{ width: '44%', height: '40%' }}><FitLogo logo={client.logo} move="logo" /></div>
             {tag({ right: 'var(--bb-space-s)', bottom: 'var(--bb-space-s)' }, p.ink, client.logo.fileName, true)}
           </div>
           <div style={{ display: 'flex', borderTop: heavy, borderBottom: heavy }}>
@@ -906,7 +906,7 @@ function WebLogo(props: WebSectionProps) {
       ) : (
         <>
       <div style={{ ...panel, aspectRatio: '16 / 8', background: p.bg }}>
-        <div style={{ width: '50%', height: '42%' }}><FitLogo logo={client.logo} /></div>
+        <div style={{ width: '50%', height: '42%' }}><FitLogo logo={client.logo} move="logo" /></div>
         {tag({ left: 'var(--bb-space-s)', top: 'var(--bb-space-s)' }, p.ink, 'A · Full colour')}
         {tag({ right: 'var(--bb-space-s)', bottom: 'var(--bb-space-s)' }, p.ink, client.logo.fileName, true)}
       </div>

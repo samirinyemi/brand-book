@@ -747,7 +747,7 @@ function WebIntro({ client, sections }: WebSectionProps) {
         <div className="wb-wrap" style={{ minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column', paddingTop: w('pad'), paddingBottom: w('pad') }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: w('gutter') }}>
             <div style={{ height: logoH, aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxWidth: '50%' }}>
-              <FitLogo logo={client.logo} colour="var(--bb-on-primary)" />
+              <FitLogo logo={client.logo} colour="var(--bb-on-primary)" move="logo" />
             </div>
             <span style={wLabel}>Brand guidelines</span>
           </div>
@@ -814,7 +814,7 @@ function WebLogo(props: WebSectionProps) {
       ) : section.layout === 'stage' ? (
         <>
           <div style={{ ...tile, marginTop: 'clamp(28px, 5cqi, 56px)', aspectRatio: '21 / 9', background: p.bg }}>
-            <div style={{ width: '46%', height: '40%' }}><FitLogo logo={client.logo} /></div>
+            <div style={{ width: '46%', height: '40%' }}><FitLogo logo={client.logo} move="logo" /></div>
             {corner({ left: 'var(--bb-space-m)', bottom: 'var(--bb-space-m)' }, p.ink, client.logo.fileName, true)}
           </div>
           <div className="wb-tiles" style={{ '--cols': 3, marginTop: w('gutter') } as CSSProperties}>
@@ -829,7 +829,7 @@ function WebLogo(props: WebSectionProps) {
       ) : (
         <div className="wb-grid" style={{ marginTop: 'clamp(28px, 5cqi, 56px)' }}>
           <div {...cell(8, undefined, { ...tile, aspectRatio: '16 / 10', background: p.bg })}>
-            <div style={{ width: '56%', height: '44%' }}><FitLogo logo={client.logo} /></div>
+            <div style={{ width: '56%', height: '44%' }}><FitLogo logo={client.logo} move="logo" /></div>
             {corner({ left: 'var(--bb-space-m)', top: 'var(--bb-space-m)' }, p.ink, 'Full colour')}
             {corner({ left: 'var(--bb-space-m)', bottom: 'var(--bb-space-m)' }, p.ink, client.logo.fileName, true)}
           </div>

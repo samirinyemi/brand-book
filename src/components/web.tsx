@@ -1,4 +1,6 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Minus, Move, Plus, RotateCcw } from 'lucide-react';
 import type { Client, Logo } from '../lib/client';
 import { visibleSections, type ResolvedSection, type SectionType } from '../lib/sections';
 import { svgDataUrl } from '../lib/svg';
@@ -58,13 +60,16 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
         return (
           <section key={section.key} id={sectionDomId(section.key)} className="wb-section" data-section={section.key}>
             {tools?.(section, i, book.length)}
-            <EditContext.Provider value={edit ? { editing: true, save: (field, value) => edit(section.key, field, value) } : null}>
-              <Section client={client} pairing={pairing} number={i + 1} section={section} sections={sections} jump={onJump} assets={assets} />
-            </EditContext.Provider>
+            <MoveProvider text={section.text}>
+              <EditContext.Provider value={edit ? { editing: true, save: (field, value) => edit(section.key, field, value) } : null}>
+                <Section client={client} pairing={pairing} number={i + 1} section={section} sections={sections} jump={onJump} assets={assets} />
+              </EditContext.Provider>
+            </MoveProvider>
             {insert && i < book.length - 1 && insert(section)}
           </section>
         );
       })}
+      {edit && <MoveLayer save={edit} />}
     </div>
   );
 }
@@ -139,7 +144,9 @@ export function WebSectionPage({ template, client, pairing, section, number, tot
       fontSize: 'var(--bw-body-size)', lineHeight: 'var(--bw-body-line)', fontKerning: 'normal',
     }}>
       <div ref={inner} style={{ width, paddingBottom: 48, transform: `scale(${scale})`, transformOrigin: 'top center' }}>
-        <Section client={client} pairing={pairing} number={number} section={section} sections={pages} jump={() => undefined} assets={[]} />
+        <MoveProvider text={section.text}>
+          <Section client={client} pairing={pairing} number={number} section={section} sections={pages} jump={() => undefined} assets={[]} />
+        </MoveProvider>
       </div>
     </div>
   );
@@ -202,12 +209,14 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
  * The logo filling its box without stretching. With a colour, every shape is
  * painted in that one colour (for the logo on a coloured background).
  */
-export function FitLogo({ logo, colour, style }: { logo: Logo; colour?: string; style?: CSSProperties }) {
+export function FitLogo({ logo, colour, style, move }: { logo: Logo; colour?: string; style?: CSSProperties; move?: string }) {
   const url = svgDataUrl(logo.svg);
-  const box: CSSProperties = { display: 'block', width: '100%', height: '100%', ...style };
-  if (!colour) return <img src={url} alt="" style={{ ...box, objectFit: 'contain' }} />;
+  const moved = useMoveStyle(move);
+  const box: CSSProperties = { display: 'block', width: '100%', height: '100%', ...style, ...moved };
+  const tag = move ? { 'data-move': move } : {};
+  if (!colour) return <img src={url} alt="" style={{ ...box, objectFit: 'contain' }} {...tag} />;
   return (
-    <div aria-hidden="true" style={{
+    <div aria-hidden="true" {...tag} style={{
       ...box, background: colour,
       WebkitMaskImage: `url("${url}")`, maskImage: `url("${url}")`,
       WebkitMaskSize: 'contain', maskSize: 'contain',
@@ -353,6 +362,35 @@ export function colourShares(client: Client, pr: TemplateTokens['proportions']) 
 }
 
 /** While customising: saves a field of the section being drawn. Null when reading. */
+// --- Moving and resizing things on the page ------------------------------------
+
+/**
+ * Where the designer has moved or resized things in a section. Kept with the
+ * section's words as "move:<id>" = "x,y,scale", where x and y are in cqi (a
+ * hundredth of the book's width), so a moved thing keeps its place at every
+ * screen size and in the PDF.
+ */
+const MoveContext = createContext<Record<string, string> | undefined>(undefined);
+
+export function MoveProvider({ text, children }: { text?: Record<string, string>; children: ReactNode }) {
+  return <MoveContext.Provider value={text}>{children}</MoveContext.Provider>;
+}
+
+export function parseMove(raw?: string): { x: number; y: number; s: number } | null {
+  if (!raw) return null;
+  const [x, y, sc] = raw.split(',').map(Number);
+  if (![x, y, sc].every(Number.isFinite)) return null;
+  return { x, y, s: sc };
+}
+
+/** The style that puts a moved thing where the designer left it. */
+export function useMoveStyle(id: string | undefined, origin = 'center'): CSSProperties | undefined {
+  const text = useContext(MoveContext);
+  const m = id ? parseMove(text?.[`move:${id}`]) : null;
+  if (!m || (m.x === 0 && m.y === 0 && m.s === 1)) return undefined;
+  return { transform: `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`, transformOrigin: origin, position: 'relative', zIndex: 1 };
+}
+
 export function useEditing() { return useContext(EditContext); }
 
 const EditContext = createContext<{ editing: boolean; save: (field: string, value: string) => void } | null>(null);
@@ -369,11 +407,17 @@ export function Editable({ section, field, fallback, as = 'span', style, multili
 }) {
   const ctx = useContext(EditContext);
   const value = field === 'title' ? section.title : section.text?.[field] ?? fallback;
-  if (!ctx) return createElement(as, { style, className }, value);
+  // Words grow from the side they line up on; centred words from the middle.
+  const align = style?.textAlign;
+  const moved = useMoveStyle(field, align === 'center' ? 'center' : align === 'right' || align === 'end' ? 'right center' : 'left center');
+  // A moved line of words needs a box of its own to move.
+  const placed = moved ? { ...style, ...moved, display: as === 'span' ? 'inline-block' : style?.display } : style;
+  if (!ctx) return createElement(as, { style: placed, className, 'data-move': field }, value);
   return createElement(as, {
     // Remount when the saved words change, so the browser's own editing never fights React.
     key: value,
-    style: { ...style, whiteSpace: multiline ? 'pre-wrap' : undefined },
+    'data-move': field,
+    style: { ...placed, whiteSpace: multiline ? 'pre-wrap' : undefined },
     className: `wb-edit${className ? ` ${className}` : ''}`,
     contentEditable: 'plaintext-only',
     suppressContentEditableWarning: true,
@@ -391,4 +435,91 @@ export function Editable({ section, field, fallback, as = 'span', style, multili
       if (next !== value) ctx.save(field, next);
     },
   }, value);
+}
+
+/**
+ * While customising: click anything that can move (a line of words or a
+ * logo) to put a frame round it. Drag the frame's grip to move it, drag its
+ * corner or use − and + to resize it, and Reset to put it back.
+ */
+function MoveLayer({ save }: { save: (key: string, field: string, value: string) => void }) {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [, redraw] = useState(0);
+  const drag = useRef<{ kind: 'move' | 'size'; x0: number; y0: number; start: { x: number; y: number; s: number }; width: number; size: number } | null>(null);
+
+  // Pick what was clicked; a click anywhere else lets it go.
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest('.mv')) return;
+      const hit = el.closest<HTMLElement>('.wb [data-move]');
+      setTarget(hit && hit.closest('[data-section]') ? hit : null);
+    };
+    document.addEventListener('pointerdown', down, true);
+    return () => document.removeEventListener('pointerdown', down, true);
+  }, []);
+
+  // Follow the target as the page scrolls or changes.
+  useEffect(() => {
+    if (!target) return;
+    let raf = 0;
+    const tick = () => { redraw((n) => n + 1); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+
+  if (!target || !target.isConnected) return null;
+  const id = target.dataset.move!;
+  const key = target.closest<HTMLElement>('[data-section]')!.dataset.section!;
+  const book = target.closest<HTMLElement>('.wb')!;
+  const now = () => {
+    const m = /translate\(([-\d.]+)cqi, ([-\d.]+)cqi\) scale\(([-\d.]+)\)/.exec(target.style.transform);
+    return m ? { x: +m[1], y: +m[2], s: +m[3] } : { x: 0, y: 0, s: 1 };
+  };
+  const apply = (m: { x: number; y: number; s: number }) => {
+    target.style.transform = `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`;
+    if (!target.style.transformOrigin) {
+      const a = getComputedStyle(target).textAlign;
+      target.style.transformOrigin = target.dataset.move === 'logo' || a === 'center' ? 'center' : a === 'right' || a === 'end' ? 'right center' : 'left center';
+    }
+    target.style.position = 'relative';
+    target.style.zIndex = '1';
+    if (getComputedStyle(target).display === 'inline') target.style.display = 'inline-block';
+  };
+  const commit = (m: { x: number; y: number; s: number }) => {
+    const r = (n: number, d = 2) => Number(n.toFixed(d));
+    save(key, `move:${id}`, `${r(m.x)},${r(m.y)},${r(m.s, 3)}`);
+  };
+  const start = (kind: 'move' | 'size') => (e: React.PointerEvent) => {
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const box = target.getBoundingClientRect();
+    drag.current = { kind, x0: e.clientX, y0: e.clientY, start: now(), width: book.getBoundingClientRect().width, size: Math.max(box.width, box.height) };
+  };
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x0;
+    const dy = e.clientY - d.y0;
+    if (d.kind === 'move') apply({ ...d.start, x: d.start.x + (dx / d.width) * 100, y: d.start.y + (dy / d.width) * 100 });
+    else apply({ ...d.start, s: Math.min(4, Math.max(0.25, d.start.s * (1 + (dx + dy) / 2 / Math.max(40, d.size)))) });
+  };
+  const end = () => { if (drag.current) { drag.current = null; commit(now()); } };
+  const step = (by: number) => { const m = now(); const next = { ...m, s: Math.min(4, Math.max(0.25, Number((m.s * by).toFixed(3)))) }; apply(next); commit(next); };
+  const reset = () => { target.style.transform = ''; commit({ x: 0, y: 0, s: 1 }); };
+
+  const r = target.getBoundingClientRect();
+  const moved = target.style.transform !== '';
+  return createPortal(
+    <div className="mv" style={{ position: 'fixed', left: r.left - 6, top: r.top - 6, width: r.width + 12, height: r.height + 12 }}>
+      <div className="mv-bar" style={{ top: r.top > 120 ? -40 : 'calc(100% + 6px)' }}>
+        <button className="mv-grip" onPointerDown={start('move')} onPointerMove={move} onPointerUp={end} aria-label="Drag to move" title="Drag to move"><Move size={14} strokeWidth={2} aria-hidden /></button>
+        <button onClick={() => step(1 / 1.1)} aria-label="Smaller" title="Smaller"><Minus size={14} strokeWidth={2} aria-hidden /></button>
+        <button onClick={() => step(1.1)} aria-label="Larger" title="Larger"><Plus size={14} strokeWidth={2} aria-hidden /></button>
+        <button onClick={reset} disabled={!moved} aria-label="Put back" title="Put back"><RotateCcw size={14} strokeWidth={2} aria-hidden /></button>
+      </div>
+      <span className="mv-size" onPointerDown={start('size')} onPointerMove={move} onPointerUp={end} role="button" aria-label="Drag to resize" title="Drag to resize" />
+    </div>,
+    document.body,
+  );
 }

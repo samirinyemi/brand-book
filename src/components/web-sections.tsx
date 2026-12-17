@@ -62,7 +62,7 @@ export function AltIntro({ client, section, sections }: WebSectionProps) {
           </div>
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(40px, 8cqi, 120px) 0' }}>
             <div style={{ width: 'min(62%, 720px)', aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxHeight: '46svh' }}>
-              <FitLogo logo={client.logo} colour={onDark ? undefined : 'var(--bb-on-primary)'} />
+              <FitLogo logo={client.logo} colour={onDark ? undefined : 'var(--bb-on-primary)'} move="logo" />
             </div>
           </div>
           <div className="wb-tiles" data-keep="" style={{ '--cols': 3, paddingTop: 'var(--bb-space-s)', borderTop: '1px solid currentColor', ...wText('small') } as CSSProperties}>
@@ -78,7 +78,7 @@ export function AltIntro({ client, section, sections }: WebSectionProps) {
     <div style={{ background: onDark ? v('dark') : v('light'), color: onDark ? v('light') : v('dark') }}>
       <div className="wb-wrap" style={{ minHeight: 'max(560px, 100svh)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 'clamp(24px, 4cqi, 48px)', paddingTop: w('pad'), paddingBottom: w('pad') }}>
         <div style={{ height: 'clamp(72px, 12cqi, 160px)', aspectRatio: `${client.logo.width} / ${client.logo.height}`, maxWidth: '70%' }}>
-          <FitLogo logo={client.logo} />
+          <FitLogo logo={client.logo} move="logo" />
         </div>
         <h1 style={{ ...wHead('display'), fontSize: `calc(${w('display-size')} * ${nameSize * 0.8})`, overflowWrap: 'break-word', maxWidth: '100%' }}>{client.name}</h1>
         <p style={{ ...wText('lead'), margin: 0, maxWidth: '30em', color: onDark ? undefined : v('muted') }}>The {client.name} logo, colours and type, and how to use them.</p>

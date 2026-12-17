@@ -31,6 +31,8 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
     - **Stationery:** a letterhead, an envelope and a compliments slip. Click the address to change it.
     - **Digital:** a website, an email signature and profile pictures. Click the headline to change it.
 
+11. **Moving and resizing on the page.** In Customise, click any words you can type into (titles, intro lines, statements, principles, voice and so on), or the main logo on the opening and Logo sections. A frame appears with a grip to drag, a corner to resize, − and + buttons, and Put back. Moves hold at every screen size and on the PDF pages drawn from the web book. They don't reach a look's own A4 pages (the cover, logo, colour, type and applications pages) yet.
+
 ## Checks I ran
 
 - Type check and build pass after every change.

@@ -4,7 +4,7 @@
  * lay things out, following the width of the book, not the window.
  */
 .wb { container-type: inline-size; min-height: 100%; }
-.wb-section { scroll-margin-top: var(--wb-scroll-margin, 0px); }
+.wb-section { scroll-margin-top: var(--wb-scroll-margin, 0px); overflow-x: clip; }
 
 /* Content held to the template's widest line, with its side space. */
 .wb-wrap { width: 100%; max-width: calc(var(--bw-max) + 2 * var(--bw-pad)); margin: 0 auto; padding: 0 var(--bw-pad); }
@@ -80,3 +80,15 @@
 
 /* On a PDF page, nothing that only works on screen. */
 .wb-print .wb-replay, .wb-print .wb-presets, .wb-print .wb-screen-only { display: none; }
+
+/* Moving and resizing while customising: a frame round the picked thing. */
+.mv { z-index: 60; border: 2px solid #D4F25C; border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 1px rgba(24,24,27,0.5); }
+.mv-bar { position: absolute; left: -2px; display: flex; gap: 2px; padding: 3px; background: #18181B; border-radius: 999px; pointer-events: auto; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+.mv-bar button { width: 28px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.mv-bar button:hover { background: rgba(255,255,255,0.14); }
+.mv-bar button:disabled { opacity: 0.35; cursor: default; }
+.mv-bar button:focus-visible { outline: 2px solid #D4F25C; outline-offset: 1px; }
+.mv-grip { cursor: grab !important; touch-action: none; }
+.mv-grip:active { cursor: grabbing !important; }
+.mv-size { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 3px; background: #D4F25C; border: 2px solid #18181B; cursor: nwse-resize; pointer-events: auto; touch-action: none; }
+.wb-print [data-move] { outline: none; }
