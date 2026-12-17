@@ -77,3 +77,6 @@
 .wb-presets button { border: 0; background: none; color: #A1A1A6; padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; }
 .wb-presets button:hover { color: #FFFFFF; }
 .wb-presets button.is-on { background: #FFFFFF; color: #18181B; }
+
+/* On a PDF page, nothing that only works on screen. */
+.wb-print .wb-replay, .wb-print .wb-presets, .wb-print .wb-screen-only { display: none; }

@@ -1,8 +1,8 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react';
 import type { Client, Logo } from '../lib/client';
-import { visibleSections, type ResolvedSection } from '../lib/sections';
+import { visibleSections, type ResolvedSection, type SectionType } from '../lib/sections';
 import { svgDataUrl } from '../lib/svg';
-import type { Pairing, Template, TemplateTokens, WebAsset } from '../templates/types';
+import type { PageDef, Pairing, Template, TemplateTokens, WebAsset } from '../templates/types';
 import { bookVars } from './book';
 
 /**
@@ -65,6 +65,82 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
           </section>
         );
       })}
+    </div>
+  );
+}
+
+// --- The PDF follows the book ---------------------------------------------------
+
+/** The look's own A4 pages for each section it draws in print. */
+const PRINT_PAGES: Partial<Record<SectionType, string[]>> = {
+  introduction: ['cover'],
+  logo: ['logo', 'construction', 'clear-space'],
+  misuse: ['misuse'],
+  colour: ['colours', 'colour-use'],
+  typography: ['typography', 'type-sizes'],
+  applications: ['business-card', 'social'],
+};
+
+export interface PrintPage { key: string; title: string; section?: string; def?: PageDef; web?: ResolvedSection }
+
+/**
+ * The PDF's pages, in the book's order: the look's own A4 pages for the
+ * sections it has them for, and every other section (a statement, principles,
+ * your own words) drawn on an A4 page in the same look. Hidden sections, and
+ * the Assets list, stay out. The cover always comes first.
+ */
+export function printPages(template: Template, client: Client): PrintPage[] {
+  const out: PrintPage[] = [];
+  const used = new Set<string>();
+  const page = (id: string, key: string) => {
+    const def = template.pages.find((p) => p.id === id);
+    if (!def || used.has(id)) return;
+    used.add(id);
+    out.push({ key, title: def.title, section: def.section, def });
+  };
+  page('cover', 'cover');
+  for (const s of visibleSections(client, template.web.book)) {
+    if (s.type === 'assets') continue;
+    const ids = PRINT_PAGES[s.type];
+    if (ids) ids.forEach((id) => page(id, `${s.key}:${id}`));
+    else out.push({ key: s.key, title: s.title, section: s.title, web: s });
+  }
+  return out;
+}
+
+/**
+ * A web section on an A4 page, for the PDF. It is laid out at the page's
+ * width, as on a wide screen, and scaled down if it runs taller than the page.
+ */
+export function WebSectionPage({ template, client, pairing, section, number, total }: {
+  template: Template; client: Client; pairing: Pairing; section: ResolvedSection; number: number; total: number;
+}) {
+  const { width, height } = template.tokens.page;
+  const inner = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, height / Math.max(1, el.scrollHeight)));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [height]);
+  const Section = template.web.sections[section.type];
+  // The page's own number and the book's page count, for the section's running head.
+  const pages = Array.from({ length: total }, (_, i) => ({ id: `page-${i + 1}`, title: '' }));
+  return (
+    <div className={`bb-page wb wb-print wb-${template.id}`} style={{
+      ...webVars(template, client, pairing),
+      width, height, overflow: 'hidden', position: 'relative',
+      background: 'var(--bb-light)', color: 'var(--bb-dark)',
+      fontFamily: 'var(--bb-body)', fontWeight: 'var(--bb-body-weight)' as unknown as number,
+      fontSize: 'var(--bw-body-size)', lineHeight: 'var(--bw-body-line)', fontKerning: 'normal',
+    }}>
+      <div ref={inner} style={{ width, paddingBottom: 48, transform: `scale(${scale})`, transformOrigin: 'top center' }}>
+        <Section client={client} pairing={pairing} number={number} section={section} sections={pages} jump={() => undefined} assets={[]} />
+      </div>
     </div>
   );
 }

@@ -130,7 +130,8 @@ const heavy = `2px solid ${v('dark')}`;
 const hair = `1px solid ${v('rule')}`;
 
 /** The book's sections, each with the number of its first page, from the page list. */
-function sections(): { name: string; first: number }[] {
+function sections(contents?: { name: string; first: number }[]): { name: string; first: number }[] {
+  if (contents?.length) return contents;
   const out: { name: string; first: number }[] = [];
   pageList.forEach((p, i) => {
     if (p.section && !out.some((s) => s.name === p.section)) out.push({ name: p.section, first: i + 1 });
@@ -139,7 +140,7 @@ function sections(): { name: string; first: number }[] {
 }
 
 /** The frame every inside page shares: a top bar, the index column on the left, the content on the right. */
-function Shell({ number, total, title, intro, client, section, children }: PageProps & {
+function Shell({ number, total, title, intro, client, section, contents, children }: PageProps & {
   title: string; intro: ReactNode; children: ReactNode;
 }) {
   // A long single word shrinks to fit the index column rather than break.
@@ -160,7 +161,7 @@ function Shell({ number, total, title, intro, client, section, children }: PageP
             <p style={{ margin: 0, color: v('muted'), maxWidth: v('measure') }}>{intro}</p>
           </div>
           <nav style={{ display: 'flex', flexDirection: 'column' }}>
-            {sections().map((s) => {
+            {sections(contents).map((s) => {
               const on = s.name === section;
               return (
                 <div key={s.name} style={{ ...label, display: 'flex', alignItems: 'center', gap: v('space-xs'), borderTop: on ? heavy : hair, padding: `${tokens.space.xs}px 0`, color: on ? v('dark') : v('muted') }}>
@@ -212,7 +213,7 @@ function monthYear(): string {
 // ---------------------------------------------------------------------------
 // Pages
 
-function Cover({ client, total }: PageProps) {
+function Cover({ client, total, contents }: PageProps) {
   const p = logoPanel(client);
   const n = client.name.length;
   const nameSize = n > 24 ? 0.36 : n > 14 ? 0.5 : n > 8 ? 0.7 : 1;
@@ -236,7 +237,7 @@ function Cover({ client, total }: PageProps) {
         <LogoMark logo={client.logo} {...fitLogo(client.logo, Math.min(tokens.logo.cover.width, span(4) - tokens.gutter), tokens.logo.cover.height)} />
         <nav style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ ...label, paddingBottom: v('space-s'), borderBottom: '2px solid currentColor' }}>Contents · {total} pages</span>
-          {sections().map((s) => (
+          {sections(contents).map((s) => (
             <div key={s.name} style={{ display: 'flex', justifyContent: 'space-between', padding: `${tokens.space.xs}px 0`, borderBottom: `1px solid ${p.onDark ? v('rule-on-dark') : v('rule')}` }}>
               <span>{s.name}</span>
               <span>{two(s.first)}</span>

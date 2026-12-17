@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, FileDown, Eye, EyeOff, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, Shuffle, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BookPage, LogoMark } from '../components/book';
-import { saveText, useCurrentSection, WebBook } from '../components/web';
+import { printPages, saveText, useCurrentSection, WebBook, WebSectionPage } from '../components/web';
 import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
 import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
@@ -27,7 +27,12 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   const basePairing = template.pairings.find((p) => p.id === client.pairingId) ?? template.pairings[0];
   const pairing = resolvePairing(basePairing, client.fonts);
   useClientFonts(client);
-  const pages = template.pages;
+  const pages = printPages(template, client);
+  // The PDF's parts, each with its first page, for the contents in print.
+  const contents = pages.reduce<{ name: string; first: number }[]>((acc, p, i) => {
+    if (p.section && !acc.some((k) => k.name === p.section)) acc.push({ name: p.section, first: i + 1 });
+    return acc;
+  }, []);
   const visible = visibleSections(client, template.web.book);
   const sections = visible.map((s) => ({ id: s.key, title: s.title }));
   const [open, setOpen] = useState(false);
@@ -226,10 +231,14 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
       {download.busy && (
         <div className="bb-export" ref={download.ref} aria-hidden>
           {pages.map((p, i) => (
-            <div key={p.id} data-export-page>
-              <BookPage template={template} client={client} pairing={pairing}>
-                <p.Page client={client} pairing={pairing} number={i + 1} total={pages.length} section={p.section} />
-              </BookPage>
+            <div key={p.key} data-export-page>
+              {p.def ? (
+                <BookPage template={template} client={client} pairing={pairing}>
+                  <p.def.Page client={client} pairing={pairing} number={i + 1} total={pages.length} section={p.section} contents={contents} />
+                </BookPage>
+              ) : p.web ? (
+                <WebSectionPage template={template} client={client} pairing={pairing} section={p.web} number={i + 1} total={pages.length} />
+              ) : null}
             </div>
           ))}
         </div>

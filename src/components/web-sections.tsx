@@ -423,7 +423,7 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
               </div>
             ))}
           </div>
-          <button className="wb-copy" onClick={() => copy(motionCss(style), 'css')}
+          <button className="wb-copy wb-screen-only" onClick={() => copy(motionCss(style), 'css')}
             style={{ ...wText('small'), display: 'inline-flex', alignItems: 'center', gap: '0.5em', border: `1px solid ${v('rule')}`, borderRadius: 999, padding: '10px 16px', background: 'none', color: 'inherit', font: 'inherit', cursor: 'copy' }}>
             <Copy size={14} strokeWidth={1.75} aria-hidden />{copied === 'css' ? 'Copied' : 'Copy as CSS'}
           </button>

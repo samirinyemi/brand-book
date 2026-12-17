@@ -49,6 +49,8 @@ export interface PageProps {
   total: number;
   /** The part of the book the page belongs to, from the page list. */
   section?: string;
+  /** The PDF's parts in order, each with its first page, when the book's sections set them. */
+  contents?: { name: string; first: number }[];
 }
 
 export interface PageDef {
