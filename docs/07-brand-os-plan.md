@@ -306,7 +306,7 @@ Built tonight: Showcase and Photography, uploads, more layouts, per-section shuf
 - **Physical:** packaging, signage, merchandise and uniforms, each a section that takes uploads.
 - **Moodboard canvas:** a free board where pictures can be dragged and sized, not just a grid.
 - **More motion in use:** accordion, tabs, modal and page transition, beside the four loops we have.
-- **Assets, grouped:** Logo files, Typefaces (with "Get it from Google Fonts" links), Colours (ASE swatches for Adobe, JSON, CSS), Imagery (with sizes), then Download everything.
+- ~~**Assets, grouped**~~: built on 18 December (logo files, typefaces with Google Fonts links, CSS, ASE and JSON colours, imagery with sizes, Download everything).
 - **Sound:** a sonic logo or a short sound, for brands that have one.
 - **People and history:** who owns the brand and how to reach them, and a changelog of what changed and when.
 

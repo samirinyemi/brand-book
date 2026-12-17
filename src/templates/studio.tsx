@@ -6,16 +6,16 @@
  * from each page's place in the list.
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { Download, X } from 'lucide-react';
+import { ArrowUpRight, Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
 import { mediaSections } from '../components/media';
 import { moreLayouts } from '../components/layouts';
 import { moreSections } from '../components/more-sections';
 import { AltIntro, ApplicationsWall, extraSections, TypeInUse } from '../components/web-sections';
-import { clearSpaceBox, colourShares, Editable, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
+import { clearSpaceBox, colourShares, Editable, groupAssets, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
 import type { BrandColour, Client } from '../lib/client';
-import type { PageProps, Pairing, Template, TemplateTokens, WebSectionProps, WebTokens } from './types';
+import type { PageProps, Pairing, Template, TemplateTokens, WebAsset, WebSectionProps, WebTokens } from './types';
 
 const tokens: TemplateTokens = {
   // A4 landscape at 96 pixels to the inch, so screen and PDF share one layout.
@@ -1147,26 +1147,51 @@ function WebApplications(props: WebSectionProps) {
 
 function WebAssets(props: WebSectionProps) {
   const { client, assets } = props;
+  const { all, groups } = groupAssets(assets);
+  const btn = (a: WebAsset, solid = true) => (
+    <button onClick={a.run} disabled={a.busy} aria-label={a.href ? `${a.name} on Google Fonts (opens a new tab)` : `Download ${a.name} (${a.format})`} style={{
+      flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 8, height: 44, padding: '0 18px', borderRadius: 999,
+      border: solid ? 0 : `1px solid ${v('rule')}`, background: solid ? v('dark') : 'transparent', color: solid ? v('light') : v('dark'),
+      font: 'inherit', ...wText('small'), cursor: a.busy ? 'default' : 'pointer', opacity: a.busy ? 0.6 : 1,
+    }}>
+      {a.href ? <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
+      <span className="wb-wide-only">{a.busy ? 'Preparing…' : a.href ? 'Get it' : 'Download'}</span>
+    </button>
+  );
   return (
     <div className="wb-wrap" style={{ paddingTop: w('section-gap'), paddingBottom: 'clamp(96px, 14cqi, 200px)' }}>
       <WebOpener {...props} intro={`Everything in this guide, ready to download. Files are made from the brand as it is now.`} />
-      <div style={{ marginTop: 'clamp(28px, 5cqi, 56px)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
-        {assets.map((a) => (
-          <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 2.4cqi, 28px)', padding: 'clamp(16px, 2.2cqi, 24px)', background: v('tint'), borderRadius: w('radius') }}>
-            <span style={{ ...wLabel, flex: 'none', width: '4.2em', height: '4.2em', borderRadius: 12, background: v('primary'), color: v('on-primary'), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{a.format}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={wHead('heading')}>{a.name}</div>
-              <div style={{ ...wText('small'), color: v('muted') }}>{a.detail}</div>
-            </div>
-            <button onClick={a.run} disabled={a.busy} aria-label={`Download ${a.name} (${a.format})`} style={{
-              flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 8, height: 44, padding: '0 18px', borderRadius: 999,
-              border: 0, background: v('dark'), color: v('light'), font: 'inherit', ...wText('small'), cursor: a.busy ? 'default' : 'pointer', opacity: a.busy ? 0.6 : 1,
-            }}>
-              <Download size={16} strokeWidth={1.75} aria-hidden /><span className="wb-wide-only">{a.busy ? 'Preparing…' : 'Download'}</span>
-            </button>
+      {all && (
+        <div style={{ marginTop: 'clamp(28px, 5cqi, 56px)', display: 'flex', alignItems: 'center', gap: 'clamp(12px, 2.4cqi, 28px)', padding: 'clamp(20px, 3cqi, 36px)', background: v('primary'), color: v('on-primary'), borderRadius: w('radius') }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={wHead('heading')}>{all.name}</div>
+            <div style={{ ...wText('small'), opacity: 0.8 }}>{all.detail}</div>
           </div>
-        ))}
-      </div>
+          <button onClick={all.run} aria-label={`${all.name} (${all.format})`} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 8, height: 48, padding: '0 22px', borderRadius: 999, border: 0, background: v('on-primary'), color: v('primary'), font: 'inherit', ...wText('small'), cursor: 'pointer' }}>
+            <Download size={16} strokeWidth={1.75} aria-hidden /><span className="wb-wide-only">Download {all.format}</span>
+          </button>
+        </div>
+      )}
+      {groups.map((g) => (
+        <section key={g.id} className="wb-assets-group" aria-label={g.title} style={{ marginTop: 'clamp(40px, 6cqi, 80px)', paddingTop: 'var(--bb-space-s)', borderTop: `1px solid ${v('rule')}` }}>
+          <div>
+            <h3 style={{ ...wHead('heading'), margin: 0 }}>{g.title}</h3>
+            <p style={{ ...wText('small'), color: v('muted'), margin: '6px 0 0', maxWidth: '32ch' }}>{g.note}</p>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
+            {g.items.map((a) => (
+              <div key={a.id} className="wb-asset-row" style={{ padding: 'clamp(14px, 2cqi, 20px)', background: v('tint'), borderRadius: w('radius') }}>
+                <span style={{ ...wLabel, width: '4.2em', height: '4.2em', borderRadius: 12, background: v('primary'), color: v('on-primary'), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{a.format}</span>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ ...wText('body'), fontWeight: 'var(--bb-body-strong)' as unknown as number }}>{a.name}</div>
+                  <div style={{ ...wText('small'), color: v('muted') }}>{a.detail}{a.meta ? ` · ${a.meta}` : ''}</div>
+                </div>
+                {btn(a, !a.href)}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
       <div style={{ ...wText('small'), color: v('muted'), display: 'flex', justifyContent: 'space-between', gap: w('gutter'), borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)', marginTop: 'clamp(64px, 10cqi, 120px)' }}>
         <span>{client.name} brand guidelines · Version 1.0</span>
         <span>{monthYear()}</span>

@@ -3,9 +3,10 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode,
 import { BookPage, LogoMark } from '../components/book';
 import { printPages, saveText, useCurrentSection, WebBook, WebSectionPage } from '../components/web';
 import { SectionControls } from '../components/section-controls';
-import { itemsInBook, saveMedia, saveZip } from '../lib/media';
+import { itemsInBook, readMedia, saveMedia, saveZip, type MediaItem } from '../lib/media';
 import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
 import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
+import { aseSwatches, logoPng, recolourSvg, saveFile, sizeLabel } from '../lib/asset-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
 import { SharePanel, type LiveStatus } from '../components/share-panel';
@@ -139,23 +140,56 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
     }
   }
   const pieces = itemsInBook(book.map((b) => resolveSection(b)));
-  const assets: WebAsset[] = [
-    { id: 'pdf', name: 'Brand book', detail: `The whole guide, ${pages.length} A4 pages for print and sending on`, format: 'PDF', run: download.start, busy: download.busy },
-    { id: 'logo', name: 'Logo', detail: `Full colour, as supplied (${client.logo.fileName})`, format: 'SVG', run: () => saveText(`${name}-logo.svg`, client.logo.svg, 'image/svg+xml') },
-    { id: 'css', name: 'Colours for the web', detail: 'Every colour as a CSS variable, ready to paste', format: 'CSS', run: () => saveText(`${name}-colours.css`, coloursCss(client), 'text/css') },
-    { id: 'json', name: 'Brand data', detail: 'Colours with their roles, fonts and sizes, logo rules, motion and voice, for other tools', format: 'JSON', run: () => saveText(`${name}-brand.json`, brandJson(client, pairing, template), 'application/json') },
-    { id: 'llms', name: 'Brand summary for AI', detail: 'The same brand in plain words, for an AI to follow (llms.txt)', format: 'TXT', run: () => saveText(`${name}-llms.txt`, brandLlmsTxt(client, pairing, template), 'text/plain') },
-    ...pieces.map(({ item, where }) => ({
-      id: `m-${item.id}`, name: item.title || 'Picture', detail: `From ${where}${item.link ? ', with a link to the original' : ''}`,
-      format: item.kind === 'video' ? 'Film' : 'Picture', run: () => { void saveMedia(item); },
-    })),
-    { id: 'zip', name: 'Everything', detail: `The logo, colours, brand data and summary${pieces.length ? `, and ${pieces.length} picture${pieces.length === 1 ? '' : 's'}` : ''}, in one file`, format: 'ZIP',
-      run: () => { void saveZip(`${name}-brand-files.zip`, [
-        { name: `${name}-logo.svg`, text: client.logo.svg }, { name: `${name}-colours.css`, text: coloursCss(client) },
-        { name: `${name}-brand.json`, text: brandJson(client, pairing, template) }, { name: `${name}-llms.txt`, text: brandLlmsTxt(client, pairing, template) },
-      ], pieces.map((p) => p.item)); } },
-    { id: 'site', name: 'Brand site', detail: 'This guide as one web page file, to send to a client or put online. View only, with these files inside', format: 'HTML', run: saveSiteFile, busy: siteBusy },
+  const pieceInfo = usePieceInfo(pieces.map((p) => p.item));
+  const oneColour = (hex: string) => recolourSvg(client.logo.svg, hex);
+  const fontAsset = (slot: FontSlot): WebAsset => {
+    const own = client.fonts?.[slot];
+    const name = slot === 'heading' ? pairing.heading.name : pairing.body.name;
+    const role = slot === 'heading' ? 'Headings' : 'Body text';
+    if (own?.source === 'upload' && own.data) {
+      const data = own.data;
+      return { id: `font-${slot}`, group: 'type', name, detail: `${role}. Your own file (${own.fileName ?? 'font'}), kept with this brand`, format: 'FONT',
+        run: () => { const a = document.createElement('a'); a.href = data; a.download = own.fileName ?? `${slug(name)}.woff2`; document.body.appendChild(a); a.click(); a.remove(); } };
+    }
+    const href = `https://fonts.google.com/specimen/${encodeURIComponent(name).replace(/%20/g, '+')}`;
+    return { id: `font-${slot}`, group: 'type', name, detail: `${role}. Free from Google Fonts, for print, web and apps`, format: 'FONT', href,
+      run: () => { window.open(href, '_blank', 'noopener,noreferrer'); } };
+  };
+  const logoText = [
+    { name: `logo/${name}-logo.svg`, text: client.logo.svg },
+    { name: `logo/${name}-logo-dark.svg`, text: oneColour(client.dark) },
+    { name: `logo/${name}-logo-light.svg`, text: oneColour(client.light) },
   ];
+  const assets: WebAsset[] = [
+    { id: 'logo', group: 'logo', name: 'Full colour', detail: `As supplied (${client.logo.fileName})`, format: 'SVG', run: () => saveText(`${name}-logo.svg`, client.logo.svg, 'image/svg+xml') },
+    { id: 'logo-dark', group: 'logo', name: 'One colour, dark', detail: `In ${client.dark.toUpperCase()}, for light backgrounds`, format: 'SVG', run: () => saveText(`${name}-logo-dark.svg`, oneColour(client.dark), 'image/svg+xml') },
+    { id: 'logo-light', group: 'logo', name: 'One colour, light', detail: `In ${client.light.toUpperCase()}, for dark backgrounds and photos`, format: 'SVG', run: () => saveText(`${name}-logo-light.svg`, oneColour(client.light), 'image/svg+xml') },
+    { id: 'logo-png', group: 'logo', name: 'Full colour picture', detail: '2000 pixels wide, clear background, for slides and documents', format: 'PNG',
+      run: () => { void logoPng(client.logo.svg).then((png) => saveFile(`${name}-logo.png`, png, 'image/png')).catch((e) => console.error(e)); } },
+    fontAsset('heading'),
+    fontAsset('body'),
+    { id: 'css', group: 'colour', name: 'Colours for the web', detail: 'Every colour as a CSS variable, ready to paste', format: 'CSS', run: () => saveText(`${name}-colours.css`, coloursCss(client), 'text/css') },
+    { id: 'ase', group: 'colour', name: 'Swatches for Adobe', detail: 'Open in Illustrator, Photoshop or InDesign (Swatches, Open Swatch Library)', format: 'ASE', run: () => saveFile(`${name}-colours.ase`, aseSwatches(client), 'application/octet-stream') },
+    { id: 'json', group: 'colour', name: 'Brand data', detail: 'Colours with their roles, fonts and sizes, logo rules, motion and voice, for other tools', format: 'JSON', run: () => saveText(`${name}-brand.json`, brandJson(client, pairing, template), 'application/json') },
+    ...pieces.map(({ item, where }) => ({
+      id: `m-${item.id}`, group: 'imagery' as const, name: item.title || 'Picture', detail: `From ${where}${item.link ? ', with a link to the original' : ''}`,
+      meta: pieceInfo[item.id], format: item.kind === 'video' ? 'FILM' : 'IMG', run: () => { void saveMedia(item); },
+    })),
+    { id: 'pdf', group: 'guide', name: 'Brand book', detail: "The whole guide on A4 pages, for print and sending on", format: 'PDF', run: download.start, busy: download.busy },
+    { id: 'site', group: 'guide', name: 'Brand site', detail: 'This guide as one web page file, to send to a client or put online. View only, with these files inside', format: 'HTML', run: saveSiteFile, busy: siteBusy },
+    { id: 'llms', group: 'guide', name: 'Brand summary for AI', detail: 'The same brand in plain words, for an AI to follow (llms.txt)', format: 'TXT', run: () => saveText(`${name}-llms.txt`, brandLlmsTxt(client, pairing, template), 'text/plain') },
+    { id: 'zip', name: 'Download everything', detail: `Logo files, colours, brand data and summary${pieces.length ? `, and ${pieces.length} picture${pieces.length === 1 ? '' : 's'}` : ''}, in one ZIP`, format: 'ZIP',
+      run: () => { void (async () => {
+        const png = await logoPng(client.logo.svg).catch(() => undefined);
+        await saveZip(`${name}-brand-files.zip`, [
+          ...logoText, ...(png ? [{ name: `logo/${name}-logo.png`, data: png }] : []),
+          { name: `colours/${name}-colours.css`, text: coloursCss(client) }, { name: `colours/${name}-colours.ase`, data: aseSwatches(client) },
+          { name: `${name}-brand.json`, text: brandJson(client, pairing, template) }, { name: `${name}-llms.txt`, text: brandLlmsTxt(client, pairing, template) },
+          { name: 'fonts.txt', text: `${client.name} fonts\n\nHeadings: ${pairing.heading.name}\nBody text: ${pairing.body.name}\n\nGoogle Fonts families are free at https://fonts.google.com\n` },
+        ], pieces.map((p) => p.item));
+      })(); } },
+  ];
+
 
   return (
     <div className={`site${open ? ' is-customising' : ''}${open && device === 'desktop' ? ' is-shrunk' : ''}`} style={{ '--s': shrink } as CSSProperties}>
@@ -887,4 +921,31 @@ function IndexPreview({ type, client, pairing }: { type: SectionType; client: Cl
     default:
       return box(client.light, <span className="ip-lines"><span /><span /><span /></span>, true);
   }
+}
+
+/** Each uploaded piece's size and dimensions, read once from the store, for the Assets list. */
+function usePieceInfo(items: MediaItem[]): Record<string, string> {
+  const [info, setInfo] = useState<Record<string, string>>({});
+  const key = items.map((i) => `${i.id}:${i.media ?? ''}`).join('|');
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const next: Record<string, string> = {};
+      for (const item of items) {
+        if (!item.media) continue;
+        const blob = await readMedia(item.media).catch(() => undefined);
+        if (!blob) continue;
+        let dims = '';
+        if (blob.type.startsWith('image/')) {
+          const bmp = await createImageBitmap(blob).catch(() => null);
+          if (bmp) { dims = `${bmp.width} × ${bmp.height} px · `; bmp.close(); }
+        }
+        next[item.id] = `${dims}${sizeLabel(blob.size)}`;
+      }
+      if (alive) setInfo(next);
+    })();
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return info;
 }

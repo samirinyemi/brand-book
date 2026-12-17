@@ -210,10 +210,10 @@ export async function saveMedia(item: MediaItem) {
 }
 
 /** Everything that can be saved without drawing the PDF, in one ZIP: text files and the book's own pictures. */
-export async function saveZip(fileName: string, texts: { name: string; text: string }[], pieces: MediaItem[]) {
+export async function saveZip(fileName: string, texts: { name: string; text?: string; data?: Uint8Array }[], pieces: MediaItem[]) {
   const { zipSync, strToU8 } = await import('fflate');
   const files: Record<string, Uint8Array> = {};
-  for (const t of texts) files[t.name] = strToU8(t.text);
+  for (const t of texts) files[t.name] = t.data ?? strToU8(t.text ?? '');
   const used = new Set<string>();
   for (const p of pieces) {
     const blob = p.media ? await readMedia(p.media).catch(() => undefined) : undefined;

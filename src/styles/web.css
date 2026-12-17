@@ -121,3 +121,9 @@
 @keyframes wm-toast { 0% { transform: translateY(160%); } 15%, 70% { transform: none; } 85%, 100% { transform: translateY(160%); } }
 @media (prefers-reduced-motion: reduce) { .wm * { animation: none !important; } }
 @container (max-width: 599px) { .wb-glyphs, .wb-misuse-large { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Assets, grouped: a group's title and note beside its files, stacked when narrow. */
+.wb-assets-group { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--bw-gutter, 24px); }
+.wb-asset-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: clamp(12px, 2cqi, 24px); }
+@container (max-width: 799px) { .wb-assets-group { grid-template-columns: minmax(0, 1fr); row-gap: 16px; } }
+@container (max-width: 479px) { .wb-asset-row { grid-template-columns: minmax(0, 1fr) auto; } .wb-asset-row > :first-child { display: none !important; } }

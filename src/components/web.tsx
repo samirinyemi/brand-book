@@ -4,6 +4,7 @@ import { Minus, Move, Plus, RotateCcw } from 'lucide-react';
 import type { Client, Logo } from '../lib/client';
 import { visibleSections, type ResolvedSection, type SectionType } from '../lib/sections';
 import { svgDataUrl } from '../lib/svg';
+import { ASSET_GROUPS } from '../templates/types';
 import type { PageDef, Pairing, Template, TemplateTokens, WebAsset } from '../templates/types';
 import { bookVars } from './book';
 
@@ -724,4 +725,11 @@ function MoveLayer({ save }: { save: (key: string, field: string, value: string)
     </div>,
     document.body,
   );
+}
+
+/** The Assets list in its groups, in the order the section shows them, and the one "everything" file apart. */
+export function groupAssets(assets: WebAsset[]) {
+  const all = assets.find((a) => !a.group);
+  const groups = ASSET_GROUPS.map((g) => ({ ...g, items: assets.filter((a) => a.group === g.id) })).filter((g) => g.items.length);
+  return { all, groups };
 }

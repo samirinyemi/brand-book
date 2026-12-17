@@ -55,7 +55,7 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 25. **Pattern you can adjust.** Size, angle, strength, spacing, background and logo colour for the logo pattern; size and background for the close crop; angle and count for the bands.
 26. **More layouts per section,** so books don't all look alike: Colour (Swatches, Bands), Logo (On colours), Typography (Characters), Wrong ways (Do and don't, Large).
 27. **Business card back** is a very light grey now, so it reads on the white page.
-28. **Assets** lists every uploaded piece, and an **Everything** ZIP (logo, CSS, brand data, AI summary, pictures).
+28. **Assets, grouped like a proper brand kit.** A big Download everything (ZIP) at the top, then five groups: **Logo files** (full colour, one colour dark, one colour light, and a 2000 px PNG), **Typefaces** (each font with Get it on Google Fonts, or your uploaded file), **Colours** (CSS, Swatches for Adobe as an .ase file, brand data), **Imagery** (each upload with its pixel size and file size) and **The guide** (PDF, brand site, AI summary). The ZIP has folders for logo, colours and pictures. Checked: the dark logo is recoloured, the PNG is 2000 px wide, the .ase file reads back with the exact colour codes, and the ZIP lists every file.
 29. **PDF packs better.** Sections printed from the web book are laid out at laptop width and scaled onto A4, so a page holds what a screen does. The full 20-section test book went from 38 pages to 27, in 5 seconds.
 
 ## Checks I ran

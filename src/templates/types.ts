@@ -94,6 +94,16 @@ export interface WebSectionProps {
 }
 
 /** One file in the book's Assets list. The screen makes them; templates only draw them. */
+/** Where an asset sits in the Assets section. */
+export type AssetGroup = 'logo' | 'type' | 'colour' | 'imagery' | 'guide';
+export const ASSET_GROUPS: { id: AssetGroup; title: string; note: string }[] = [
+  { id: 'logo', title: 'Logo files', note: 'The logo as supplied, in one colour for each background, and as a picture.' },
+  { id: 'type', title: 'Typefaces', note: 'The two fonts, and where to get them.' },
+  { id: 'colour', title: 'Colours', note: 'Every colour, for the web, for Adobe apps and for other tools.' },
+  { id: 'imagery', title: 'Imagery', note: 'The pictures and films in this guide, as they were uploaded.' },
+  { id: 'guide', title: 'The guide', note: 'This guide, for print, for a website and for AI tools.' },
+];
+
 export interface WebAsset {
   id: string;
   name: string;
@@ -101,6 +111,11 @@ export interface WebAsset {
   format: string;
   run: () => void;
   busy?: boolean;
+  group?: AssetGroup;
+  /** Opens a page instead of saving a file (a font's page on Google Fonts). */
+  href?: string;
+  /** Size and dimensions, when known. */
+  meta?: string;
 }
 
 export type WebSection = (props: WebSectionProps) => ReactElement;
