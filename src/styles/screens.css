@@ -369,3 +369,19 @@
 .share-copy { flex: none; }
 .share-open { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); align-self: flex-start; }
 .share-state { min-height: 100svh; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-muted); }
+
+/* ---- Draft the words (Customise, Sections tab) ---- */
+.dw-draft { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+.dw-draft-field {
+  width: 100%; resize: vertical; min-height: 96px; padding: var(--space-3); border-radius: var(--radius-md);
+  border: 1px solid var(--line); background: var(--surface-sunken); color: var(--ink); font: inherit; font-size: 14px; line-height: 1.5;
+}
+.dw-draft-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* The mark on a section the AI drafted, in its tools bar. */
+.st-draft { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; color: #FFFFFF; }
+.st-draft-dot { width: 8px; height: 8px; border-radius: 50%; background: #F0A35E; }
+.st-draft-ok {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border: 0; border-radius: var(--radius-pill);
+  background: #FFFFFF; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+}

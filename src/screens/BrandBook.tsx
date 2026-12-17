@@ -7,6 +7,8 @@ import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
 import { SharePanel } from '../components/share-panel';
+import { DraftWords } from '../components/draft-words';
+import { applyDraft, confirmDraft, DRAFTED } from '../lib/draft-apply';
 import { ensureClientFonts, FONT_CATEGORIES, FONT_FILE_TYPES, GOOGLE_FONTS, loadGoogleFont, previewFamily, readFontFile, resolvePairing, useClientFonts, type CustomFont, type FontCategory, type FontSlot } from '../lib/custom-fonts';
 import { getTemplate, templates } from '../templates';
 import type { Pairing, Template, WebAsset } from '../templates/types';
@@ -131,7 +133,8 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
               onLayout={(layout) => onChange(updateSection(client, defaults, section.key, { layout }))}
               onMove={(by) => { onChange(moveSection(client, defaults, section.key, by)); requestAnimationFrame(() => jump(section.key)); }}
               onHide={() => onChange(updateSection(client, defaults, section.key, { hidden: true }))}
-              onReset={section.text && Object.keys(section.text).length ? () => onChange(updateSection(client, defaults, section.key, { text: undefined })) : undefined} />
+              onReset={section.text && Object.keys(section.text).length ? () => onChange(updateSection(client, defaults, section.key, { text: undefined })) : undefined}
+              onConfirm={section.text?.[DRAFTED] ? () => onChange(confirmDraft(client, defaults, section.key)) : undefined} />
           ) : undefined}
           insert={open ? (after) => (
             inserting === after.key ? (
@@ -241,6 +244,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           ))}
         </div>
         {tab === 'sections' ? (<>
+          <DraftWords client={client} pairing={pairing} onDraft={(d) => onChange(applyDraft(client, defaults, d))} onUndo={onChange} />
           <div className="dw-shuffle">
             <button className="btn btn-secondary" onClick={() => onChange(shuffleLayouts(client, defaults))}>
               <Shuffle size={16} strokeWidth={1.75} aria-hidden />Shuffle layouts
@@ -604,9 +608,11 @@ function FontPicker({ slot, current, onPick }: { slot: FontSlot; current?: Custo
 }
 
 /** On the page while customising: the section's name, its layouts, and moving or hiding it. */
-function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset }: {
+function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset, onConfirm }: {
   section: ResolvedSection; first: boolean; last: boolean;
   onLayout: (id: string) => void; onMove: (by: -1 | 1) => void; onHide: () => void; onReset?: () => void;
+  /** Set when the AI drafted this section's words and the designer hasn't checked them yet. */
+  onConfirm?: () => void;
 }) {
   const layouts = SECTION_KINDS[section.type].layouts;
   return (
@@ -621,6 +627,12 @@ function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset 
             </button>
           ))}
         </div>
+      )}
+      {onConfirm && (
+        <span className="st-draft">
+          <span className="st-draft-dot" aria-hidden />Drafted, check it
+          <button className="st-draft-ok" onClick={onConfirm}><Check size={14} strokeWidth={2} aria-hidden />Looks right</button>
+        </span>
       )}
       <div className="st-acts">
         <button className="st-icon" onClick={() => onMove(-1)} disabled={first} aria-label="Move up" title="Move up"><ArrowUp size={15} strokeWidth={1.75} aria-hidden /></button>

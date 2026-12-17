@@ -286,10 +286,10 @@ From Vessa's public pages and changelog. Not confirmed: which AI model they use,
 - **Provider:** Vercel AI Gateway, calling a Claude model (Sonnet 5.5 for drafting). On Vercel the app signs in to the gateway on its own (OIDC), so **there is no key to create, paste or keep**, and nothing secret is ever in the code.
 - **Where it runs:** one Vercel Function, `api/draft`, next to the app. It takes the brand's name, colours, fonts and the designer's few sentences (or a website address) and returns the words for each section plus a suggested set of sections and layouts, as JSON the book already understands (`section.text` fields and `book` order).
 - **In the book:** a "Draft the words" button in Customise. Drafted sections get a small "Drafted, check it" mark with Looks right and Rewrite, on the page. The book is copied before every AI change, so Undo always works.
-- **Why it isn't built yet:** it can only be tested on Vercel (the gateway sign-in only exists there), and an open AI endpoint costs money every time anyone calls it. Building it untested and unprotected would be worse than waiting a day.
+- **Built, and off until switched on (17 December, night):** `api/draft.ts` (the server function), `src/lib/draft-schema.ts` (what the AI gets and must return, shared by both sides), `src/lib/draft-apply.ts` and the "Draft the words" box at the top of Customise > Sections. The function answers "off" until `AI_DRAFT_ENABLED=1` is set in the Vercel project's settings, so nothing can spend money before your limit is in place. Everything except the live model call was tested with a sample reply: words land in all 16 sections, Statement, Principles and Voice are added when missing, each drafted section shows "Drafted, check it" with Looks right, and Undo the draft puts the whole book back. Reading a website instead of sentences is left out for now: fetching any address someone types, from our server, needs its own safety work.
 
 **Needs you, and only this:**
-1. **Approve the new Vercel project for `brand-os`** (it is a new public site). The AI then works with no key.
+1. **Approve the new Vercel project for `brand-os`** (it is a new public site). Then set `AI_DRAFT_ENABLED=1` in its settings, and the AI works with no key.
 2. **A monthly spending limit** for the AI Gateway on your Vercel team, in your currency of choice. It is your money, so the number is yours.
 3. **Who may use it:** signed-in designers only (needs accounts, stage 2), or, until then, a per-visitor limit with Vercel's firewall. I'd pick signed-in only.
 

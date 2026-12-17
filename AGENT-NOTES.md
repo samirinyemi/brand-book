@@ -37,6 +37,8 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 
 13. **Share link, without accounts.** The Share button now makes a link with the whole brand packed into it (after the "#", which browsers never send to a server). It opens the book view only: no Customise, no Share, nothing typeable, just reading and downloads, and it never touches the reader's own saved work. For the China test brand the link is about 1,400 characters. Logos and colours from a link are checked again on the way in. Fonts uploaded as files don't travel in a link. A link only shows the brand as it was when made; a hosted link that stays up to date still needs accounts. "See it as your client will" opens it, which is also the client preview.
 
+14. **Draft the words (AI), switched off until you turn it on.** Type a few sentences about the brand, press Draft the words, and the AI writes the statement, three principles, the tone of voice, the type samples, the website headline and the line under every section. Statement, Principles and Voice are added if the book doesn't have them. Every drafted section shows "Drafted, check it" with Looks right in its bar, and Undo the draft puts the whole book back. Here at localhost it says plainly that AI isn't switched on.
+
 ## Checks I ran
 
 - Type check and build pass after every change.
@@ -60,7 +62,7 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 
 1. **Look at it**, especially the new navigation and index, which replace the contents column you didn't like.
 2. **Switzer: settled, nothing for you to do.** I read its licence (ITF Free Font License 2.0). It forbids putting the files in a public repository and offering the font as "a selectable font for third-party users" in a SaaS or template editor, which is what Brand Book does. So Geist and Inter stay.
-3. **AI start:** I chose the provider (Vercel AI Gateway with a Claude model, which needs no key on Vercel) and wrote the design in docs/07-brand-os-plan.md ("How Vessa uses AI"). Left for you: approve the Vercel project, set a monthly spending limit, and say whether only signed-in designers may use it. It isn't built, because it can only be tested on Vercel and an open AI endpoint costs money per call.
+3. **AI start: built, switched off.** "Draft the words" (Customise > Sections) sends a few sentences to `api/draft`, which uses Claude through Vercel's AI Gateway (no key needed on Vercel). It stays off until `AI_DRAFT_ENABLED=1` is set on Vercel. Left for you: approve the Vercel project, set a monthly spending limit, then switch it on. I tested everything except the live model call, which only works on Vercel.
 4. **Going live:** a new Vercel project for `brand-os` and a push. I didn't do either, as they publish a new site.
 5. **Privacy:** Google fonts load from Google, which sees the visitor's address. That's normal for Google Fonts, but worth a line in a privacy note.
 
