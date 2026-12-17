@@ -317,3 +317,30 @@
 .site-main[data-device='phone'] .wb { max-width: 390px; }
 /* Below a laptop the window is already small: no preview sizes there. */
 @media (max-width: 1023px) { .dw-device { display: none; } }
+
+/* Your own fonts: Google Fonts search and uploads, under the pairings. */
+.fo { margin-top: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+.fo-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-1); }
+.fo-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.fo-row.is-own { box-shadow: inset 0 0 0 2px var(--ink); }
+.fo-aa { flex: none; width: 40px; font-size: 26px; line-height: 1; }
+.fo-src { color: var(--ink-muted); font-weight: 400; }
+.fo-icon { flex: none; width: 32px; height: 32px; }
+.fo-change { flex: none; height: 32px; padding: 0 var(--space-3); font-size: 13px; }
+.fc-names .fc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--line); }
+.fp-search { width: 100%; }
+.fp-cats { display: flex; flex-wrap: wrap; gap: 4px; }
+.fp-cat { border: 0; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted); font: 500 12px/1 var(--font-body); padding: 7px 10px; cursor: pointer; }
+.fp-cat:hover { color: var(--ink); }
+.fp-cat.is-on { background: var(--ink); color: var(--ink-on-dark); }
+.fp-list { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; }
+.fp-row { width: 100%; display: flex; align-items: center; gap: var(--space-2); padding: 9px var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.fp-row:hover:not(:disabled), .fp-row.is-on { background: var(--surface-sunken); }
+.fp-row:disabled { cursor: default; }
+.fp-name { flex: 1; min-width: 0; font-size: 18px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-cat-name { flex: none; }
+.fp-empty { padding: var(--space-2); }
+.fp-error { margin: 0; color: var(--error); }
+.fp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.fp-note { margin: 0; }

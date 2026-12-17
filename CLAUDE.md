@@ -18,7 +18,7 @@
 
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
 - **Colours from the logo:** bright colours come first, then greys and black. The designer can rename, change, add (up to five) or remove colours. Light and Dark are the two text colours.
-- **Fonts:** pairings to pick from in each template, all bundled with the app, including a clean Geist and Inter pairing in both.
+- **Fonts:** pairings to pick from in each template, all bundled with the app, including a clean Geist and Inter pairing in both. Under them, "Your own fonts": replace the heading or body font with any Google Fonts family (search a built-in list of popular ones, or type any name) or an uploaded font file.
 - **Template 1, "Studio" (src/templates/studio.tsx):** 11 pages: cover, logo, construction, clear space, wrong ways, colours, colour in use, typography, type sizes, business card and social posts.
 - **The brand book screen:** works like a website (since 17 December). The book is the page, runs the full width and scrolls with the window. A slim bar at the top holds the client, the section being read (which opens a full-screen index of every section, with a small preview of each), a line that fills as you read, and Customise, Share and Download PDF. A new book starts with Introduction, Logo, Wrong ways, Colour, Typography, Motion, Applications and Assets.
 - **Customise:** a drawer over the page. Style tab: the look (Studio or Index), colours and fonts. Sections tab: add sections from a library (Statement, Principles, Tone of voice, Wrong ways, Motion, a blank section and more), hide, rename, reorder or remove them. On the page, each section shows its name, a layout choice (two or three per section, such as Mosaic, Proportions and Sheet for Colour), move and hide buttons, and "Add a section here" between sections. Titles and words can be typed into right on the page. Desktop, tablet and phone previews.
@@ -37,7 +37,7 @@
 - **Templates:** each template is a design system (colour, font and spacing tokens, for print and for the web) plus a list of web sections and a list of A4 pages, in one file. Every page and ready-made layout reads the tokens, never fixed values. A layout added to a template takes on its look, and a page added later takes its place and page number from the list.
 - **Logos are SVG only.** Turn away any other file with a plain message.
 - **Colours:** read the SVG's fill colours. Suggest them as the client's colours, and let the designer change any of them. If text on a colour would be hard to read, switch it to the light or dark colour.
-- Bundle every font with the app, so the PDF never falls back to another font.
+- Bundle every font the templates offer with the app, so the PDF never falls back to another font. A designer's own fonts (any Google Fonts family, or an uploaded WOFF2, WOFF, TTF or OTF file up to 1 MB) are loaded before the PDF starts, and the PDF waits for them.
 - Lucide icons everywhere. Hide every scroll bar.
 - **Screen sizes:** the brand book works like a website: the book is the page and scrolls with the window, the contents stay in view (a column on laptops, a row of chips on smaller screens), and the controls open in a drawer over the page. The layouts for each size are in docs/06-design-system.md, section 7.
 - **Brand book pages** follow the fable-editorial-design skill: a 12-column grid, a small section label above each title, and items sized by importance.

@@ -1,5 +1,6 @@
 import { coloursFromSvg, hexToRgb, luminance } from './colour';
 import type { BookSection } from './sections';
+import type { CustomFont } from './custom-fonts';
 
 function saturation(hex: string): number {
   const [r, g, b] = hexToRgb(hex).map((n) => n / 255);
@@ -36,6 +37,8 @@ export interface Client {
   coloursFound: boolean;
   templateId: string;
   pairingId: string;
+  /** The designer's own heading or body font, from Google Fonts or a file, in place of the pairing's. */
+  fonts?: { heading?: CustomFont; body?: CustomFont };
   /** The book's sections, once the designer has changed them; the template's starting set until then. */
   book?: BookSection[];
 }

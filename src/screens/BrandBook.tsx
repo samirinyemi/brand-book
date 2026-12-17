@@ -6,6 +6,7 @@ import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolv
 import { brandJson, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
+import { ensureClientFonts, FONT_CATEGORIES, FONT_FILE_TYPES, GOOGLE_FONTS, loadGoogleFont, previewFamily, readFontFile, resolvePairing, useClientFonts, type CustomFont, type FontCategory, type FontSlot } from '../lib/custom-fonts';
 import { getTemplate, templates } from '../templates';
 import type { Pairing, Template, WebAsset } from '../templates/types';
 
@@ -23,7 +24,9 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
   onNewClient: () => void;
 }) {
   const template = getTemplate(client.templateId);
-  const pairing = template.pairings.find((p) => p.id === client.pairingId) ?? template.pairings[0];
+  const basePairing = template.pairings.find((p) => p.id === client.pairingId) ?? template.pairings[0];
+  const pairing = resolvePairing(basePairing, client.fonts);
+  useClientFonts(client);
   const pages = template.pages;
   const visible = visibleSections(client, template.web.book);
   const sections = visible.map((s) => ({ id: s.key, title: s.title }));
@@ -202,7 +205,13 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
         }} />
         <ColourControls client={client} onChange={onChange} />
         <div className="bb-rule" />
-        <FontControls template={template} pairing={pairing} onPick={(p) => onChange({ ...client, pairingId: p.id })} />
+        <FontControls template={template} pairing={pairing} base={basePairing} client={client}
+          onPick={(p) => onChange({ ...client, pairingId: p.id, fonts: undefined })}
+          onFont={(slot, font) => {
+            const fonts = { ...client.fonts, [slot]: font };
+            if (!font) delete fonts[slot];
+            onChange({ ...client, fonts: fonts.heading || fonts.body ? fonts : undefined });
+          }} />
         </>)}
       </aside>
 
@@ -233,7 +242,9 @@ function usePdfDownload(template: Template, client: Client, pairing: Pairing) {
     const pages = Array.from(ref.current.querySelectorAll<HTMLElement>('[data-export-page] > .bb-page'));
     let live = true;
     // The PDF code loads only when someone downloads, to keep the app quick to open.
-    import('../lib/pdf')
+    // The designer's own fonts first, so no page is captured in a stand-in.
+    ensureClientFonts(client)
+      .then(() => import('../lib/pdf'))
       .then(({ pdfFileName, savePagesAsPdf }) => savePagesAsPdf({
         pages, ...template.tokens.page, pairing,
         title: `${client.name} brand guidelines`,
@@ -396,18 +407,21 @@ function TemplateSwitch({ current, onPick }: { current: Template; onPick: (t: Te
   );
 }
 
-function FontControls({ template, pairing, onPick }: {
-  template: Template; pairing: Pairing; onPick: (p: Pairing) => void;
+function FontControls({ template, pairing, base, client, onPick, onFont }: {
+  template: Template; pairing: Pairing; base: Pairing; client: Client;
+  onPick: (p: Pairing) => void; onFont: (slot: FontSlot, font: CustomFont | undefined) => void;
 }) {
+  const own = client.fonts;
+  const [picking, setPicking] = useState<FontSlot | null>(null);
   return (
     <section className="fc">
       <h2 className="t-heading">Fonts</h2>
       <p className="t-small t-muted fc-note">A heading font and a body font, used across the book.</p>
       <div className="fc-list">
         {template.pairings.map((p) => {
-          const on = p.id === pairing.id;
+          const on = p.id === base.id && !own;
           return (
-            <button key={p.id} className={`fc-card${on ? ' is-picked' : ''}`} onClick={() => onPick(p)} aria-pressed={on}>
+            <button key={p.id} className={`fc-card${on ? ' is-picked' : ''}`} onClick={() => { setPicking(null); onPick(p); }} aria-pressed={on}>
               <span className="fc-aa" style={{ fontFamily: p.heading.family, fontWeight: p.heading.weight }} aria-hidden>Aa</span>
               <span className="fc-names">
                 <span className="fc-name">{p.heading.name}</span>
@@ -418,7 +432,114 @@ function FontControls({ template, pairing, onPick }: {
           );
         })}
       </div>
+
+      <div className="fo">
+        <div className="fo-head">
+          <span className="t-label t-muted">Your own fonts</span>
+          <span className="t-small t-muted">Any Google font, or a file</span>
+        </div>
+        {(['heading', 'body'] as FontSlot[]).map((slot) => {
+          const f = own?.[slot];
+          const shown = slot === 'heading' ? pairing.heading : pairing.body;
+          return (
+            <div key={slot} className={`fo-row${f ? ' is-own' : ''}`}>
+              <span className="fo-aa" style={{ fontFamily: shown.family, fontWeight: shown.weight }} aria-hidden>Aa</span>
+              <span className="fc-names">
+                <span className="t-small t-muted">{slot === 'heading' ? 'Headings' : 'Body text'}</span>
+                <span className="fc-name">{shown.name}{f && <span className="fo-src"> · {f.source === 'google' ? 'Google Fonts' : 'Uploaded'}</span>}</span>
+              </span>
+              {f && (
+                <button className="btn-icon fo-icon" aria-label={`Back to ${slot === 'heading' ? base.heading.name : base.body.name}`} title="Back to the pairing's font" onClick={() => onFont(slot, undefined)}>
+                  <RotateCcw size={16} strokeWidth={1.75} aria-hidden />
+                </button>
+              )}
+              <button className="btn btn-secondary fo-change" aria-expanded={picking === slot} onClick={() => setPicking(picking === slot ? null : slot)}>
+                {picking === slot ? 'Close' : 'Change'}
+              </button>
+            </div>
+          );
+        })}
+        {picking && <FontPicker key={picking} slot={picking} current={own?.[picking]} onPick={(font) => { onFont(picking, font); setPicking(null); }} />}
+      </div>
     </section>
+  );
+}
+
+/** Search Google Fonts, type any family name, or upload a font file. */
+function FontPicker({ slot, current, onPick }: { slot: FontSlot; current?: CustomFont; onPick: (f: CustomFont) => void }) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<FontCategory | 'All'>('All');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const q = query.trim().toLowerCase();
+  const matches = GOOGLE_FONTS.filter((g) => (category === 'All' || g.category === category) && (!q || g.family.toLowerCase().includes(q)));
+  const exact = GOOGLE_FONTS.some((g) => g.family.toLowerCase() === q);
+  const typed = query.trim().replace(/\s+/g, ' ');
+
+  const typedOption = typed.length > 1 && !exact ? (
+          <li>
+            <button className="fp-row" onClick={() => useGoogle(typed)} disabled={!!busy}>
+              <span className="fp-name">Use “{typed}” from Google Fonts</span>
+              {busy === typed ? <Loader2 size={16} className="spin" aria-hidden /> : <Plus size={16} strokeWidth={1.75} aria-hidden />}
+            </button>
+          </li>
+  ) : null;
+
+  async function useGoogle(family: string) {
+    setBusy(family); setError(null);
+    try {
+      const weights = await loadGoogleFont(family);
+      onPick({ source: 'google', family, weights });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'That font didn’t load. Check your connection and try again.');
+    } finally { setBusy(null); }
+  }
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    setBusy('upload'); setError(null);
+    const read = await readFontFile(file);
+    setBusy(null);
+    if (read.ok) onPick(read.font); else setError(read.message);
+  }
+
+  return (
+    <div className="fp" role="group" aria-label={slot === 'heading' ? 'Choose a heading font' : 'Choose a body font'}>
+      <input className="input fp-search" type="search" placeholder="Search Google Fonts" value={query} autoFocus
+        onChange={(e) => setQuery(e.target.value)} aria-label="Search Google Fonts" />
+      <div className="fp-cats" role="radiogroup" aria-label="Kind of font">
+        {(['All', ...FONT_CATEGORIES] as const).map((c) => (
+          <button key={c} role="radio" aria-checked={category === c} className={`fp-cat${category === c ? ' is-on' : ''}`} onClick={() => setCategory(c)}>{c}</button>
+        ))}
+      </div>
+      <ul className="fp-list">
+        {matches.length === 0 && typedOption}
+        {matches.slice(0, 40).map((g) => {
+          const on = current?.source === 'google' && current.family === g.family;
+          return (
+            <li key={g.family}>
+              <button className={`fp-row${on ? ' is-on' : ''}`} onClick={() => useGoogle(g.family)} disabled={!!busy} aria-pressed={on}>
+                <span className="fp-name" style={{ fontFamily: previewFamily(g.family) }}>{g.family}</span>
+                <span className="t-small t-muted fp-cat-name">{g.category}</span>
+                {busy === g.family ? <Loader2 size={16} className="spin" aria-hidden /> : on ? <Check size={16} strokeWidth={1.75} aria-hidden /> : null}
+              </button>
+            </li>
+          );
+        })}
+        {matches.length > 0 && typedOption}
+        {matches.length === 0 && typed.length <= 1 && <li className="t-small t-muted fp-empty">No fonts of that kind match.</li>}
+      </ul>
+      {error && <p className="t-small fp-error" role="alert">{error}</p>}
+      <div className="fp-foot">
+        <button className="btn btn-secondary" onClick={() => fileRef.current?.click()} disabled={!!busy}>
+          {busy === 'upload' ? <Loader2 size={16} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden style={{ transform: 'rotate(180deg)' }} />}
+          Upload a font file
+        </button>
+        <span className="t-small t-muted">WOFF2, WOFF, TTF or OTF, up to 1 MB</span>
+        <input ref={fileRef} type="file" accept={FONT_FILE_TYPES} hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
+      </div>
+      <p className="t-small t-muted fp-note">Google fonts load from Google when the book opens. Uploaded fonts stay in this browser with the client.</p>
+    </div>
   );
 }
 
