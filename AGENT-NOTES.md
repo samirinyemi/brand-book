@@ -44,6 +44,9 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 
 17. **Tall sections run onto more PDF pages instead of shrinking.** When a section prints from the web book (because something in it was moved), it used to be squeezed onto one A4 page, which made a long section's text tiny. Now a section a little too tall is squeezed slightly; a much taller one continues over up to 8 pages. Breaks only fall where nothing is cut in half, and never just under a sub-heading. Some pages end with white space as a result. Checked in a headless Chrome: Colour and Typography each ran to 4 clean pages, and the whole PDF was 9 pages, 1.7 MB.
 
+18. **Option-click moves any single thing.** In Customise, hold Option (Alt) and click any element (a label, a swatch, a line inside a card, a picture) to move or resize just that, with the same frame. It's saved by where it sits in the layout and comes back after a reload, in the PDF, the share link and the brand site.
+19. **Live share links, built and off until storage is connected.** Share → "Make a live link" gives a link that stays the same and follows your edits: each change reaches it about 1.5 seconds later, and a reader's open tab checks for the latest when they come back to it and every minute. "Take the link down" ends it for everyone. Without accounts, a secret key kept in your browser is what lets you update or take down the link; the server keeps only its hash. Tested: 14 checks on the server function against stand-in storage (make, read, update, wrong or missing key refused, too big refused, take down), and the whole flow in a headless Chrome with a stand-in server. Here at localhost the panel says live links aren't switched on yet.
+
 ## Checks I ran
 
 - Type check and build pass after every change.
@@ -68,7 +71,8 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 1. **Look at it**, especially the new navigation and index, which replace the contents column you didn't like.
 2. **Switzer: settled, nothing for you to do.** I read its licence (ITF Free Font License 2.0). It forbids putting the files in a public repository and offering the font as "a selectable font for third-party users" in a SaaS or template editor, which is what Brand Book does. So Geist and Inter stay.
 3. **AI start: built, switched off.** "Draft the words" (Customise > Sections) sends a few sentences to `api/draft`, which uses Claude through Vercel's AI Gateway (no key needed on Vercel). It stays off until `AI_DRAFT_ENABLED=1` is set on Vercel. Left for you: approve the Vercel project, set a monthly spending limit, then switch it on. I tested everything except the live model call, which only works on Vercel.
-4. **Going live:** a new Vercel project for `brand-os` and a push. I didn't do either, as they publish a new site.
+4. **Live links:** after the Vercel project exists, create a private Blob store and connect it to the project (Storage → Blob, access Private). Nothing else to set: the function finds the store by itself.
+5. **Going live:** a new Vercel project for `brand-os` and a push. I didn't do either, as they publish a new site.
 5. **Privacy:** Google fonts load from Google, which sees the visitor's address. That's normal for Google Fonts, but worth a line in a privacy note.
 
 ---

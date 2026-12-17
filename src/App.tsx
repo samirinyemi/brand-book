@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadClient, storeClient, type Client } from './lib/client';
-import { hasShare, readShare } from './lib/share';
+import { hasShare, isLive, readShare } from './lib/share';
 import { BrandBookScreen } from './screens/BrandBook';
 import { NewClientScreen } from './screens/NewClient';
 
@@ -23,11 +23,23 @@ function SharedBook() {
   const [client, setClient] = useState<Client | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    readShare().then((c) => { if (live) setClient(c); });
-    return () => { live = false; };
+    const load = () => readShare().then((c) => { if (live) setClient((old) => (c === null && old ? old : c)); });
+    load();
+    // A live link: check for the designer's latest when the reader comes back to the tab, and every minute.
+    if (!isLive()) return () => { live = false; };
+    const onShow = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', onShow);
+    const timer = setInterval(onShow, 60_000);
+    return () => { live = false; document.removeEventListener('visibilitychange', onShow); clearInterval(timer); };
   }, []);
   if (client === undefined) return <div className="share-state" role="status">Opening the brand book…</div>;
-  if (client === null) return <div className="share-state" role="alert">This link is broken or cut short. Ask for the link again.</div>;
+  if (client === null) {
+    return (
+      <div className="share-state" role="alert">
+        {isLive() ? 'This link has been taken down, or Brand Book can’t be reached right now. Ask for the link again.' : 'This link is broken or cut short. Ask for the link again.'}
+      </div>
+    );
+  }
   return <BrandBookScreen client={client} viewOnly onChange={() => {}} onNewClient={() => {}} />;
 }
 

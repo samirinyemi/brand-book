@@ -41,6 +41,11 @@ export interface Client {
   fonts?: { heading?: CustomFont; body?: CustomFont };
   /** The book's sections, once the designer has changed them; the template's starting set until then. */
   book?: BookSection[];
+  /**
+   * A live share link, once made: its id, and the secret key that lets this
+   * browser update it. The key never leaves this browser except to update the link.
+   */
+  live?: { id: string; key: string };
 }
 
 export const MAX_COLOURS = 5;

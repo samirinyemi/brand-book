@@ -6,7 +6,8 @@ import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolv
 import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
-import { SharePanel } from '../components/share-panel';
+import { SharePanel, type LiveStatus } from '../components/share-panel';
+import { pushLive, shareable } from '../lib/share';
 import { DraftWords } from '../components/draft-words';
 import { applyDraft, confirmDraft, DRAFTED } from '../lib/draft-apply';
 import { ensureClientFonts, FONT_CATEGORIES, FONT_FILE_TYPES, GOOGLE_FONTS, loadGoogleFont, previewFamily, readFontFile, resolvePairing, useClientFonts, type CustomFont, type FontCategory, type FontSlot } from '../lib/custom-fonts';
@@ -44,6 +45,23 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
   const [shareOpen, setShareOpen] = useState(false);
   // "Preview as client": the book exactly as a share link shows it, without leaving the editor.
   const [previewing, setPreviewing] = useState(false);
+  // A live link follows the designer's edits: each change is sent a moment after it is made.
+  const [liveStatus, setLiveStatus] = useState<LiveStatus>('idle');
+  const liveBody = client.live && !viewOnly ? JSON.stringify(shareable(client).client) : null;
+  useEffect(() => {
+    if (!liveBody || !client.live) return;
+    setLiveStatus('saving');
+    const t = setTimeout(async () => {
+      const r = await pushLive(client);
+      if (r.ok) return setLiveStatus('saved');
+      setLiveStatus(r.reason);
+      // Taken down somewhere else: forget it, so a new one can be made.
+      if (r.reason === 'gone') { const { live: _l, ...rest } = client; onChange(rest); }
+    }, 1500);
+    return () => clearTimeout(t);
+    // Only a change to what the client sees is sent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveBody, client.live?.id]);
   const reading = viewOnly || previewing;
   const [indexOpen, setIndexOpen] = useState(false);
   const progress = useScrollProgress();
@@ -198,7 +216,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           <button className="btn btn-primary" onClick={() => setPreviewing(false)}>Back to editing</button>
         </div>
       )}
-      {shareOpen && !reading && <SharePanel client={client} onClose={() => setShareOpen(false)} />}
+      {shareOpen && !reading && <SharePanel client={client} onClose={() => setShareOpen(false)} onChange={onChange} liveStatus={liveStatus} />}
 
       {/* The index: every section, large, with a small preview of each. */}
       {indexOpen && (
