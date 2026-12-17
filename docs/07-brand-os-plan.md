@@ -304,7 +304,7 @@ Built tonight: Showcase and Photography, uploads, more layouts, per-section shuf
 - ~~**Colour for data**~~: built on 17 December (categorical, sequential and diverging palettes from the brand, checked, with sample charts). Was: a chart palette (categorical, sequential) built from the brand colours, with contrast checked.
 - **Templates in use** (social posts built on 17 December; email, slides and Word still to do): social templates (post, story, cover), email signature and newsletter header, slides, letterhead in Word.
 - **Physical** (a first Packaging and signage section built on 17 December, drawn plus uploads): packaging, signage, merchandise and uniforms, each a section that takes uploads.
-- **Moodboard canvas:** a free board where pictures can be dragged and sized, not just a grid.
+- ~~**Moodboard canvas**~~: dropped on 17 December. Brand Book makes a brand's digital assets easy to get; it is not another design tool.
 - **More motion in use:** accordion, tabs, modal and page transition, beside the four loops we have.
 - ~~**Assets, grouped**~~: built on 18 December (logo files, typefaces with Google Fonts links, CSS, ASE and JSON colours, imagery with sizes, Download everything).
 - **Sound:** a sonic logo or a short sound, for brands that have one.
@@ -435,4 +435,4 @@ One prompt per phase, ready to paste into a new session. Each one says what to r
 - **Design tokens:** W3C JSON (Figma Variables, Tokens Studio, code) and a Tailwind CSS 4 theme. This is the first part of phase 8's "export the brand as data".
 - **Sections:** Colour for data, Social templates, Packaging and signage, People and history.
 
-**Still to build (not accounts or Pro):** email signature and newsletter header, slides and Word templates; a free moodboard canvas; more motion in use (accordion, tabs, modal, page transitions); a sound section (needs audio uploads); separate mark and wordmark uploads; the brand check (phase 8, needs a server and AI); the hosted share link with a password (needs a Blob store you approve).
+**Still to build (not accounts or Pro):** email signature and newsletter header, slides and Word templates; more motion in use (accordion, tabs, modal, page transitions); a sound section (needs audio uploads); separate mark and wordmark uploads; the brand check (phase 8, needs a server and AI); the hosted share link with a password (needs a Blob store you approve).
