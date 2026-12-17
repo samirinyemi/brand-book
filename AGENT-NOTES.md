@@ -72,6 +72,8 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 - Every one of the 20 sections on a phone (375 × 812), by eye on one contact sheet, and for overflow at 1440, 1024, 768 and 375.
 - The panel at 1440, 1024 and 375; the pattern Adjust panel open at 1440.
 - The 27-page PDF of the 20-section book, by eye on a contact sheet.
+- Assets, Showcase and Photography in both looks at 1440, 1280, 1024 and 375: nothing runs off the screen, checked by eye on contact sheets.
+- Every Assets download in both looks, clicked in the test browser: 3 logo SVGs, the PNG, CSS, ASE, JSON, a picture and the ZIP all come out, and the font button opens its Google Fonts page.
 
 ## What I couldn't check
 
