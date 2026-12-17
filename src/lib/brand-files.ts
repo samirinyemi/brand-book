@@ -43,6 +43,7 @@ export function brandJson(client: Client, pairing: Pairing, template: Template):
   const voice = book.find((s) => s.type === 'voice');
   const principles = book.find((s) => s.type === 'principles');
   const statement = book.find((s) => s.type === 'statement');
+  const found = book.find((s) => s.type === 'foundations');
   const m = motion ? motionStyle(motion.text?.preset) : undefined;
   const shares = colourShares(client, t.proportions);
   const share = (hex: string) => shares.find((k) => k.hex === hex)?.share;
@@ -85,6 +86,11 @@ export function brandJson(client: Client, pairing: Pairing, template: Template):
       traits: [1, 2, 3].map((i, k) => ({ is: voice.text?.[`is${i}`] ?? ['Clear', 'Warm', 'Confident'][k], isNot: voice.text?.[`not${i}`] ?? ['Cold', 'Gushing', 'Loud'][k] })),
       sayThis: voice.text?.say, notThis: voice.text?.notsay,
     } : undefined,
+    foundations: found ? {
+      mission: found.text?.mission, vision: found.text?.vision, audience: found.text?.audience,
+      tagline: found.text?.tagline, boilerplate: found.text?.boilerplate,
+      values: [1, 2, 3].map((i) => ({ name: found.text?.[`value${i}name`], line: found.text?.[`value${i}`] })).filter((x) => x.name || x.line),
+    } : undefined,
     principles: principles ? [1, 2, 3].map((i, k) => principles.text?.[`p${i}`] ?? ['Say it plainly', 'Made with care', 'Leave room'][k]) : undefined,
     sections: book.map((s, i) => ({ number: i + 1, title: s.title, type: s.type, layout: s.layout })),
     meta: { look: template.name, made: new Date().toISOString().slice(0, 10), source: 'Brand Book' },
@@ -117,6 +123,16 @@ export function brandLlmsTxt(client: Client, pairing: Pairing, template: Templat
   ];
   if (d.motion) lines.push('', '## Motion', `- ${d.motion.style}: ${d.motion.feel}`, `- Enter ${d.motion.easings.enter}, move ${d.motion.easings.move}, exit ${d.motion.easings.exit}.`);
   if (d.voice) lines.push('', '## Voice', ...d.voice.traits.map((t: { is: string; isNot: string }) => `- ${t.is}, not ${t.isNot}.`));
+  if (d.foundations) {
+    const f = d.foundations as { mission?: string; vision?: string; audience?: string; tagline?: string; boilerplate?: string; values: { name?: string; line?: string }[] };
+    lines.push('', '## Foundations');
+    if (f.mission) lines.push(`- Mission: ${f.mission}`);
+    if (f.vision) lines.push(`- Vision: ${f.vision}`);
+    if (f.audience) lines.push(`- Audience: ${f.audience}`);
+    if (f.tagline) lines.push(`- Tagline: ${f.tagline}`);
+    for (const x of f.values) lines.push(`- Value: ${[x.name, x.line].filter(Boolean).join(': ')}`);
+    if (f.boilerplate) lines.push('', f.boilerplate);
+  }
   if (d.principles) lines.push('', '## Principles', ...d.principles.map((p: string) => `- ${p}`));
   lines.push('', `Made with Brand Book. Sections: ${d.sections.map((s: { title: string }) => s.title).join(', ')}.`, '');
   return lines.join('\n');

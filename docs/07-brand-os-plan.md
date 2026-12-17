@@ -299,8 +299,8 @@ From Vessa's public pages and changelog. Not confirmed: which AI model they use,
 
 Built tonight: Showcase and Photography, uploads, more layouts, per-section shuffle, grid and pattern adjust. Still missing, roughly in order of how often a client asks for them:
 
-- **Logo family:** primary, mark, wordmark and lockups side by side; favicon and app icon at real sizes.
-- **Brand foundations:** mission, vision, values, audience, personality, tagline and a boilerplate paragraph.
+- ~~**Logo family**~~: built on 18 December (app icon, favicon sizes, profile picture, lockups). Separate mark and wordmark files still need uploads of their own.
+- ~~**Brand foundations**~~: built on 18 December (mission, vision, values, audience, tagline, boilerplate).
 - **Colour for data:** a chart palette (categorical, sequential) built from the brand colours, with contrast checked.
 - **Templates in use:** social templates (post, story, cover), email signature and newsletter header, slides, letterhead in Word.
 - **Physical:** packaging, signage, merchandise and uniforms, each a section that takes uploads.

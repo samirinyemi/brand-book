@@ -58,6 +58,8 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 28. **Assets, grouped like a proper brand kit.** A big Download everything (ZIP) at the top, then five groups: **Logo files** (full colour, one colour dark, one colour light, and a 2000 px PNG), **Typefaces** (each font with Get it on Google Fonts, or your uploaded file), **Colours** (CSS, Swatches for Adobe as an .ase file, brand data), **Imagery** (each upload with its pixel size and file size) and **The guide** (PDF, brand site, AI summary). The ZIP has folders for logo, colours and pictures. Checked: the dark logo is recoloured, the PNG is 2000 px wide, the .ase file reads back with the exact colour codes, and the ZIP lists every file.
 29. **PDF packs better.** Sections printed from the web book are laid out at laptop width and scaled onto A4, so a page holds what a screen does. The full 20-section test book went from 38 pages to 27, in 5 seconds.
 
+30. **Two new sections from the "still lacks" list.** **Logo family**: the logo as an app icon, a favicon at 64, 32 and 16 px, a profile picture, and lockups with the name (across, stacked, and reversed on the main colour). A wide wordmark that already spells the name stands alone. Layouts: Sizes then lockups, Lockups first, Sizes only. **Brand foundations**: mission, vision, three values, audience, tagline and a boilerplate paragraph, all typed on the page. Layouts: Stacked, Mission on colour, List. What you type goes into brand.json and the AI summary. Both are in the section library (Logo and Words). Checked in both looks at 1440, 1024 and 375, and in the PDF (one page each).
+
 ## Checks I ran
 
 - Type check and build pass after every change.

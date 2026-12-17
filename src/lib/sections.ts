@@ -25,6 +25,8 @@ export type SectionType =
   | 'digital'
   | 'gallery'
   | 'imagery'
+  | 'family'
+  | 'foundations'
   | 'text';
 
 export interface SectionLayout {
@@ -175,6 +177,24 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'row', name: 'Row', hint: 'One row that scrolls sideways.' },
     ],
   },
+  family: {
+    title: 'Logo family', group: 'Logo',
+    blurb: 'The logo where it lives: app icon, favicon, profile picture, and set beside the name as lockups.',
+    layouts: [
+      { id: 'all', name: 'Sizes, then lockups', hint: 'The small sizes first, then the lockups with the name.' },
+      { id: 'lockups', name: 'Lockups first', hint: 'The logo with the name, across and stacked, then the sizes.' },
+      { id: 'sizes', name: 'Sizes only', hint: 'Just the app icon, favicon and profile picture.' },
+    ],
+  },
+  foundations: {
+    title: 'Brand foundations', group: 'Words', once: true,
+    blurb: 'Mission, vision, values, audience, tagline and a boilerplate paragraph.',
+    layouts: [
+      { id: 'stack', name: 'Stacked', hint: 'The mission large, then the vision, the values and the rest.' },
+      { id: 'colour', name: 'Mission on colour', hint: 'The mission on a block of the main colour.' },
+      { id: 'list', name: 'List', hint: 'Each part in a row, its name on the left.' },
+    ],
+  },
   imagery: {
     title: 'Photography', group: 'Foundations',
     blurb: 'The kind of pictures the brand uses, with what to look for and what to avoid.',
@@ -227,7 +247,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
 };
 
 /** The order kinds appear in the section library. */
-export const LIBRARY: SectionType[] = ['statement', 'principles', 'voice', 'text', 'logo', 'misuse', 'colour', 'accessibility', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'gallery', 'imagery', 'introduction', 'assets'];
+export const LIBRARY: SectionType[] = ['foundations', 'statement', 'principles', 'voice', 'text', 'logo', 'family', 'misuse', 'colour', 'accessibility', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'gallery', 'imagery', 'introduction', 'assets'];
 
 /** One section in a client's book, as saved. */
 export interface BookSection {

@@ -12,6 +12,7 @@ import { ArrowUpRight, Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
 import { mediaSections } from '../components/media';
+import { brandSections } from '../components/brand-sections';
 import { moreLayouts } from '../components/layouts';
 import { moreSections } from '../components/more-sections';
 import { AltIntro, ApplicationsWall, extraSections, TypeInUse } from '../components/web-sections';
@@ -1302,6 +1303,7 @@ export const indexManual: Template = {
       ...extraSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
       ...moreSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
       ...mediaSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
+      ...brandSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
     },
     book: ['introduction', 'logo', 'misuse', 'colour', 'accessibility', 'typography', 'iconography', 'grid', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'assets'],
   },
