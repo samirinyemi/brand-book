@@ -240,6 +240,49 @@ Seen in your own Vessa brand ("swivel 123456"), in its editor and preview. Nothi
 
 **Suggested next build:** the colour mosaic with its layout choice. It's small, you can see it at once, and it sets up the "layout choice per section" pattern that every other section reuses. Then the section library (add, hide, reorder), then editing on the page.
 
+## Built on 17 December (brand-os branch)
+
+- The colour mosaic for 1 to 8 colours, with Mosaic, Proportions and Sheet layouts.
+- The section library: Statement, Principles, Tone of voice, Wrong ways, Motion and a blank section, plus the six we had. Add between any two sections, hide, rename, reorder and remove.
+- A layout choice on every main section, and typing titles and words right on the page.
+- Desktop, tablet and phone previews in Customise.
+- The Motion section: the logo animated from its own SVG (draw in, rise, build) and four motion styles of our own with copyable curves.
+- Our own navigation: a slim top bar and a full-screen index with a preview of each section, instead of a contents column like Vessa's.
+- A clean Geist and Inter font pairing, as the stand-in for Switzer.
+
+## Looks, not templates
+
+You said picking a template makes the product feel templated. The fix is already half built: each section has its own layouts, and the book is made of sections you choose.
+
+- **What changes:** "Template" becomes **Look** in Customise (done). A look only sets the type, rules, corners and spacing. The page structure comes from the sections and layouts the designer picks.
+- **Next:** more layouts per section (aim for four to six each), so two books in the same look still come out different. And a "Shuffle layouts" button that picks a fresh, balanced set in one click.
+- **Later:** a third and fourth look, and a choice of look per section for designers who want to mix.
+
+## How Vessa uses AI, and what we would do
+
+From Vessa's public pages and changelog. Not confirmed: which AI model they use, usage limits, and the exact MCP tool names.
+
+**Vessa**
+- **AI start:** you give it your website or a few sentences. With a link, it reads the live site for colours, fonts and the logo, pulls big images into the moodboard and writes a short brief. Then it drafts each section in turn (Intro, Colour, Type, Motion, Voice, Applications), with Generate and Refine.
+- **Review:** AI drafts are marked as unconfirmed until you accept them, and publishing lists the ones you haven't checked. A saved version is kept before every AI change.
+- **Motion is not AI:** you pick one of four motion styles.
+- **MCP server:** your own AI (Claude, Cursor) can list your brands, read one, read a website's colours and fonts, create a guideline, edit every section, swap the logo, reorder and publish. It can't buy, delete or change a published address. The open editor updates live when the AI edits.
+- **Machine-readable brand:** every published guide has a brand.json (colours with roles and usage, fonts and sizes, logo versions and clear space, motion curves, voice) and an llms.txt summary, readable without an account.
+- **Underneath:** most likely a language model filling a fixed set of fields per section. The scan and the sentences both feed the same fields.
+
+**Brand Book, in three steps**
+1. **AI start (needs accounts and a server):** "Tell us about the brand", by website or a few sentences. We already read the logo's colours and shape; the AI adds the words (intro, statement, principles, voice) and **also picks sections and layouts**, which Vessa's can't. Every drafted section shows a small "Drafted, check it" mark on the page with **Looks right** and **Rewrite** buttons, right where you read it. A saved version before every AI change. The AI key stays on the server, never in the browser.
+2. **brand.json and llms.txt (can start now):** our Assets section already downloads the brand as data. Grow it to cover colours with roles and usage, fonts and type sizes, logo versions and clear space, motion curves, voice and sections. With the share link, publish both at the client's link.
+3. **MCP server (after the share link):** the same actions the editor uses (read a brand, edit a section, change colours and fonts, add or reorder sections, choose a layout), so a designer's own AI can work on a book. Sign-in per designer, nothing destructive, and the open book updates live.
+
+**Needs you:** the AI provider and its key (in Vercel's settings, never in the code), and a monthly limit per account so costs stay predictable.
+
+## Switzer
+
+Switzer is free from Fontshare under the ITF Free Font Licence, but it isn't on npm, and the licence may not allow putting the font files in a public repository like ours. Two ways forward, your call:
+- **Ask ITF / read the licence:** if bundling in a public repo is allowed, download it from Fontshare and add it as a pairing (Switzer for headings and body, or Switzer with Inter).
+- **Keep Geist and Inter:** already bundled, open licence (SIL OFL), and very close in feel. That's what the app uses now.
+
 ## Where this collides with the current plan
 
 - **Stage 2 is due Friday 18 December:** sign-up, saved clients, Add a page, logo assets, PNG downloads and the watermark. Several new steps need parts of it (uploads need cloud storage, sharing needs accounts), so stage 2 can't just be dropped.
@@ -292,7 +335,9 @@ The watermark, PNG downloads, logo assets and Pro in naira still need a place. T
 6. **Pricing.** Vessa charges once per brand, and that's a strong pitch to freelancers. Should Pro stay a subscription in naira, or should a one-time price per client also be tested?
 7. **The name.** "Brand Book" fits the PDF. If this grows into a live brand that a client keeps using, the name may need to grow too. There's no need to decide now.
 8. **Web page or A4 pages on screen. Decided on 17 December:** the book on screen is a web page, like Vessa's, and the PDF is laid out separately from the same content (section 2).
-9. **Motion.** The automatic logo animation and uploaded GIF, MP4, WebM and Lottie files go into phase 5a. Is that early enough, or should the logo animation come with phase 1?
+9. **Motion. Done on 17 December:** the logo animation and motion styles are built. Uploaded GIF, MP4, WebM and Lottie files still wait for accounts and storage (phase 5a).
+10. **Switzer:** check its licence for a public repository, or keep Geist and Inter (see "Switzer").
+11. **AI:** which provider, and what monthly limit per account (see "How Vessa uses AI").
 
 ## Prompts for each phase
 

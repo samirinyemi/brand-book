@@ -112,14 +112,16 @@ All buttons are pills, 44 px tall (36 px for the small size), with 20 px on each
 
 **Changed on 17 December:** the brand book works like a website, after Vessa's guidelines (layout only, nothing copied). The book is the page; the app stays out of its way. This replaces direction A, "Docked panel" (16 December), which kept the book in a box inside the app.
 
-- **The book:** fills the window beside the contents and scrolls with the window, like any website. It takes its look from the template, not from this document. Sections are large: an opening that fills the screen in the client's main colour, then Logo, Colour, Typography, Applications and Assets, each with a running head, a very large title and a short line.
-- **Contents, laptop (1024 and wider):** a column on the left that stays in view, 248 wide (208 below 1280), `--surface-sunken` with a 1 px `--line` edge. From the top: "← Clients", the client's name and "Brand guidelines", then "Contents" with numbered sections. The section being read is `--ink` with an 18 px dash; the others are `--ink-muted`. "06 sections" under the list, and "Saved in this browser" at the bottom.
-- **The tools:** one floating pill at the top right, `--ink`, fully round: Customise, Share and Download PDF. Download PDF is `--accent`; Customise turns white while its drawer is open. Share is shown but off until accounts arrive.
-- **Customise:** a white drawer, 380 wide, slides over the page from the right, so each change shows on the page as it happens. Template switch, then Colours (rows with a swatch, name and code; the chosen row is `--surface-sunken`; "Change [colour]" with the code and picker under them), a hairline, then Fonts (one card per pairing). Close with ×, Escape or Customise again.
-- **Portrait tablet, 768 to 1023:** no column. The contents become a row of chips that sticks to the top of the page, with "←" for Clients; the chosen chip is `--ink` with white text. The tools stay at the top right, beside the chips.
-- **Phone, under 768:** the same chips at the top. The tools move to the bottom centre, Download shows only its icon, and the drawer fills the screen.
+**Changed again on 17 December:** the light contents column on the left is gone. It was too close to Vessa's own navigation, and you asked for our own.
 
-**Why:** the brand book is what the designer sells, so it gets the whole window, and the client sees the same page the designer does. The app's own look stays quiet: one dark pill and a light column.
+- **The book:** fills the whole window under the top bar and scrolls with it, like any website. It takes its look from the template, not from this document.
+- **The top bar (every size):** fixed, 56 tall (52 on a phone), white at 92% with a blur and a 1 px `--line` under it. From the left: a round "←" for Clients, the client's name in the heading font, a "/" in `--line`, then the section being read ("04 Colour ⌄") as a pill button. On the right: Customise, Share and Download PDF, as quiet pill buttons; Download is `--ink` with white text, and Customise turns `--ink` while its drawer is open. A 2 px `--ink` line along the bottom edge fills as you read.
+- **The index:** the section button opens it. It covers the page under the bar, on `--canvas`: "Index", the client's name very large, then a grid of white cards, one per section, each with a small preview drawn in the client's own colours and fonts (the main colour with the name, the logo, the colour stripes, "Aa", an easing curve, a business card) and its number and title. The section being read has a 2 px `--ink` ring. Click a card to go there; × or Escape closes it.
+- **Customise:** a white drawer, 380 wide, slides in from the right under the bar. On wide screens (1280 and up) the page moves over to make room. Style and Sections tabs; desktop, tablet and phone preview sizes.
+- **Tablet, under 1024:** Customise and Share show only their icons; Download keeps its words.
+- **Phone, under 768:** the client's name hides, all three tools are icons only, the index is two cards across, and the drawer fills the screen.
+
+**Why:** the brand book is what the designer sells, so it gets the whole window, and the client sees the same page the designer does. The app's own look stays quiet: one slim bar, and an index you open only when you want it.
 
 ## 8. Tokens to copy into the app
 

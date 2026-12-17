@@ -18,9 +18,12 @@
 
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
 - **Colours from the logo:** bright colours come first, then greys and black. The designer can rename, change, add (up to five) or remove colours. Light and Dark are the two text colours.
-- **Fonts:** four pairings to pick from, all bundled with the app.
+- **Fonts:** pairings to pick from in each template, all bundled with the app, including a clean Geist and Inter pairing in both.
 - **Template 1, "Studio" (src/templates/studio.tsx):** 11 pages: cover, logo, construction, clear space, wrong ways, colours, colour in use, typography, type sizes, business card and social posts.
-- **The brand book screen:** works like a website (since 17 December). The book is the page and scrolls with the window, in six sections: Introduction, Logo, Colour, Typography, Applications and Assets. A light contents column follows your reading; Customise opens the template, colour and font controls in a drawer over the page. Colour codes copy on click, and Assets downloads the PDF, the logo, the colours as CSS and the brand as data.
+- **The brand book screen:** works like a website (since 17 December). The book is the page, runs the full width and scrolls with the window. A slim bar at the top holds the client, the section being read (which opens a full-screen index of every section, with a small preview of each), a line that fills as you read, and Customise, Share and Download PDF. A new book starts with Introduction, Logo, Wrong ways, Colour, Typography, Motion, Applications and Assets.
+- **Customise:** a drawer over the page. Style tab: the look (Studio or Index), colours and fonts. Sections tab: add sections from a library (Statement, Principles, Tone of voice, Wrong ways, Motion, a blank section and more), hide, rename, reorder or remove them. On the page, each section shows its name, a layout choice (two or three per section, such as Mosaic, Proportions and Sheet for Colour), move and hide buttons, and "Add a section here" between sections. Titles and words can be typed into right on the page. Desktop, tablet and phone previews.
+- **Motion section:** the client's own SVG logo is animated from its shapes (draw in, rise, or build), with four motion styles (Gentle, Crisp, Bouncy, Measured) whose curves and timings copy as CSS. It stays still for people who turn motion off.
+- **Assets:** colour codes copy on click; the Assets section downloads the PDF, the logo, the colours as CSS and the brand as data.
 - **PDF download:** "Download PDF" saves 11 A4 landscape pages, made in the browser from the template's print pages.
 - **Saving:** one client, kept in this browser only (localStorage) until sign-up comes in stage 2. No watermark yet.
 
