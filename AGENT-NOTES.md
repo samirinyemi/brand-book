@@ -47,6 +47,17 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 18. **Option-click moves any single thing.** In Customise, hold Option (Alt) and click any element (a label, a swatch, a line inside a card, a picture) to move or resize just that, with the same frame. It's saved by where it sits in the layout and comes back after a reload, in the PDF, the share link and the brand site.
 19. **Live share links, built and off until storage is connected.** Share → "Make a live link" gives a link that stays the same and follows your edits: each change reaches it about 1.5 seconds later, and a reader's open tab checks for the latest when they come back to it and every minute. "Take the link down" ends it for everyone. Without accounts, a secret key kept in your browser is what lets you update or take down the link; the server keeps only its hash. Tested: 14 checks on the server function against stand-in storage (make, read, update, wrong or missing key refused, too big refused, take down), and the whole flow in a headless Chrome with a stand-in server. Here at localhost the panel says live links aren't switched on yet.
 
+20. **Customise slides in and the site shrinks.** Like your portfolio's menu, but the website doesn't move off to the left: it shrinks into a rounded card beside the dark panel, so you still see all of it. The panel's top is redesigned: the client's name, the device switch, a round close button, then two big numbered tabs, 01 Style and 02 Sections.
+21. **Moves now push the layout (auto layout).** Making something bigger takes real room, and moving it down pushes everything under it. Tested on Motion: a bigger, lower title pushed the next block down from 352 to 673 px.
+22. **Shuffle one section.** Each section's bar has its own Shuffle, next to the layouts. Shuffle layouts in the panel still does the whole book.
+23. **Uploads.** Add your own pictures, GIFs and videos, each with a title, a note and a link to where it lives. New sections: **Showcase** (mock-ups, heroes, versions: grid, feature, stack, moodboard, row) and **Photography** (moodboard, feature, rules). **Digital** takes your own website designs in a browser frame, with the rest as "More screens". **Graphic elements** takes your own patterns. **Motion** takes motion files, and shows four "In use" loops (carousel, reveal, switch, message) that use your pictures. Uploads stay in this browser; a live link sends them too.
+24. **Grid is just the grid.** No website mock-up. Adjust sets columns (4, 6, 8, 12), margin and gutter. Layouts: Columns, Modular, Spacing.
+25. **Pattern you can adjust.** Size, angle, strength, spacing, background and logo colour for the logo pattern; size and background for the close crop; angle and count for the bands.
+26. **More layouts per section,** so books don't all look alike: Colour (Swatches, Bands), Logo (On colours), Typography (Characters), Wrong ways (Do and don't, Large).
+27. **Business card back** is a very light grey now, so it reads on the white page.
+28. **Assets** lists every uploaded piece, and an **Everything** ZIP (logo, CSS, brand data, AI summary, pictures).
+29. **PDF packs better.** Sections printed from the web book are laid out at laptop width and scaled onto A4, so a page holds what a screen does. The full 20-section test book went from 38 pages to 27, in 5 seconds.
+
 ## Checks I ran
 
 - Type check and build pass after every change.
@@ -57,6 +68,10 @@ Everything is on the `brand-os` branch in `Claude code/brand-book-os`, at **http
 - The PDF:
   - With Google fonts, I pulled the typography page out of the file and checked the fonts by eye.
   - A 12-section book gives 16 pages in both looks, and the new 14-section starting book gives 18. I checked them all on a contact sheet.
+
+- Every one of the 20 sections on a phone (375 × 812), by eye on one contact sheet, and for overflow at 1440, 1024, 768 and 375.
+- The panel at 1440, 1024 and 375; the pattern Adjust panel open at 1440.
+- The 27-page PDF of the 20-section book, by eye on a contact sheet.
 
 ## What I couldn't check
 

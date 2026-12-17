@@ -5,6 +5,8 @@
  *   PUT    ?id=          a brand, header x-edit-key   updates it
  *   DELETE ?id=          header x-edit-key            takes it down
  *   GET    ?id=                                       the brand, for the reader
+ *   PUT    ?id=&media=   a picture or film, x-edit-key   keeps one of the book's own files
+ *   GET    ?id=&media=                                   that file, for the reader
  *
  * There are no accounts yet, so the edit key is the only proof of who may
  * change a link: it is made here, given once to the designer's browser, and
@@ -13,7 +15,7 @@
  * Off until a Blob store is connected to the Vercel project (BLOB_STORE_ID
  * or BLOB_READ_WRITE_TOKEN): until then every call answers 503 "off".
  */
-import { del, get, put } from '@vercel/blob';
+import { del, get, list, put } from '@vercel/blob';
 import { z } from 'zod';
 
 declare const process: { env: Record<string, string | undefined> };
@@ -31,6 +33,12 @@ const brandSchema = z.object({
 }).passthrough();
 
 const idSchema = z.string().regex(/^[A-Za-z0-9_-]{12}$/);
+/** A file's id, as the designer's browser made it; a film's first frame ends in ".poster". */
+const mediaSchema = z.string().regex(/^[A-Za-z0-9_-]{12}(\.poster)?$/);
+/** Under Vercel's 4.5 MB request limit. Larger films stay in the designer's browser; readers see their first frame. */
+const MEDIA_MAX = 4_000_000;
+const MEDIA_TYPES = /^(image\/(png|jpeg|webp|gif|avif)|video\/(mp4|webm))$/;
+const mediaPath = (id: string, media: string) => `live/${id}/m/${media}`;
 
 const on = () => Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
 const path = (id: string) => `live/${id}.json`;
@@ -91,11 +99,38 @@ function idFrom(request: Request): string | null {
   return idSchema.safeParse(id).success ? id : null;
 }
 
+/** The file asked for, when the request is about one; undefined when it isn't, null when the name is wrong. */
+function mediaFrom(request: Request): string | null | undefined {
+  const m = new URL(request.url).searchParams.get('media');
+  if (m === null) return undefined;
+  return mediaSchema.safeParse(m).success ? m : null;
+}
+
+async function readMedia(id: string, media: string): Promise<Response> {
+  const res = await get(mediaPath(id, media), { access: 'private' });
+  if (!res || res.statusCode !== 200) return json({ error: 'not-found' }, 404);
+  // A file's id is new for every upload, so what it holds never changes.
+  return new Response(res.stream, { headers: { 'content-type': res.blob.contentType ?? 'application/octet-stream', 'cache-control': 'private, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
+}
+
+async function writeMedia(id: string, media: string, request: Request): Promise<Response> {
+  const type = (request.headers.get('content-type') ?? '').split(';')[0].trim();
+  if (!MEDIA_TYPES.test(type)) return json({ error: 'bad-request' }, 400);
+  if (Number(request.headers.get('content-length') ?? 0) > MEDIA_MAX) return json({ error: 'too-big' }, 413);
+  const body = await request.arrayBuffer();
+  if (body.byteLength > MEDIA_MAX || body.byteLength === 0) return json({ error: body.byteLength ? 'too-big' : 'bad-request' }, body.byteLength ? 413 : 400);
+  await put(mediaPath(id, media), body, { access: 'private', contentType: type, allowOverwrite: true, addRandomSuffix: false });
+  return json({ ok: true });
+}
+
 export async function GET(request: Request) {
   if (!on()) return json({ error: 'off' }, 503);
   const id = idFrom(request);
   if (!id) return json({ error: 'not-found' }, 404);
+  const media = mediaFrom(request);
+  if (media === null) return json({ error: 'not-found' }, 404);
   try {
+    if (media) return await readMedia(id, media);
     const stored = await read(id);
     if (!stored) return json({ error: 'not-found' }, 404);
     return json({ brand: stored.brand, updated: stored.updated });
@@ -124,6 +159,19 @@ export async function PUT(request: Request) {
   if (!on()) return json({ error: 'off' }, 503);
   const id = idFrom(request);
   if (!id) return json({ error: 'not-found' }, 404);
+  const media = mediaFrom(request);
+  if (media === null) return json({ error: 'bad-request' }, 400);
+  if (media) {
+    try {
+      const stored = await read(id);
+      if (!stored) return json({ error: 'not-found' }, 404);
+      if (!(await owns(stored, request))) return json({ error: 'forbidden' }, 403);
+      return await writeMedia(id, media, request);
+    } catch (err) {
+      console.error('share media failed', err);
+      return json({ error: 'failed' }, 502);
+    }
+  }
   const got = await brandFrom(request);
   if ('error' in got) return got.error;
   try {
@@ -146,6 +194,13 @@ export async function DELETE(request: Request) {
     const stored = await read(id);
     if (!stored) return json({ ok: true });
     if (!(await owns(stored, request))) return json({ error: 'forbidden' }, 403);
+    // The link's own files go with it.
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: `live/${id}/m/`, cursor });
+      if (page.blobs.length) await del(page.blobs.map((b) => b.url));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
     await del(path(id));
     return json({ ok: true });
   } catch (err) {

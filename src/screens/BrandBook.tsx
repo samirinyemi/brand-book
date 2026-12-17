@@ -1,7 +1,9 @@
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, FileDown, Eye, EyeOff, Heart, Mail, Star, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, Shuffle, SlidersHorizontal, Trash2, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { BookPage, LogoMark } from '../components/book';
 import { printPages, saveText, useCurrentSection, WebBook, WebSectionPage } from '../components/web';
+import { SectionControls } from '../components/section-controls';
+import { itemsInBook, saveMedia, saveZip } from '../lib/media';
 import { addSection, bookOf, canAdd, LIBRARY, moveSection, removeSection, resolveSection, SECTION_KINDS, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
 import { brandJson, brandLlmsTxt, coloursCss, slug } from '../lib/brand-files';
 import { isHex, normaliseHex, textOn } from '../lib/colour';
@@ -64,7 +66,9 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
   }, [liveBody, client.live?.id]);
   const reading = viewOnly || previewing;
   const [indexOpen, setIndexOpen] = useState(false);
-  const progress = useScrollProgress();
+  const pageRef = useRef<HTMLDivElement>(null);
+  const progress = useScrollProgress(pageRef);
+  const shrink = useShrink();
   const [tab, setTab] = useState<'sections' | 'style'>('style');
   // While customising: how wide to show the book, to check it on smaller screens.
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'phone'>('desktop');
@@ -134,17 +138,64 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
       setSiteBusy(false);
     }
   }
+  const pieces = itemsInBook(book.map((b) => resolveSection(b)));
   const assets: WebAsset[] = [
     { id: 'pdf', name: 'Brand book', detail: `The whole guide, ${pages.length} A4 pages for print and sending on`, format: 'PDF', run: download.start, busy: download.busy },
     { id: 'logo', name: 'Logo', detail: `Full colour, as supplied (${client.logo.fileName})`, format: 'SVG', run: () => saveText(`${name}-logo.svg`, client.logo.svg, 'image/svg+xml') },
     { id: 'css', name: 'Colours for the web', detail: 'Every colour as a CSS variable, ready to paste', format: 'CSS', run: () => saveText(`${name}-colours.css`, coloursCss(client), 'text/css') },
     { id: 'json', name: 'Brand data', detail: 'Colours with their roles, fonts and sizes, logo rules, motion and voice, for other tools', format: 'JSON', run: () => saveText(`${name}-brand.json`, brandJson(client, pairing, template), 'application/json') },
     { id: 'llms', name: 'Brand summary for AI', detail: 'The same brand in plain words, for an AI to follow (llms.txt)', format: 'TXT', run: () => saveText(`${name}-llms.txt`, brandLlmsTxt(client, pairing, template), 'text/plain') },
+    ...pieces.map(({ item, where }) => ({
+      id: `m-${item.id}`, name: item.title || 'Picture', detail: `From ${where}${item.link ? ', with a link to the original' : ''}`,
+      format: item.kind === 'video' ? 'Film' : 'Picture', run: () => { void saveMedia(item); },
+    })),
+    { id: 'zip', name: 'Everything', detail: `The logo, colours, brand data and summary${pieces.length ? `, and ${pieces.length} picture${pieces.length === 1 ? '' : 's'}` : ''}, in one file`, format: 'ZIP',
+      run: () => { void saveZip(`${name}-brand-files.zip`, [
+        { name: `${name}-logo.svg`, text: client.logo.svg }, { name: `${name}-colours.css`, text: coloursCss(client) },
+        { name: `${name}-brand.json`, text: brandJson(client, pairing, template) }, { name: `${name}-llms.txt`, text: brandLlmsTxt(client, pairing, template) },
+      ], pieces.map((p) => p.item)); } },
     { id: 'site', name: 'Brand site', detail: 'This guide as one web page file, to send to a client or put online. View only, with these files inside', format: 'HTML', run: saveSiteFile, busy: siteBusy },
   ];
 
   return (
-    <div className={`site${open ? ' is-customising' : ''}`}>
+    <div className={`site${open ? ' is-customising' : ''}${open && device === 'desktop' ? ' is-shrunk' : ''}`} style={{ '--s': shrink } as CSSProperties}>
+
+      {/* The whole site, top bar and book. While customising it shrinks into a card beside the panel, so every part stays in view. */}
+      <div className="site-page" ref={pageRef}>
+        <header className="site-top">
+{!reading && (
+          <button className="site-top-back" onClick={onNewClient} aria-label="All clients" title="All clients">
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden />
+          </button>
+          )}
+          <span className="site-top-client">{client.name}</span>
+          <span className="site-top-sep" aria-hidden>/</span>
+          <button className={`site-top-where${indexOpen ? ' is-on' : ''}`} aria-expanded={indexOpen} aria-controls="book-index" onClick={() => setIndexOpen((o) => !o)}>
+            <span className="site-top-num">{two(Math.max(1, sections.findIndex((s) => s.id === current) + 1))}</span>
+            <span className="site-top-title">{sections.find((s) => s.id === current)?.title ?? sections[0]?.title}</span>
+            <ChevronDown size={16} strokeWidth={1.75} aria-hidden className="site-top-chev" />
+          </button>
+          <div className="site-top-tools" role="toolbar" aria-label="Brand book tools">
+            {!reading && (
+              <>
+                <button className="site-bar-btn" aria-label="Preview as client" title="Preview as client" onClick={() => { setOpen(false); setShareOpen(false); setIndexOpen(false); setPreviewing(true); }}>
+                  <Eye size={16} strokeWidth={1.75} aria-hidden /><span>Preview</span>
+                </button>
+                <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" aria-label="Customise" onClick={() => { setIndexOpen(false); setShareOpen(false); setOpen((o) => !o); }}>
+                  <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
+                </button>
+                <button className={`site-bar-btn${shareOpen ? ' is-on' : ''}`} aria-expanded={shareOpen} aria-controls="share" aria-label="Share" onClick={() => { setIndexOpen(false); setShareOpen((o) => !o); }}>
+                  <Link2 size={16} strokeWidth={1.75} aria-hidden /><span>Share</span>
+                </button>
+              </>
+            )}
+            <button className="site-bar-btn is-primary" onClick={download.start} disabled={download.busy} aria-live="polite" aria-label={download.busy ? 'Getting your files ready' : 'Download PDF'}>
+              {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
+              <span>{download.busy ? 'Getting your files ready…' : 'Download PDF'}</span>
+            </button>
+          </div>
+          <span className="site-top-progress" aria-hidden style={{ transform: `scaleX(${progress})` }} />
+        </header>
 
       <main className="site-main" data-device={open ? device : 'desktop'}>
         <WebBook template={template} client={client} pairing={pairing} onJump={jump} assets={assets}
@@ -154,8 +205,9 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
               onLayout={(layout) => onChange(updateSection(client, defaults, section.key, { layout }))}
               onMove={(by) => { onChange(moveSection(client, defaults, section.key, by)); requestAnimationFrame(() => jump(section.key)); }}
               onHide={() => onChange(updateSection(client, defaults, section.key, { hidden: true }))}
-              onReset={section.text && Object.keys(section.text).length ? () => onChange(updateSection(client, defaults, section.key, { text: undefined })) : undefined}
-              onConfirm={section.text?.[DRAFTED] ? () => onChange(confirmDraft(client, defaults, section.key)) : undefined} />
+              onReset={section.text && Object.keys(section.text).some((k) => !k.endsWith('items')) ? () => onChange(updateSection(client, defaults, section.key, { text: keepItems(section.text) })) : undefined}
+              onConfirm={section.text?.[DRAFTED] ? () => onChange(confirmDraft(client, defaults, section.key)) : undefined}
+              extra={<SectionControls section={section} client={client} save={(field, value) => onChange(setSectionText(client, defaults, section.key, field, value))} />} />
           ) : undefined}
           insert={open ? (after) => (
             inserting === after.key ? (
@@ -171,42 +223,9 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
             )
           ) : undefined} />
       </main>
+      </div>
 
       {/* The top bar: the client, where you are in the book, and the tools. The section name opens the index. */}
-      <header className="site-top">
-{!reading && (
-        <button className="site-top-back" onClick={onNewClient} aria-label="All clients" title="All clients">
-          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden />
-        </button>
-        )}
-        <span className="site-top-client">{client.name}</span>
-        <span className="site-top-sep" aria-hidden>/</span>
-        <button className={`site-top-where${indexOpen ? ' is-on' : ''}`} aria-expanded={indexOpen} aria-controls="book-index" onClick={() => setIndexOpen((o) => !o)}>
-          <span className="site-top-num">{two(Math.max(1, sections.findIndex((s) => s.id === current) + 1))}</span>
-          <span className="site-top-title">{sections.find((s) => s.id === current)?.title ?? sections[0]?.title}</span>
-          <ChevronDown size={16} strokeWidth={1.75} aria-hidden className="site-top-chev" />
-        </button>
-        <div className="site-top-tools" role="toolbar" aria-label="Brand book tools">
-          {!reading && (
-            <>
-              <button className="site-bar-btn" aria-label="Preview as client" title="Preview as client" onClick={() => { setOpen(false); setShareOpen(false); setIndexOpen(false); setPreviewing(true); }}>
-                <Eye size={16} strokeWidth={1.75} aria-hidden /><span>Preview</span>
-              </button>
-              <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" aria-label="Customise" onClick={() => { setIndexOpen(false); setShareOpen(false); setOpen((o) => !o); }}>
-                <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
-              </button>
-              <button className={`site-bar-btn${shareOpen ? ' is-on' : ''}`} aria-expanded={shareOpen} aria-controls="share" aria-label="Share" onClick={() => { setIndexOpen(false); setShareOpen((o) => !o); }}>
-                <Link2 size={16} strokeWidth={1.75} aria-hidden /><span>Share</span>
-              </button>
-            </>
-          )}
-          <button className="site-bar-btn is-primary" onClick={download.start} disabled={download.busy} aria-live="polite" aria-label={download.busy ? 'Getting your files ready' : 'Download PDF'}>
-            {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
-            <span>{download.busy ? 'Getting your files ready…' : 'Download PDF'}</span>
-          </button>
-        </div>
-        <span className="site-top-progress" aria-hidden style={{ transform: `scaleX(${progress})` }} />
-      </header>
 
       {previewing && (
         <div className="site-preview-bar" role="status">
@@ -251,30 +270,34 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
 
       {/* Customise: the controls, in a drawer over the page so every change shows as it happens. */}
       <aside id="customise" className="site-drawer" aria-label="Customise" inert={!open}>
-        <div className="site-drawer-head">
-          <h2 className="t-heading">Customise</h2>
-          <button className="btn-icon" aria-label="Close" onClick={() => { setOpen(false); customiseRef.current?.focus(); }}>
-            <X size={20} strokeWidth={1.75} aria-hidden />
-          </button>
-        </div>
-        <div className="dw-device" role="radiogroup" aria-label="Preview size">
-          <span className="t-label t-muted">Preview</span>
-          <div className="dw-device-seg">
-            {([['desktop', Monitor, 'Desktop'], ['tablet', Tablet, 'Tablet'], ['phone', Smartphone, 'Phone']] as const).map(([id, Icon, label]) => (
-              <button key={id} role="radio" aria-checked={device === id} aria-label={label} title={label}
-                className={`dw-device-btn${device === id ? ' is-on' : ''}`} onClick={() => setDevice(id)}>
-                <Icon size={16} strokeWidth={1.75} aria-hidden />
-              </button>
-            ))}
+        <div className="dw-top">
+          <span className="dw-kicker">Customise<span className="dw-kicker-name">{client.name}</span></span>
+          <div className="dw-top-right">
+            <div className="dw-device-seg" role="radiogroup" aria-label="Preview size">
+              {([['desktop', Monitor, 'Desktop'], ['tablet', Tablet, 'Tablet'], ['phone', Smartphone, 'Phone']] as const).map(([id, Icon, label]) => (
+                <button key={id} role="radio" aria-checked={device === id} aria-label={`Preview on ${label.toLowerCase()}`} title={label}
+                  className={`dw-device-btn${device === id ? ' is-on' : ''}`} onClick={() => setDevice(id)}>
+                  <Icon size={15} strokeWidth={1.75} aria-hidden />
+                </button>
+              ))}
+            </div>
+            <button className="dw-close" aria-label="Close" title="Close (Esc)" onClick={() => { setOpen(false); customiseRef.current?.focus(); }}>
+              <X size={18} strokeWidth={1.75} aria-hidden />
+            </button>
           </div>
         </div>
-        <div className="dw-tabs" role="tablist" aria-label="Customise">
-          {(['style', 'sections'] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} className={`bb-tab${tab === t ? ' is-on' : ''}`} onClick={() => setTab(t)}>
-              {t === 'style' ? 'Style' : 'Sections'}
+        <nav className="dw-nav" role="tablist" aria-label="Customise">
+          {([['style', 'Style', 'Look, colours and fonts'], ['sections', 'Sections', `${visible.length} in the book, their order and layouts`]] as const).map(([id, name, hint], i) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={`dw-nav-item${tab === id ? ' is-on' : ''}`} onClick={() => setTab(id)}>
+              <span className="dw-nav-num">{two(i + 1)}</span>
+              <span className="dw-nav-text">
+                <span className="dw-nav-label">{name}</span>
+                <span className="dw-nav-hint">{hint}</span>
+              </span>
             </button>
           ))}
-        </div>
+        </nav>
+        <div className="dw-body" key={tab}>
         {tab === 'sections' ? (<>
           <DraftWords client={client} pairing={pairing} onDraft={(d) => onChange(applyDraft(client, defaults, d))} onUndo={onChange} />
           <div className="dw-shuffle">
@@ -305,6 +328,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
             onChange({ ...client, fonts: fonts.heading || fonts.body ? fonts : undefined });
           }} />
         </>)}
+        </div>
       </aside>
 
       {/* The PDF's A4 pages at full size, off screen, drawn only while the PDF is made. */}
@@ -325,6 +349,12 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
       )}
     </div>
   );
+}
+
+/** Putting the words back keeps the pictures a section holds. */
+function keepItems(text?: Record<string, string>): Record<string, string> | undefined {
+  const kept = Object.fromEntries(Object.entries(text ?? {}).filter(([k]) => k.endsWith('items')));
+  return Object.keys(kept).length ? kept : undefined;
 }
 
 /** Draws every page off screen, then saves them as one PDF. */
@@ -642,17 +672,32 @@ function FontPicker({ slot, current, onPick }: { slot: FontSlot; current?: Custo
 }
 
 /** On the page while customising: the section's name, its layouts, and moving or hiding it. */
-function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset, onConfirm }: {
-  section: ResolvedSection; first: boolean; last: boolean;
+function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset, onConfirm, extra }: {
+  section: ResolvedSection; first: boolean; last: boolean; extra?: ReactNode;
   onLayout: (id: string) => void; onMove: (by: -1 | 1) => void; onHide: () => void; onReset?: () => void;
   /** Set when the AI drafted this section's words and the designer hasn't checked them yet. */
   onConfirm?: () => void;
 }) {
   const layouts = SECTION_KINDS[section.type].layouts;
+  // A fresh layout for this section only.
+  const shuffle = () => {
+    if (!layouts || layouts.length < 2) return;
+    const others = layouts.filter((l) => l.id !== section.layout);
+    onLayout(others[Math.floor(Math.random() * others.length)].id);
+  };
   return (
     <div className="st" role="group" aria-label={`${section.title} section`}>
       <span className="st-name">{section.title}</span>
-      {layouts && (
+      {layouts && layouts.length > 3 && (
+        <label className="st-pick">
+          <span className="st-pick-label">Layout</span>
+          <select value={section.layout} onChange={(e) => onLayout(e.target.value)} aria-label="Layout">
+            {layouts.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select>
+          <ChevronDown size={14} strokeWidth={1.75} aria-hidden />
+        </label>
+      )}
+      {layouts && layouts.length <= 3 && (
         <div className="st-seg" role="radiogroup" aria-label="Layout">
           {layouts.map((l) => (
             <button key={l.id} role="radio" aria-checked={section.layout === l.id} title={l.hint}
@@ -662,6 +707,10 @@ function SectionTools({ section, first, last, onLayout, onMove, onHide, onReset,
           ))}
         </div>
       )}
+      {layouts && layouts.length > 1 && (
+        <button className="st-icon" onClick={shuffle} aria-label="Shuffle this section's layout" title="Shuffle this section"><Shuffle size={15} strokeWidth={1.75} aria-hidden /></button>
+      )}
+      {extra}
       {onConfirm && (
         <span className="st-draft">
           <span className="st-draft-dot" aria-hidden />Drafted, check it
@@ -752,19 +801,35 @@ function SectionLibrary({ client, defaults, onPick, onClose }: {
 }
 
 /** How far through the book the reader is, from 0 to 1. */
-function useScrollProgress() {
+function useScrollProgress(ref: RefObject<HTMLElement | null>) {
   const [p, setP] = useState(0);
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
     const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setP(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+      const max = el.scrollHeight - el.clientHeight;
+      setP(max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0);
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
+    el.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
-    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
-  }, []);
+    return () => { el.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, [ref]);
   return p;
+}
+
+/** How much the site shrinks while customising on a laptop: enough to sit beside the panel, with a thin frame round it. */
+const PANEL_W = 440;
+const FRAME = 8;
+function useShrink() {
+  const read = () => (typeof window === 'undefined' || window.innerWidth < 1024 ? 1 : (window.innerWidth - PANEL_W - FRAME * 3) / window.innerWidth);
+  const [s, setS] = useState(read);
+  useEffect(() => {
+    const on = () => setS(read());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return Number(s.toFixed(4));
 }
 
 /** A small picture of what a section holds, for the index. Drawn in the client's colours and fonts. */

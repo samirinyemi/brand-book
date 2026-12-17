@@ -7,6 +7,7 @@
  * book falls back to the look's own pairing for those. Google Fonts travel by
  * name and load as usual.
  */
+import { mediaInBook, readMedia } from './media';
 import type { Client } from './client';
 import { isHex } from './colour';
 
@@ -119,6 +120,28 @@ export async function makeLive(client: Client): Promise<{ ok: true; live: { id: 
   }
 }
 
+/**
+ * Copies the book's own pictures to its live link, each once. A film too big
+ * to send stays here; the reader sees its first frame.
+ */
+async function pushMedia(client: Client) {
+  if (!client.live) return;
+  const { id, key } = client.live;
+  const memo = `brandbook.live.sent.${id}`;
+  const sent = new Set<string>(JSON.parse(localStorage.getItem(memo) ?? '[]'));
+  for (const media of mediaInBook((client.book ?? []).map((s) => s.text))) {
+    if (sent.has(media)) continue;
+    const blob = await readMedia(media).catch(() => undefined);
+    if (!blob || blob.size > 4_000_000) continue;
+    const res = await fetch(`${API}?id=${encodeURIComponent(id)}&media=${encodeURIComponent(media)}`, {
+      method: 'PUT', headers: { 'content-type': blob.type || 'image/webp', 'x-edit-key': key }, body: blob,
+    }).catch(() => null);
+    if (!res?.ok) return;
+    sent.add(media);
+    localStorage.setItem(memo, JSON.stringify([...sent]));
+  }
+}
+
 /** Sends the brand as it is now to its live link. */
 export async function pushLive(client: Client): Promise<LiveResult> {
   if (!client.live) return { ok: false, reason: 'gone' };
@@ -126,7 +149,9 @@ export async function pushLive(client: Client): Promise<LiveResult> {
     const res = await fetch(`${API}?id=${encodeURIComponent(client.live.id)}`, {
       method: 'PUT', headers: { 'content-type': 'application/json', 'x-edit-key': client.live.key }, body: JSON.stringify(shareable(client).client),
     });
-    return reasonFor(res);
+    const r = reasonFor(res);
+    if (r.ok) await pushMedia(client);
+    return r;
   } catch {
     return { ok: false, reason: 'offline' };
   }

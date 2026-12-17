@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { loadClient, storeClient, type Client } from './lib/client';
 import { hasShare, isLive, readShare } from './lib/share';
+import { setLiveMediaSource } from './lib/media';
 import { BrandBookScreen } from './screens/BrandBook';
 import { NewClientScreen } from './screens/NewClient';
 
@@ -23,6 +24,8 @@ function SharedBook() {
   const [client, setClient] = useState<Client | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
+    // Pictures the designer added come from the live link when this browser doesn't have them.
+    setLiveMediaSource(isLive() ? location.hash.replace(/^#live=/, '') : null);
     const load = () => readShare().then((c) => { if (live) setClient((old) => (c === null && old ? old : c)); });
     load();
     // A live link: check for the designer's latest when the reader comes back to the tab, and every minute.

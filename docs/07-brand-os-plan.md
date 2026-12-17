@@ -295,6 +295,21 @@ From Vessa's public pages and changelog. Not confirmed: which AI model they use,
 2. **A monthly spending limit** for the AI Gateway on your Vercel team, in your currency of choice. It is your money, so the number is yours.
 3. **Who may use it:** signed-in designers only (needs accounts, stage 2), or, until then, a per-visitor limit with Vercel's firewall. I'd pick signed-in only.
 
+## What a full brand system still lacks (18 December)
+
+Built tonight: Showcase and Photography, uploads, more layouts, per-section shuffle, grid and pattern adjust. Still missing, roughly in order of how often a client asks for them:
+
+- **Logo family:** primary, mark, wordmark and lockups side by side; favicon and app icon at real sizes.
+- **Brand foundations:** mission, vision, values, audience, personality, tagline and a boilerplate paragraph.
+- **Colour for data:** a chart palette (categorical, sequential) built from the brand colours, with contrast checked.
+- **Templates in use:** social templates (post, story, cover), email signature and newsletter header, slides, letterhead in Word.
+- **Physical:** packaging, signage, merchandise and uniforms, each a section that takes uploads.
+- **Moodboard canvas:** a free board where pictures can be dragged and sized, not just a grid.
+- **More motion in use:** accordion, tabs, modal and page transition, beside the four loops we have.
+- **Assets, grouped:** Logo files, Typefaces (with "Get it from Google Fonts" links), Colours (ASE swatches for Adobe, JSON, CSS), Imagery (with sizes), then Download everything.
+- **Sound:** a sonic logo or a short sound, for brands that have one.
+- **People and history:** who owns the brand and how to reach them, and a changelog of what changed and when.
+
 ## Switzer
 
 Decided on 17 December: **Brand Book doesn't use Switzer.** Switzer is a "Closed Source" Fontshare font under the ITF Free Font License (version 2.0, 17 August 2026). Its terms rule out what we'd need:

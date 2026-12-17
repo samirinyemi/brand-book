@@ -133,55 +133,79 @@ export function WebSectionPage({ template, client, pairing, section, number, tot
 }) {
   const { width, height } = template.tokens.page;
   const measure = useRef<HTMLDivElement>(null);
-  const [plan, setPlan] = useState<{ scale: number; cuts: number[]; full: number }>({ scale: 1, cuts: [0], full: height });
+  // The section is laid out as on a laptop (vw wide) and scaled onto the page, so a page holds what a screen does.
+  const [plan, setPlan] = useState<{ vw: number; scale: number; cuts: number[]; full: number }>({ vw: width, scale: 1, cuts: [0], full: height });
   useLayoutEffect(() => {
     const el = measure.current;
     if (!el) return;
-    const fit = () => {
-      // The content's own height: the outer copy can stretch with the area around it.
-      const content = el.firstElementChild as HTMLElement | null;
-      const full = Math.max(1, (content?.offsetHeight ?? el.scrollHeight) + PRINT_BOTTOM);
-      if (full <= height) return setPlan({ scale: 1, cuts: [0], full });
+    const content = el.firstElementChild as HTMLElement | null;
+    const planAt = (vw: number, shrink = 1) => {
+      el.style.width = `${vw}px`;
+      // shrink below 1 draws the section smaller than the page is wide, so more of it fits on each page.
+      const k = (width / vw) * shrink;
+      // The page, the running head and the foot, in the section's own (unscaled) pixels.
+      const H = height / k, TOP = PRINT_TOP / k, BOTTOM = PRINT_BOTTOM / k;
+      const full = Math.max(1, (content?.offsetHeight ?? el.scrollHeight) + BOTTOM);
+      if (full <= H) return { vw, scale: k, cuts: [0], full, empty: 0, shrink };
       // A small squeeze reads better than a nearly empty second page.
-      if (full * 0.8 <= height) return setPlan({ scale: height / full, cuts: [0], full });
+      if (full * 0.8 <= H) return { vw, scale: k * (H / full), cuts: [0], full, empty: 0, shrink: shrink * (H / full) };
       const top0 = (content ?? el).getBoundingClientRect().top;
       // Every block, line of words and picture, as the span of page it covers.
       // Anything taller than most of a page is a container, and may be broken across pages.
-      const tallest = (height - PRINT_BOTTOM - PRINT_TOP) * 0.8;
+      const tallest = (H - BOTTOM - TOP) * 0.85;
       const spans = Array.from((content ?? el).querySelectorAll<HTMLElement>('*'))
         .map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top - top0), Math.round(r.bottom - top0)] as const; })
         .filter(([t, b]) => b > t && b - t < tallest);
       // A clean break is the top of something that nothing else crosses.
       // A sub-heading stays with what follows it: no break just under one.
-      const heads = Array.from((content ?? el).querySelectorAll<HTMLElement>('h3'))
+      const heads = Array.from((content ?? el).querySelectorAll<HTMLElement>('h2, h3'))
         .map((h) => { const r = h.getBoundingClientRect(); return Math.round(r.bottom - top0); });
       const clean = [...new Set(spans.map(([t]) => t))]
         .filter((y) => y > 0 && !spans.some(([t, b]) => t < y - 2 && b > y + 2))
-        .filter((y) => !heads.some((b) => b <= y + 2 && y - b < 110))
+        .filter((y) => !heads.some((b) => b <= y + 2 && y - b < 140))
         .sort((a, b) => a - b);
       const cuts = [0];
       let start = 0;
+      let empty = 0;
       // Never more than a handful of pages for one section, whatever goes wrong in measuring.
-      while (full - start > height - (start ? PRINT_TOP : 0) && cuts.length < 8) {
-        const room = height - PRINT_BOTTOM - (start ? PRINT_TOP : 0);
+      while (full - start > H - (start ? TOP : 0) && cuts.length < 8) {
+        const room = H - BOTTOM - (start ? TOP : 0);
         const limit = start + room;
         // The last clean break that fits; a later one is better than an early one.
         const fits = clean.filter((y) => y > start + 40 && y <= limit);
         // If what would be left for the next page fits on it, leave it a fair share, not a scrap.
-        const last = full - limit <= height - PRINT_TOP;
+        const last = full - limit <= H - TOP;
         const fair = last ? fits.filter((y) => full - y >= room * 0.3 && y > start + room * 0.4) : [];
         const pick = fair.length ? fair : fits;
         const next = pick.length ? pick[pick.length - 1] : limit;
+        // How much of this page is left blank, to compare one width with another.
+        empty += Math.max(0, room - (next - start)) / room;
         cuts.push(next);
         start = next;
       }
-      setPlan({ scale: 1, cuts, full });
+      return { vw, scale: k, cuts, full, empty, shrink };
+    };
+    const fit = () => {
+      // Try a laptop width at full size, then a little smaller, and keep whichever packs best:
+      // fewest pages, least left blank, and no smaller than it needs to be.
+      let best: ReturnType<typeof planAt> | null = null;
+      let bestScore = Infinity;
+      for (const vw of [Math.max(1440, width)]) {
+        for (const shrink of [1, 0.9, 0.8, 0.72]) {
+          const p = planAt(vw, shrink);
+          const score = p.cuts.length + p.empty * 0.9 + (1 - p.shrink) * 2.2;
+          if (score < bestScore - 0.01) { best = p; bestScore = score; }
+          if (p.cuts.length === 1) break;
+        }
+      }
+      el.style.width = `${best!.vw}px`;
+      setPlan({ vw: best!.vw, scale: best!.scale, cuts: best!.cuts, full: best!.full });
     };
     fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe((el.firstElementChild as HTMLElement | null) ?? el);
+    const ro = new ResizeObserver(() => fit());
+    ro.observe(content ?? el);
     return () => ro.disconnect();
-  }, [height]);
+  }, [height, width]);
   const Section = template.web.sections[section.type];
   // The page's own number and the book's page count, for the section's running head.
   const pages = Array.from({ length: total }, (_, i) => ({ id: `page-${i + 1}`, title: '' }));
@@ -200,14 +224,16 @@ export function WebSectionPage({ template, client, pairing, section, number, tot
   return (
     <>
       {/* Drawn once at full height, out of sight, to find where the pages break. Not captured. */}
-      <div ref={measure} className={look} aria-hidden style={{ ...base, width, position: 'absolute', left: 0, top: 0, height: 'auto', minHeight: 0, visibility: 'hidden' }}><div>{body}</div></div>
+      <div ref={measure} className={look} aria-hidden style={{ ...base, width: plan.vw, position: 'absolute', left: 0, top: 0, height: 'auto', minHeight: 0, visibility: 'hidden' }}><div>{body}</div></div>
       {plan.cuts.map((start, k) => {
         const end = plan.cuts[k + 1] ?? plan.full;
         const top = k ? PRINT_TOP : 0;
+        // A single page that was squeezed sits in the middle of the page's width.
+        const left = (width - plan.vw * plan.scale) / 2;
         return (
           <div key={start} className={`bb-page ${look}`} style={{ ...base, width, height, overflow: 'hidden', position: 'relative' }}>
-            <div style={{ position: 'absolute', left: 0, top, width, height: plan.cuts.length > 1 ? end - start : height, overflow: 'hidden' }}>
-              <div style={{ width, paddingBottom: PRINT_BOTTOM, transform: `translateY(${-start}px) scale(${plan.scale})`, transformOrigin: 'top center' }}>{body}</div>
+            <div style={{ position: 'absolute', left: 0, top, width, height: plan.cuts.length > 1 ? (end - start) * plan.scale : height, overflow: 'hidden' }}>
+              <div className={look} style={{ ...base, width: plan.vw, position: 'absolute', left, top: 0, transform: `scale(${plan.scale}) translateY(${-start}px)`, transformOrigin: 'top left' }}>{body}</div>
             </div>
           </div>
         );
@@ -275,9 +301,10 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
  */
 export function FitLogo({ logo, colour, style, move }: { logo: Logo; colour?: string; style?: CSSProperties; move?: string }) {
   const url = svgDataUrl(logo.svg);
-  const moved = useMoveStyle(move);
+  const moved = useMoveStyle(move, style?.marginTop);
+  const raw = useMoveRaw(move);
   const box: CSSProperties = { display: 'block', width: '100%', height: '100%', ...style, ...moved };
-  const tag = move ? { 'data-move': move } : {};
+  const tag = move ? { 'data-move': move, 'data-mv': raw, 'data-mt': marginOf(style?.marginTop) } : {};
   if (!colour) return <img src={url} alt="" style={{ ...box, objectFit: 'contain' }} {...tag} />;
   return (
     <div aria-hidden="true" {...tag} style={{
@@ -458,20 +485,54 @@ function atPath(root: Element, path: string): HTMLElement | null {
   return at instanceof HTMLElement || at instanceof SVGElement ? (at as HTMLElement) : null;
 }
 
-function placeMoved(b: HTMLElement, m: { x: number; y: number; s: number } | null) {
-  if (m && !(m.x === 0 && m.y === 0 && m.s === 1)) {
-    b.style.transform = `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`;
-    b.style.transformOrigin = 'center';
+type Move = { x: number; y: number; s: number };
+const still = (m: Move | null): m is null => !m || (m.x === 0 && m.y === 0 && m.s === 1);
+
+/**
+ * How a moved thing is placed, like auto layout: its size takes real room, so
+ * what is round it makes way (zoom), and moving it up or down pushes or pulls
+ * what comes after (its top margin). Moving it sideways nudges it, so a grid
+ * or a centred line keeps its shape. Zoom scales the element's own lengths,
+ * so the move is divided by it to land where the designer dropped it.
+ */
+export function moveCss(m: Move, baseMargin: string = '0px'): CSSProperties {
+  return {
+    zoom: m.s,
+    translate: m.x ? `calc(${m.x}cqi / ${m.s}) 0` : undefined,
+    marginTop: m.y ? `calc((${baseMargin} + ${m.y}cqi) / ${m.s})` : m.s !== 1 ? `calc(${baseMargin} / ${m.s})` : undefined,
+    position: 'relative', zIndex: 1,
+  };
+}
+
+/** Reads where a thing was left, from the element itself while it is being moved. */
+export function readMove(el: HTMLElement): Move {
+  return parseMove(el.dataset.mv) ?? { x: 0, y: 0, s: 1 };
+}
+
+/** Puts a moved thing in place on the page, keeping the margin its layout gave it. */
+export function applyMove(b: HTMLElement, m: Move | null) {
+  if (b.dataset.mt === undefined) b.dataset.mt = b.style.marginTop || getComputedStyle(b).marginTop || '0px';
+  if (!still(m)) {
+    const css = moveCss(m, b.dataset.mt);
+    b.style.zoom = String(css.zoom);
+    b.style.translate = css.translate ? String(css.translate) : '';
+    b.style.marginTop = css.marginTop ? String(css.marginTop) : b.dataset.mt;
     if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
     b.style.zIndex = '1';
     if (getComputedStyle(b).display === 'inline') b.style.display = 'inline-block';
     b.dataset.moved = '1';
+    b.dataset.mv = `${m.x},${m.y},${m.s}`;
   } else if (b.dataset.moved) {
-    b.style.transform = '';
+    b.style.zoom = '';
+    b.style.translate = '';
+    b.style.marginTop = b.dataset.mt === '0px' ? '' : b.dataset.mt;
     b.style.zIndex = '';
+    b.style.transform = '';
     delete b.dataset.moved;
+    delete b.dataset.mv;
   }
 }
+const placeMoved = applyMove;
 
 /**
  * Gives a section's moved things their places. Words and logos read theirs
@@ -514,11 +575,20 @@ export function parseMove(raw?: string): { x: number; y: number; s: number } | n
 }
 
 /** The style that puts a moved thing where the designer left it. */
-export function useMoveStyle(id: string | undefined, origin = 'center'): CSSProperties | undefined {
+const marginOf = (m: CSSProperties['marginTop']) => (typeof m === 'number' ? `${m}px` : m ?? '0px');
+
+/** The saved move, as written, so the move frame can read it from the element. */
+function useMoveRaw(id: string | undefined): string | undefined {
+  const text = useContext(MoveContext);
+  return id ? text?.[`move:${id}`] : undefined;
+}
+
+export function useMoveStyle(id: string | undefined, baseMargin?: CSSProperties['marginTop']): (CSSProperties & { 'data-mv'?: string }) | undefined {
   const text = useContext(MoveContext);
   const m = id ? parseMove(text?.[`move:${id}`]) : null;
-  if (!m || (m.x === 0 && m.y === 0 && m.s === 1)) return undefined;
-  return { transform: `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`, transformOrigin: origin, position: 'relative', zIndex: 1 };
+  if (still(m)) return undefined;
+  const base = typeof baseMargin === 'number' ? `${baseMargin}px` : baseMargin ?? '0px';
+  return moveCss(m, base);
 }
 
 export function useEditing() { return useContext(EditContext); }
@@ -537,16 +607,17 @@ export function Editable({ section, field, fallback, as = 'span', style, multili
 }) {
   const ctx = useContext(EditContext);
   const value = field === 'title' ? section.title : section.text?.[field] ?? fallback;
-  // Words grow from the side they line up on; centred words from the middle.
-  const align = style?.textAlign;
-  const moved = useMoveStyle(field, align === 'center' ? 'center' : align === 'right' || align === 'end' ? 'right center' : 'left center');
+  const moved = useMoveStyle(field, style?.marginTop);
+  const raw = useMoveRaw(field);
   // A moved line of words needs a box of its own to move.
   const placed = moved ? { ...style, ...moved, display: as === 'span' ? 'inline-block' : style?.display } : style;
-  if (!ctx) return createElement(as, { style: placed, className, 'data-move': field }, value);
+  if (!ctx) return createElement(as, { style: placed, className, 'data-move': field, 'data-mv': raw, 'data-mt': marginOf(style?.marginTop) }, value);
   return createElement(as, {
     // Remount when the saved words change, so the browser's own editing never fights React.
     key: value,
     'data-move': field,
+    'data-mv': raw,
+    'data-mt': marginOf(style?.marginTop),
     style: { ...placed, whiteSpace: multiline ? 'pre-wrap' : undefined },
     className: `wb-edit${className ? ` ${className}` : ''}`,
     contentEditable: 'plaintext-only',
@@ -615,20 +686,8 @@ function MoveLayer({ save }: { save: (key: string, field: string, value: string)
   const id = (target.dataset.move ?? target.dataset.moveBlock)!;
   const key = target.closest<HTMLElement>('[data-section]')!.dataset.section!;
   const book = target.closest<HTMLElement>('.wb')!;
-  const now = () => {
-    const m = /translate\(([-\d.]+)cqi, ([-\d.]+)cqi\) scale\(([-\d.]+)\)/.exec(target.style.transform);
-    return m ? { x: +m[1], y: +m[2], s: +m[3] } : { x: 0, y: 0, s: 1 };
-  };
-  const apply = (m: { x: number; y: number; s: number }) => {
-    target.style.transform = `translate(${m.x}cqi, ${m.y}cqi) scale(${m.s})`;
-    if (!target.style.transformOrigin) {
-      const a = getComputedStyle(target).textAlign;
-      target.style.transformOrigin = target.dataset.move === 'logo' || target.dataset.moveBlock || a === 'center' ? 'center' : a === 'right' || a === 'end' ? 'right center' : 'left center';
-    }
-    target.style.position = 'relative';
-    target.style.zIndex = '1';
-    if (getComputedStyle(target).display === 'inline') target.style.display = 'inline-block';
-  };
+  const now = () => readMove(target);
+  const apply = (m: { x: number; y: number; s: number }) => applyMove(target, m);
   const commit = (m: { x: number; y: number; s: number }) => {
     const r = (n: number, d = 2) => Number(n.toFixed(d));
     save(key, `move:${id}`, `${r(m.x)},${r(m.y)},${r(m.s, 3)}`);
@@ -649,10 +708,10 @@ function MoveLayer({ save }: { save: (key: string, field: string, value: string)
   };
   const end = () => { if (drag.current) { drag.current = null; commit(now()); } };
   const step = (by: number) => { const m = now(); const next = { ...m, s: Math.min(4, Math.max(0.25, Number((m.s * by).toFixed(3)))) }; apply(next); commit(next); };
-  const reset = () => { target.style.transform = ''; delete target.dataset.moved; commit({ x: 0, y: 0, s: 1 }); };
+  const reset = () => { applyMove(target, null); commit({ x: 0, y: 0, s: 1 }); };
 
   const r = target.getBoundingClientRect();
-  const moved = target.style.transform !== '';
+  const moved = !!target.dataset.mv;
   return createPortal(
     <div className="mv" style={{ position: 'fixed', left: r.left - 6, top: r.top - 6, width: r.width + 12, height: r.height + 12 }}>
       <div className="mv-bar" style={{ top: r.top > 120 ? -40 : 'calc(100% + 6px)' }}>

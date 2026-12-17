@@ -6,6 +6,9 @@ import { inlineSvg } from '../lib/svg';
 import type { SectionType } from '../lib/sections';
 import type { WebSection, WebSectionProps, WebTokens } from '../templates/types';
 import { bookColours } from './book';
+import { readItems } from '../lib/media';
+import { MediaGrid, MotionInUse } from './media';
+import { MisusePairs } from './layouts';
 import { Editable, FitLogo, ScaleBox, useCopy, useEditing } from './web';
 
 /**
@@ -322,6 +325,27 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
         ),
       },
     ];
+    const intro = "Keep the logo as it is. These are the most common mistakes, and each one makes the brand look careless.";
+    if (section.layout === 'pairs') {
+      return <Frame {...props} intro="The logo as it should be, beside each common mistake. If it doesn't look like the left, it's wrong."><MisusePairs cases={cases} right={logo()} bg={bg} /></Frame>;
+    }
+    if (section.layout === 'large') {
+      return (
+        <Frame {...props} intro={intro}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(32px, 5cqi, 56px)' }}>
+            {cases.map((k, i) => (
+              <figure key={k.says} className="wb-misuse-large" style={{ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: 'var(--bb-space-m)', alignItems: 'end' }}>
+                <div style={{ aspectRatio: '16 / 9', background: k.bg, borderRadius: w('radius'), display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: k.bg === c.light ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>{k.art}</div>
+                <figcaption style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)', borderTop: rule, paddingTop: 'var(--bb-space-s)' }}>
+                  <span style={{ ...wLabel, color: v('muted') }}>{two(i + 1)}</span>
+                  <span style={{ ...wHead('heading'), display: 'flex', alignItems: 'center', gap: '0.4em' }}><X size={18} strokeWidth={2} aria-hidden />Don't {k.says}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </Frame>
+      );
+    }
     const row = section.layout === 'row';
     return (
       <Frame {...props} intro="Keep the logo as it is. These are the most common mistakes, and each one makes the brand look careless.">
@@ -378,6 +402,10 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
     const { copied, copy } = useCopy();
     const onDark = client.logo.tone === 'light';
     const c = bookColours(client);
+    // The brand's own pictures for the "in use" loops, and any films the designer added here.
+    const pictures = (client.book ?? []).filter((b) => b.type === 'imagery' || b.type === 'gallery')
+      .flatMap((b) => readItems(b.text?.items)).filter((i) => i.media && i.kind !== 'video');
+    const films = readItems(section.text?.['motion:items']);
     const moves: { label: string; use: string; b: Bezier; ms: number }[] = [
       { label: 'Enter', use: 'Things arriving on screen', b: style.ease.enter, ms: style.ms.ui },
       { label: 'Move', use: 'Things moving from place to place', b: style.ease.move, ms: style.ms.ui },
@@ -428,6 +456,16 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
             <Copy size={14} strokeWidth={1.75} aria-hidden />{copied === 'css' ? 'Copied' : 'Copy as CSS'}
           </button>
         </div>
+        <div style={{ marginTop: 'clamp(40px, 6cqi, 72px)' }}>
+          <span style={{ ...wLabel, color: v('muted'), display: 'block', marginBottom: 'var(--bb-space-s)' }}>In use</span>
+          <MotionInUse pictures={pictures} ease={bezierCss(style.ease.move)} ms={style.ms.ui} stagger={style.ms.stagger} />
+        </div>
+        {films.length > 0 && (
+          <div style={{ marginTop: 'clamp(40px, 6cqi, 72px)' }}>
+            <span style={{ ...wLabel, color: v('muted'), display: 'block', marginBottom: 'var(--bb-space-s)' }}>Motion files</span>
+            <MediaGrid items={films} layout="grid" empty={null} />
+          </div>
+        )}
         <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
       </Frame>
     );

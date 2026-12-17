@@ -92,3 +92,32 @@
 .mv-grip:active { cursor: grabbing !important; }
 .mv-size { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 3px; background: #D4F25C; border: 2px solid #18181B; cursor: nwse-resize; pointer-events: auto; touch-action: none; }
 .wb-print [data-move] { outline: none; }
+
+/* Pictures at their own shapes, packed in columns like a pinned-up board. */
+.wb-masonry { columns: 3; column-gap: var(--bw-gutter); }
+@container (max-width: 899px) { .wb-masonry { columns: 2; } }
+@container (max-width: 479px) { .wb-masonry { columns: 1; } }
+
+/* Motion in real use: small loops that move with the brand's curve (--wm-ease) and timing (--wm-ms). */
+.wm-stage { position: relative; aspect-ratio: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.wm-card { display: block; width: 100%; height: 100%; border-radius: calc(var(--bw-radius) / 2); overflow: hidden; }
+.wm-track { position: absolute; left: 22%; top: 22%; bottom: 22%; display: flex; gap: 6%; width: 56%; animation: wm-slide calc(var(--wm-ms) * 12) var(--wm-ease) infinite; }
+.wm-slot { flex: 0 0 100%; }
+@keyframes wm-slide {
+  0%, 18% { transform: translateX(0); } 25%, 43% { transform: translateX(-106%); }
+  50%, 68% { transform: translateX(-212%); } 75%, 93% { transform: translateX(-318%); } 100% { transform: translateX(-424%); }
+}
+.wm-list { width: 64%; display: flex; flex-direction: column; gap: 9%; }
+.wm-row { display: flex; align-items: center; gap: 10%; animation: wm-rise calc(var(--wm-ms) * 10) var(--wm-ease) infinite both; }
+.wm-dot { flex: none; width: 22%; aspect-ratio: 1; border-radius: calc(var(--bw-radius) / 3); overflow: hidden; display: block; }
+.wm-line { flex: 1; height: 0.6em; border-radius: 99px; background: color-mix(in srgb, var(--bb-dark) 16%, transparent); }
+@keyframes wm-rise { 0% { opacity: 0; transform: translateY(40%); } 12%, 80% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+.wm-switch { width: 42%; aspect-ratio: 2 / 1; border-radius: 999px; background: color-mix(in srgb, var(--bb-dark) 20%, transparent); position: relative; animation: wm-track-on calc(var(--wm-ms) * 8) var(--wm-ease) infinite; }
+.wm-knob { position: absolute; top: 8%; left: 4%; height: 84%; aspect-ratio: 1; border-radius: 50%; background: var(--bb-light); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); animation: wm-knob calc(var(--wm-ms) * 8) var(--wm-ease) infinite; }
+@keyframes wm-track-on { 0%, 40% { background: color-mix(in srgb, var(--bb-dark) 20%, transparent); } 50%, 90% { background: var(--bb-primary); } 100% { background: color-mix(in srgb, var(--bb-dark) 20%, transparent); } }
+@keyframes wm-knob { 0%, 40% { left: 4%; } 50%, 90% { left: 54%; } 100% { left: 4%; } }
+.wm-toast { position: absolute; left: 14%; right: 14%; bottom: 12%; display: flex; align-items: center; gap: 8%; padding: 6%; border-radius: calc(var(--bw-radius) / 2); background: var(--bb-light); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); animation: wm-toast calc(var(--wm-ms) * 10) var(--wm-ease) infinite; }
+.wm-toast .wm-dot { width: 26%; }
+@keyframes wm-toast { 0% { transform: translateY(160%); } 15%, 70% { transform: none; } 85%, 100% { transform: translateY(160%); } }
+@media (prefers-reduced-motion: reduce) { .wm * { animation: none !important; } }
+@container (max-width: 599px) { .wb-glyphs, .wb-misuse-large { grid-template-columns: minmax(0, 1fr) !important; } }

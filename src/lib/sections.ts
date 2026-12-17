@@ -23,6 +23,8 @@ export type SectionType =
   | 'pattern'
   | 'stationery'
   | 'digital'
+  | 'gallery'
+  | 'imagery'
   | 'text';
 
 export interface SectionLayout {
@@ -61,6 +63,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'showcase', name: 'Showcase', hint: 'The logo large, the one-colour versions beside it, then clear space.' },
       { id: 'grid', name: 'Grid', hint: 'Every version in an even grid, the same size.' },
       { id: 'stage', name: 'Stage', hint: 'The logo alone, full width, then the versions in a row.' },
+      { id: 'backgrounds', name: 'On colours', hint: 'The logo on every colour in the palette.' },
     ],
   },
   misuse: {
@@ -69,6 +72,8 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     layouts: [
       { id: 'grid', name: 'Grid', hint: 'Six tiles, three across.' },
       { id: 'row', name: 'Row', hint: 'One row that runs off the edge and scrolls.' },
+      { id: 'pairs', name: 'Do and don\'t', hint: 'The logo as it should be, beside each mistake.' },
+      { id: 'large', name: 'Large', hint: 'One mistake at a time, big, with its number.' },
     ],
   },
   colour: {
@@ -78,6 +83,8 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'mosaic', name: 'Mosaic', hint: 'The palette packed into one field, the main colour largest.' },
       { id: 'proportions', name: 'Proportions', hint: 'One band, each colour as wide as its share of a layout.' },
       { id: 'sheet', name: 'Sheet', hint: 'The main colour beside equal spec tiles.' },
+      { id: 'stack', name: 'Stack', hint: 'One full-width band per colour, the main colour tallest.' },
+      { id: 'swatches', name: 'Swatches', hint: 'Each colour as a card, like a paint chip.' },
     ],
   },
   typography: {
@@ -87,6 +94,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'specimen', name: 'Specimen', hint: 'Both fonts large, then the sizes.' },
       { id: 'scale', name: 'Scale', hint: 'The sizes first, each set in its real size.' },
       { id: 'inuse', name: 'In use', hint: 'The fonts setting a short page, then the fonts and sizes.' },
+      { id: 'glyphs', name: 'Characters', hint: 'Every letter, number and mark in both fonts.' },
     ],
   },
   motion: {
@@ -116,10 +124,11 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
   },
   grid: {
     title: 'Grid and spacing', group: 'Foundations',
-    blurb: 'The 12 columns every layout sits on, and the steps of space between things.',
+    blurb: 'The columns every layout sits on, with the margins and gutter. Change the count in Adjust.',
     layouts: [
-      { id: 'columns', name: 'Columns', hint: 'The grid drawn over a page, then the spacing scale.' },
-      { id: 'layouts', name: 'Layouts', hint: 'Three page layouts built on the grid.' },
+      { id: 'columns', name: 'Columns', hint: 'The columns, margins and gutter, on their own.' },
+      { id: 'modular', name: 'Modular', hint: 'Columns and rows: a grid of equal modules.' },
+      { id: 'spacing', name: 'With spacing', hint: 'The columns, then the steps of space between things.' },
     ],
   },
   iconography: {
@@ -153,6 +162,26 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     layouts: [
       { id: 'stack', name: 'Website first', hint: 'The website wide, then the signature and picture.' },
       { id: 'side', name: 'Side by side', hint: 'The website beside the signature and picture.' },
+    ],
+  },
+  gallery: {
+    title: 'Showcase', group: 'Applications',
+    blurb: 'Your own work: mock-ups, website pages, versions and films, each with a link to where it lives.',
+    layouts: [
+      { id: 'grid', name: 'Grid', hint: 'Two across, the same size.' },
+      { id: 'feature', name: 'Feature', hint: 'The first one wide, the rest three across.' },
+      { id: 'stack', name: 'Stack', hint: 'One under the other, full width, at their own shape.' },
+      { id: 'moodboard', name: 'Moodboard', hint: 'Packed in columns at their own shapes, like a pinned-up board.' },
+      { id: 'row', name: 'Row', hint: 'One row that scrolls sideways.' },
+    ],
+  },
+  imagery: {
+    title: 'Photography', group: 'Foundations',
+    blurb: 'The kind of pictures the brand uses, with what to look for and what to avoid.',
+    layouts: [
+      { id: 'moodboard', name: 'Moodboard', hint: 'Photos packed in columns, then the rules.' },
+      { id: 'feature', name: 'Feature', hint: 'One photo wide, the rest below, then the rules.' },
+      { id: 'rules', name: 'Rules first', hint: 'What to look for and avoid, beside the photos.' },
     ],
   },
   statement: {
@@ -198,7 +227,7 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
 };
 
 /** The order kinds appear in the section library. */
-export const LIBRARY: SectionType[] = ['statement', 'principles', 'voice', 'text', 'logo', 'misuse', 'colour', 'accessibility', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'introduction', 'assets'];
+export const LIBRARY: SectionType[] = ['statement', 'principles', 'voice', 'text', 'logo', 'misuse', 'colour', 'accessibility', 'typography', 'grid', 'iconography', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'gallery', 'imagery', 'introduction', 'assets'];
 
 /** One section in a client's book, as saved. */
 export interface BookSection {

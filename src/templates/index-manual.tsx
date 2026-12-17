@@ -11,6 +11,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, hslLabel, rgbLabel, textOn } from '../lib/colour';
+import { mediaSections } from '../components/media';
+import { moreLayouts } from '../components/layouts';
 import { moreSections } from '../components/more-sections';
 import { AltIntro, ApplicationsWall, extraSections, TypeInUse } from '../components/web-sections';
 import { clearSpaceBox, colourShares, Editable, FitLogo, Mosaic, mosaicTiles, ScaleBox, useCopy, type TileSize } from '../components/web';
@@ -603,8 +605,9 @@ function cardSides(client: Client) {
       <span style={{ ...detail, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{site}</span>
     </div>
   );
+  // The back is tinted a touch towards Dark, so it stands apart from a page of the same light colour.
   const back = (
-    <div style={{ width: w, height: h, background: v('light'), color: v('dark'), padding: k.padding, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+    <div style={{ width: w, height: h, background: `color-mix(in srgb, ${v('light')} 95%, ${v('dark')})`, color: v('dark'), padding: k.padding, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: k.padding }}>
         <div>
           <div style={{ fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: k.name, lineHeight: `${k.name * 1.15}px`, letterSpacing: '-0.01em' }}>Name Surname</div>
@@ -1253,6 +1256,9 @@ function WebFrame({ intro, children, ...props }: WebSectionProps & { intro: stri
   return <WebShell {...props} intro={intro}>{children}</WebShell>;
 }
 
+/** The shared layouts for colour, logo and type, dressed as this look. */
+const wrap = moreLayouts({ Frame: WebFrame, rule: hair, misuse: tokens.misuse });
+
 export const indexManual: Template = {
   id: 'index',
   name: 'Index',
@@ -1263,13 +1269,14 @@ export const indexManual: Template = {
     tokens: webTokens,
     sections: {
       introduction: (p: WebSectionProps) => (p.section.layout === 'centred' || p.section.layout === 'logo' ? <AltIntro {...p} /> : <WebIntro {...p} />),
-      logo: WebLogo,
-      colour: WebColour,
-      typography: WebType,
+      logo: wrap('logo', WebLogo),
+      colour: wrap('colour', WebColour),
+      typography: wrap('typography', WebType),
       applications: WebApplications,
       assets: WebAssets,
       ...extraSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
       ...moreSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
+      ...mediaSections({ Frame: WebFrame, rule: hair, misuse: tokens.misuse }),
     },
     book: ['introduction', 'logo', 'misuse', 'colour', 'accessibility', 'typography', 'iconography', 'grid', 'pattern', 'motion', 'applications', 'stationery', 'digital', 'assets'],
   },

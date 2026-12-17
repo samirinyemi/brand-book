@@ -3,13 +3,15 @@ import {
   Bell, Calendar, Camera, Heart, Home, Mail, MapPin, MessageCircle, Phone, Search, Settings, ShoppingBag, Star, User,
   type LucideIcon,
 } from 'lucide-react';
-import type { Logo } from '../lib/client';
-import { contrast } from '../lib/colour';
+import { contrast, textOn } from '../lib/colour';
+import { readItems } from '../lib/media';
 import type { SectionType } from '../lib/sections';
 import { svgDataUrl } from '../lib/svg';
 import type { WebSection, WebSectionProps, WebTokens } from '../templates/types';
 import { bookColours } from './book';
 import { Editable, FitLogo } from './web';
+import { MediaGrid, MediaView } from './media';
+import { patternSettings } from './section-controls';
 import type { Skin } from './web-sections';
 
 /**
@@ -156,65 +158,51 @@ export function moreSections(skin: Skin): Record<MoreSectionType, WebSection> {
   }
 
   /** A page drawn on the 12 columns: blocks placed by start and span. */
-  function GridPage({ blocks, logo, cols = true, ratio = '16 / 10' }: { blocks: { start: number; span: number; rows: string; kind: 'head' | 'image' | 'text' | 'logo' }[]; logo: Logo; cols?: boolean; ratio?: string }) {
-    const c = { primary: v('primary'), tint: `color-mix(in srgb, ${v('primary')} 14%, transparent)`, line: `color-mix(in srgb, ${v('dark')} 22%, transparent)` };
-    return (
-      <div style={{ position: 'relative', aspectRatio: ratio, background: v('light'), borderRadius: w('radius'), boxShadow: `inset 0 0 0 1px ${v('rule')}`, padding: '5%', overflow: 'hidden' }}>
-        {cols && (
-          <div aria-hidden style={{ position: 'absolute', inset: '5%', display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '1.6%' }}>
-            {Array.from({ length: 12 }, (_, i) => <span key={i} style={{ background: c.tint }} />)}
-          </div>
-        )}
-        <div style={{ position: 'relative', height: '100%', display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gridTemplateRows: 'repeat(6, 1fr)', gap: '1.6%' }}>
-          {blocks.map((b, i) => (
-            <span key={i} style={{ gridColumn: `${b.start} / span ${b.span}`, gridRow: b.rows, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: b.kind === 'head' ? 'flex-end' : 'flex-start',
-              background: b.kind === 'image' ? v('secondary') : 'transparent', borderRadius: b.kind === 'image' ? `calc(${w('radius')} / 2)` : 0 }}>
-              {b.kind === 'head' && <Lines n={2} colour={v('dark')} widths={[100, 64]} height="0.9em" gap="0.45em" />}
-              {b.kind === 'text' && <Lines n={5} colour={c.line} />}
-              {b.kind === 'logo' && <span style={{ width: '100%', height: '100%', maxHeight: 40 }}><FitLogo logo={logo} /></span>}
+  function Grid(props: WebSectionProps) {
+    const { client, section } = props;
+    const t = section.text ?? {};
+    // The designer can change these with Adjust; they are what the drawing and the notes say.
+    const cols = [4, 6, 8, 12].includes(Number(t['grid:cols'])) ? Number(t['grid:cols']) : 12;
+    const margin = Math.min(12, Math.max(2, Number(t['grid:margin']) || 6));
+    const gutter = Math.min(4, Math.max(0.5, Number(t['grid:gutter']) || 1.6));
+    const rows = section.layout === 'modular' ? 6 : 0;
+    const tint = `color-mix(in srgb, ${v('primary')} 16%, transparent)`;
+    const line = `color-mix(in srgb, ${v('primary-ink')} 70%, transparent)`;
+    const label: CSSProperties = { ...wLabel, color: v('primary-ink'), fontSize: 'clamp(9px, 1cqi, 12px)' };
+    const px = (share: number) => Math.round((1440 * share) / 100);
+    const grid = (
+      <div style={{ position: 'relative', aspectRatio: '16 / 9', background: v('light'), borderRadius: w('radius'), boxShadow: `inset 0 0 0 1px ${v('rule')}`, overflow: 'hidden', containerType: 'inline-size' }}>
+        {/* The columns (and rows), inside the margins. */}
+        <div aria-hidden style={{ position: 'absolute', inset: `${margin * 1.6}cqi ${margin}cqi`, display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: rows ? `repeat(${rows}, 1fr)` : '1fr', gap: `${gutter}cqi` }}>
+          {Array.from({ length: cols * (rows || 1) }, (_, i) => (
+            <span key={i} style={{ background: tint, position: 'relative' }}>
+              {i < cols && <span style={{ ...label, position: 'absolute', top: '-2.4cqi', left: 0, right: 0, textAlign: 'center' }}>{i + 1}</span>}
             </span>
           ))}
         </div>
+        {/* The margin and gutter, marked. */}
+        <span aria-hidden style={{ position: 'absolute', left: 0, width: `${margin}cqi`, bottom: '3.2cqi', borderTop: `1px solid ${line}` }} />
+        <span aria-hidden style={{ ...label, position: 'absolute', left: 0, width: `${margin}cqi`, bottom: '0.8cqi', textAlign: 'center' }}>Margin</span>
       </div>
     );
-  }
-
-  function Grid(props: WebSectionProps) {
-    const { client, section } = props;
-    const steps = ['xs', 's', 'm', 'l', 'xl'];
-    const layouts = [
-      { name: 'Half and half', blocks: [{ start: 1, span: 2, rows: '1 / 2', kind: 'logo' as const }, { start: 1, span: 6, rows: '3 / 5', kind: 'head' as const }, { start: 1, span: 5, rows: '5 / 7', kind: 'text' as const }, { start: 7, span: 6, rows: '1 / 7', kind: 'image' as const }] },
-      { name: 'Wide image', blocks: [{ start: 1, span: 12, rows: '1 / 4', kind: 'image' as const }, { start: 1, span: 5, rows: '4 / 6', kind: 'head' as const }, { start: 7, span: 6, rows: '5 / 7', kind: 'text' as const }] },
-      { name: 'Three up', blocks: [{ start: 1, span: 7, rows: '1 / 3', kind: 'head' as const }, { start: 1, span: 4, rows: '3 / 6', kind: 'image' as const }, { start: 5, span: 4, rows: '3 / 6', kind: 'image' as const }, { start: 9, span: 4, rows: '3 / 6', kind: 'image' as const }] },
-    ];
-    if (section.layout === 'layouts') {
-      return (
-        <Frame {...props} intro={`Three ways to lay out a ${client.name} page on the 12 columns. Start from one of these, and line everything up on the columns.`}>
-          <div className="wb-tiles" style={{ '--cols': 3, rowGap: 'clamp(24px, 3cqi, 40px)' } as CSSProperties}>
-            {layouts.map((l) => (
-              <figure key={l.name} style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
-                <GridPage blocks={l.blocks} logo={client.logo} ratio="4 / 5" />
-                <figcaption style={{ ...wText('small'), color: v('muted') }}>{l.name}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </Frame>
-      );
-    }
+    const notes = (
+      <div className="wb-tiles" style={{ '--cols': 3, marginTop: 'clamp(24px, 3cqi, 40px)' } as CSSProperties}>
+        <Note label={`${cols} columns`}>Equal columns. Text runs across about half of them; pictures take any whole number.</Note>
+        <Note label={`Gutter · ${px(gutter)} px`}>The gap between columns, at a 1440 px wide page. Nothing sits in it.</Note>
+        <Note label={`Margin · ${px(margin)} px`}>The clear space down each side of the page, at 1440 px wide. Nothing touches the edge.</Note>
+      </div>
+    );
     return (
-      <Frame {...props} intro={`Every ${client.name} layout sits on 12 columns, with space taken from one short scale. Things that line up look like they belong together.`}>
-        <div className="wb-grid" style={{ rowGap: 'clamp(28px, 4cqi, 48px)' }}>
-          <div {...cell(8)}><GridPage blocks={layouts[0].blocks} logo={client.logo} /></div>
-          <div {...cell(4, 9, { display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-m)' })}>
-            <Note label="Columns">Twelve equal columns with a gutter between them. Text runs across six to eight; pictures take any whole number.</Note>
-            <Note label="Margins">Keep a clear margin round the page, at least as wide as one column.</Note>
-          </div>
-          <div {...cell(12)}>
+      <Frame {...props} intro={`Every ${client.name} layout sits on ${cols} columns. Things that line up with them look like they belong together.`}>
+        {grid}
+        {notes}
+        {section.layout === 'spacing' && (
+          <div style={{ marginTop: 'clamp(28px, 4cqi, 48px)' }}>
             <span style={{ ...wLabel, color: v('muted'), display: 'block', marginBottom: 'var(--bb-space-xs)' }}>Spacing</span>
-            {steps.map((s) => <Step key={s} name={s} />)}
+            {['xs', 's', 'm', 'l', 'xl'].map((step) => <Step key={step} name={step} />)}
             <p style={{ ...wText('small'), color: v('muted'), margin: 'var(--bb-space-s) 0 0' }}>Bars drawn at four times their size. Use only these steps for space between things.</p>
           </div>
-        </div>
+        )}
       </Frame>
     );
   }
@@ -290,12 +278,18 @@ export function moreSections(skin: Skin): Record<MoreSectionType, WebSection> {
     const panel = (children: ReactNode, bg: string, style?: CSSProperties) => (
       <div style={{ position: 'relative', overflow: 'hidden', background: bg, borderRadius: w('radius'), aspectRatio: '16 / 7', ...style }}>{children}</div>
     );
-    const tile = panel(<div aria-hidden style={{ position: 'absolute', inset: '-10%', background: v('on-primary'), opacity: 0.16, transform: 'rotate(-12deg)', ...mask('clamp(56px, 9cqi, 120px) auto', { WebkitMaskRepeat: 'space', maskRepeat: 'space' }) }} />, v('primary'));
-    const crop = panel(<div aria-hidden style={{ position: 'absolute', right: '-18%', top: '-30%', width: '90%', height: '170%', opacity: 0.9 }}><FitLogo logo={client.logo} colour={v('on-secondary')} /></div>, v('secondary'));
+    // The designer's settings from Adjust, or the starting ones.
+    const p = patternSettings(section.text, client);
+    const repeat = p.gap === 'tight' ? 'repeat' : p.gap === 'loose' ? 'space' : 'round';
+    const spread = p.gap === 'loose' ? 1.6 : 1;
+    const tile = panel(<div aria-hidden style={{ position: 'absolute', inset: '-30%', background: p.tileInk, opacity: p.strength / 100, transform: `rotate(${p.angle}deg)`, ...mask(`${p.size * spread}cqi auto`, { WebkitMaskRepeat: repeat, maskRepeat: repeat, WebkitMaskSize: `${p.size}cqi auto`, maskSize: `${p.size}cqi auto` }), ...(p.gap === 'loose' ? { WebkitMaskSize: `${p.size}cqi ${p.size}cqi`, maskSize: `${p.size}cqi ${p.size}cqi`, padding: 0 } : {}) }} />, p.tileBg);
+    const cropInk = textOn(p.cropBg, client.light, client.dark);
+    const crop = panel(<div aria-hidden style={{ position: 'absolute', right: `${-18 * (p.cropScale / 170)}%`, top: `${-30 * (p.cropScale / 170)}%`, width: `${90 * (p.cropScale / 170)}%`, height: `${170 * (p.cropScale / 170)}%`, opacity: 0.9 }}><FitLogo logo={client.logo} colour={cropInk} /></div>, p.cropBg);
     const shares = [v('primary'), v('secondary'), v('accent'), v('dark'), v('light')];
-    const bands = panel(<div aria-hidden style={{ position: 'absolute', inset: '-40%', transform: 'rotate(-24deg)', display: 'flex' }}>
-      {Array.from({ length: 14 }, (_, i) => <span key={i} style={{ flex: i % 5 === 0 ? 3 : 1, background: shares[i % shares.length] }} />)}
+    const bands = panel(<div aria-hidden style={{ position: 'absolute', inset: '-60%', transform: `rotate(${p.bandsAngle}deg)`, display: 'flex' }}>
+      {Array.from({ length: p.bandsCount }, (_, i) => <span key={i} style={{ flex: i % 5 === 0 ? 3 : 1, background: shares[i % shares.length] }} />)}
     </div>, v('light'), { boxShadow: `inset 0 0 0 1px ${v('rule')}` });
+    const own = readItems(section.text?.['pattern:items']);
     const all = { tile: { art: tile, name: 'Logo pattern', note: 'The logo repeated small, faint and turned a little, on the main colour. For backgrounds, packaging and the backs of things.' },
       crop: { art: crop, name: 'Close crop', note: 'The logo so large it runs off the edge. It reads as the brand even when only part of it shows.' },
       bands: { art: bands, name: 'Colour bands', note: 'The palette as bold bands at an angle, the main colour widest. For covers, banners and dividers.' } };
@@ -315,6 +309,12 @@ export function moreSections(skin: Skin): Record<MoreSectionType, WebSection> {
             </figure>
           ))}
         </div>
+        {own.length > 0 && (
+          <div style={{ marginTop: 'clamp(28px, 4cqi, 48px)' }}>
+            <span style={{ ...wLabel, color: v('muted'), display: 'block', marginBottom: 'var(--bb-space-s)' }}>More patterns</span>
+            <MediaGrid items={own} layout="grid" empty={null} />
+          </div>
+        )}
       </Frame>
     );
   }
@@ -428,6 +428,25 @@ export function moreSections(skin: Skin): Record<MoreSectionType, WebSection> {
         </div>
       </div>
     );
+    // The designer's own screens: the first fills the browser in place of the drawn site, the rest follow it.
+    const designs = readItems(section.text?.['site:items']);
+    const ownSite = designs[0] && (
+      <figure style={{ margin: 0 }}>
+        <div style={{ borderRadius: w('radius'), overflow: 'hidden', boxShadow: `0 0 0 1px ${v('rule')}, 0 18px 40px rgba(0,0,0,0.10)`, background: c.light }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px', background: `color-mix(in srgb, ${c.dark} 7%, ${c.light})` }} aria-hidden>
+            {[0, 1, 2].map((i) => <span key={i} style={{ width: 9, height: 9, borderRadius: 9, background: `color-mix(in srgb, ${c.dark} 22%, transparent)` }} />)}
+          </div>
+          <div style={{ aspectRatio: String(Math.max(0.5, Math.min(3, designs[0].ratio ?? 16 / 10))) }}><MediaView item={designs[0]} style={{ objectPosition: 'top' }} /></div>
+        </div>
+      </figure>
+    );
+    const more = designs.length > 1 && (
+      <div style={{ marginTop: 'clamp(24px, 3cqi, 40px)' }}>
+        <span style={{ ...wLabel, color: v('muted'), display: 'block', marginBottom: 'var(--bb-space-s)' }}>More screens</span>
+        <MediaGrid items={designs.slice(1)} layout="row" empty={null} />
+      </div>
+    );
+    const shownSite = ownSite || site;
     const avatar = (
       <div style={{ borderRadius: w('radius'), boxShadow: `0 0 0 1px ${v('rule')}`, padding: 'clamp(18px, 2.6cqi, 28px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <span style={{ ...wLabel, color: v('muted') }}>Profile picture</span>
@@ -445,15 +464,17 @@ export function moreSections(skin: Skin): Record<MoreSectionType, WebSection> {
       return (
         <Frame {...props} intro={`${client.name} on screen: the website, the email signature and the picture on every account.`}>
           <div className="wb-grid" style={{ rowGap: 'clamp(24px, 3cqi, 40px)' }}>
-            <div {...cell(8)}>{site}</div>
+            <div {...cell(8)}>{shownSite}</div>
             <div {...cell(4, 9, { display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-m)' })}>{signature}{avatar}</div>
           </div>
+          {more}
         </Frame>
       );
     }
     return (
       <Frame {...props} intro={`${client.name} on screen: the website, the email signature and the picture on every account.`}>
-        {site}
+        {shownSite}
+        {more}
         <div className="wb-tiles" style={{ '--cols': 2, marginTop: 'clamp(24px, 3cqi, 40px)' } as CSSProperties}>{signature}{avatar}</div>
       </Frame>
     );
