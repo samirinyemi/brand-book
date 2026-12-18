@@ -10,19 +10,23 @@
 
 **When it works:** a stranger opens the live link with a real logo and, without help, downloads a brand book they would send a client, in under 15 minutes.
 
-**Stage we are on:** stage 1 is done and live (16 December). Stage 2 (Friday 18 December) is next: sign-up and saved clients, Add a page, logo assets, PNG downloads and the "Made with Brand Book" mark. The stages are in docs/05-build-plan.md.
+**Stage we are on:** stages 1 and 2 are done and live (16 and 18 December). Stage 3 (Saturday 19 December) is next: Pro, paid in naira, started and checked on the server, with clean downloads, the Figma download and more than one client; free keeps one client. The stages are in docs/05-build-plan.md.
 
 **Where it lives:** the code is at github.com/samirinyemi/brand-book (public), and the app is live at brand-book-nine.vercel.app. Every push to `main` deploys to Vercel on its own.
 
 ## What the app has now
 
+- **Sign-in and data are in Supabase:** sign up and log in with an email and a password, with no email to confirm. Each designer's clients are saved to their account, and each person sees only their own (row level security). The client from stage 1, kept in a browser, moves into the first account that signs in there.
+- **Clients:** every saved client with its logo and name, and "New client".
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
+- **Choose template:** opens after New client and shows every ready template with the client's own logo, name and colours. "Back" keeps the name and logo.
 - **Colours from the logo:** bright colours come first, then greys and black. The designer can rename, change, add (up to five) or remove colours. Light and Dark are the two text colours.
-- **Fonts:** four pairings to pick from, all bundled with the app.
-- **Template 1, "Studio" (src/templates/studio.tsx):** 11 pages: cover, logo, construction, clear space, wrong ways, colours, colour in use, typography, type sizes, business card and social posts.
-- **The brand book screen:** direction A, docked panel, with a layout for each screen size.
-- **PDF download:** "Download brand book" saves 11 A4 landscape pages, made in the browser.
-- **Saving:** one client, kept in this browser only (localStorage) until sign-up comes in stage 2. No watermark yet.
+- **Fonts:** four pairings per template, all bundled with the app.
+- **Two templates, each 11 pages:** "Studio" (src/templates/studio.tsx) and "Index" (src/templates/index-manual.tsx): cover, logo, construction, clear space, wrong ways, colours, colour in use, typography, type sizes, business card and social posts. A switch in the panel moves between them.
+- **Add a page:** Letterhead, Email signature and Logo on colour, in each template's look. Added pages can be removed.
+- **Logo assets:** full colour, black, white and icon versions of the logo. No logo downloads yet.
+- **The brand book screen:** direction A, docked panel, with a layout for each screen size. It saves to the account a moment after each change and shows "Saved".
+- **Download:** a PDF, or a .zip with a PNG of every page, made in the browser. Every page of a free download has a small "Made with Brand Book". Everyone is on free until Pro comes in stage 3.
 
 ## Rules for how it is built
 
@@ -42,6 +46,14 @@
 - **Light logos:** a logo that is mostly white is shown on a dark background wherever it would vanish on a light one.
 - **Public repository:** the "Image references." folder holds other designers' work. It stays out of git and is never pushed.
 - **The app's own look** follows docs/06-design-system.md: its colours, fonts, type sizes, spacing, corners, buttons and the brand book screen's layout. It is not the look of the brand book pages, which come from the templates.
+- **This app is the one at localhost:5173,** built from this folder on `main`. The brand-book-os folder (brand-os branch, port 5174) is a separate project: never build this app's work there.
+- **Each designer sees only their own clients:** every table has row level security, and the tables and rules are made with the Supabase connector.
+- **Keep a designer's existing work:** a client saved in the browser before sign-up moves into their account and is never lost.
+- **One test login:** tester@example.com, with its password in .env.test.local, which stays out of git. Test on [::1]:5173 so a browser's real client never moves into the test account, and delete other test accounts when done.
+- **Add a page** offers the template's ready-made layouts: Letterhead, Email signature and Logo on colour. A page added goes after the current page and takes the template's look and the next page number.
+- **Logo assets** show full colour, black, white and icon versions, and one-colour logos everywhere keep the white details inside them cut out.
+- **Downloads:** a PDF, or a .zip with a PNG of every page. On free, every page carries a small "Made with Brand Book".
+- **Choose template** opens after New client and shows every template that is ready.
 
 ## Environments
 
