@@ -492,11 +492,56 @@ function ClearSpacePage(props: PageProps) {
   );
 }
 
+function MisusePage(props: PageProps) {
+  const { client } = props;
+  const p = logoPanel(client);
+  const c = bookColours(client);
+  const m = tokens.misuse;
+  const tile = tokens.logo.tile;
+  const base = fitLogo(client.logo, tile.width, tile.height);
+  const narrow = fitLogo(client.logo, tile.width / m.stretch, tile.height);
+  // Where it gets lost: a dark logo on the Dark ground, or a light one on Light.
+  const lost = p.onDark ? { bg: c.light, edge: 'none' } : { bg: c.dark, edge: `inset 0 0 0 1px ${v('n-rule')}` };
+  const cases: { says: string; bg: string; edge?: string; logo: ReactNode }[] = [
+    { says: 'stretch or squash it', bg: p.bg, logo: <LogoMark logo={client.logo} {...narrow} style={{ transform: `scaleX(${m.stretch})` }} /> },
+    { says: 'tilt or turn it', bg: p.bg, logo: <LogoMark logo={client.logo} {...base} style={{ transform: `rotate(${m.rotate}deg)` }} /> },
+    { says: 'change its colours', bg: p.bg, logo: <LogoMark logo={client.logo} {...base} style={{ filter: `hue-rotate(${m.hue}deg)` }} /> },
+    { says: 'add shadows or glows', bg: p.bg, logo: <LogoMark logo={client.logo} {...base} style={{ filter: `drop-shadow(0 0 ${m.shadow / 2}px ${c.primary}) drop-shadow(${m.shadow / 3}px ${m.shadow / 3}px ${m.shadow / 4}px ${c.dark})` }} /> },
+    { says: 'put it where it gets lost', bg: lost.bg, edge: lost.edge, logo: <LogoMark logo={client.logo} {...base} /> },
+    {
+      says: 'trap it in a shape', bg: p.bg,
+      logo: <div style={{ padding: tokens.space.m, borderRadius: '50%', background: c.secondary, display: 'flex' }}><LogoMark logo={client.logo} {...fitLogo(client.logo, tile.width * 0.7, tile.height * 0.7)} /></div>,
+    },
+  ];
+  const badge = tokens.type.heading.line;
+  return (
+    <Shell {...props} title="Wrong ways" intro={<>Keep the logo as it is. These six mistakes are the most common, and each one makes the brand look careless.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateRows: 'repeat(2, minmax(0, 1fr))', gap: `${v('space-m')} ${v('gutter')}` }}>
+        {cases.map((k, i) => (
+          <div key={k.says} style={{ display: 'flex', flexDirection: 'column', gap: v('space-xs'), minHeight: 0 }}>
+            <div style={{ ...panel, flex: 1, background: k.bg, boxShadow: k.edge ?? 'none' }}>
+              {k.logo}
+              <span style={{ position: 'absolute', left: tokens.space.s, top: tokens.space.s, width: badge, height: badge, borderRadius: '50%', background: v('n-accent'), color: v('n-on-accent'), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <X size={badge * 0.6} strokeWidth={3} aria-hidden="true" />
+              </span>
+            </div>
+            <span style={{ ...text('small'), display: 'flex', gap: v('space-xs') }}>
+              <span style={{ color: v('n-accent') }}>{two(i + 1)}</span>
+              Don’t {k.says}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
   { id: 'construction', title: 'Construction', section: 'Logo', Page: ConstructionPage },
   { id: 'clear-space', title: 'Clear space', section: 'Logo', Page: ClearSpacePage },
+  { id: 'misuse', title: 'Wrong ways', section: 'Logo', Page: MisusePage },
 ];
 
 export const marquee: Template = {
