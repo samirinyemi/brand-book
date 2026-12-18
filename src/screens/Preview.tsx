@@ -12,20 +12,18 @@ import { ChooseTemplateScreen } from './ChooseTemplate';
 import { NewClientScreen } from './NewClient';
 
 /** A made-up bakery: a round badge with white details inside, and a wordmark. */
-const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160">
+const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 160">
   <circle cx="80" cy="80" r="72" fill="#1F4D3A"/>
   <path d="M80 34c14 16 14 34 0 50c-14-16-14-34 0-50z" fill="#FFFFFF"/>
   <path d="M48 92h64v10H48zM56 110h48v10H56z" fill="#FFFFFF"/>
-  <path d="M188 44h30c22 0 34 10 34 26s-12 26-34 26h-12v20h-18zm18 16v20h11c9 0 15-4 15-10s-6-10-15-10z" fill="#1F4D3A"/>
-  <path d="M262 44h18v72h-18zM296 44h52v16h-34v12h30v15h-30v29h-18z" fill="#1F4D3A"/>
-  <path d="M362 44h18l30 42V44h18v72h-18l-30-42v42h-18z" fill="#E0A526"/>
-  <path d="M444 44h18v28h32V44h18v72h-18V88h-32v28h-18z" fill="#E0A526"/>
+  <text x="176" y="76" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" fill="#1F4D3A">Marrow</text>
+  <text x="176" y="138" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" fill="#E0A526">&amp; Finch</text>
 </svg>`;
 
 function sampleClient(): Client {
   const t = templates[templates.length - 1];
   return createClient('Marrow & Finch Bakery', {
-    svg: SAMPLE_SVG, width: 560, height: 160, fileName: 'marrow-and-finch.svg', tone: 'dark',
+    svg: SAMPLE_SVG, width: 430, height: 160, fileName: 'marrow-and-finch.svg', tone: 'dark',
   }, t.id, t.pairings[0].id);
 }
 

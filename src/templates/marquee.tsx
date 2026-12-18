@@ -351,8 +351,40 @@ function Cover({ client, total, book }: PageProps) {
   );
 }
 
+function LogoPage(props: PageProps) {
+  const { client } = props;
+  const c = bookColours(client);
+  const p = logoPanel(client);
+  const primaryName = client.colours[0]?.name ?? 'Primary';
+  const versions = [
+    { name: `On ${primaryName}`, bg: c.primary, ink: c.onPrimary, edge: edgeOnDark(c.primary, client) },
+    { name: 'On Light', bg: c.light, ink: c.dark, edge: 'none' },
+    { name: 'On Dark', bg: v('n-tab'), ink: c.light, edge: 'none' },
+  ];
+  return (
+    <Shell {...props} title="Logo" intro={<>The {client.name} logo in full colour, and in one colour for when full colour won’t print or read. Always use the supplied files.</>}>
+      <div style={{ ...grid(12), flex: 1, minHeight: 0 }}>
+        <div style={{ ...panel, gridColumn: 'span 8', background: p.bg, color: p.ink }}>
+          <LogoMark logo={client.logo} {...fitLogo(client.logo, tokens.logo.feature.width, tokens.logo.feature.height)} />
+          <Pill style={corner}>Full colour</Pill>
+          <span style={{ ...text('small'), position: 'absolute', right: tokens.space.m, bottom: tokens.space.m }}>{client.logo.fileName}</span>
+        </div>
+        <div style={{ gridColumn: 'span 4', display: 'flex', flexDirection: 'column', gap: v('gutter'), minHeight: 0 }}>
+          {versions.map((ver) => (
+            <div key={ver.name} style={{ ...panel, flex: 1, background: ver.bg, color: ver.ink, boxShadow: ver.edge }}>
+              <LogoMark logo={client.logo} {...fitLogo(client.logo, tokens.logo.tile.width, tokens.logo.tile.height)} colour={ver.ink} />
+              <Pill style={corner}>{ver.name}</Pill>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
+  { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
 ];
 
 export const marquee: Template = {
@@ -366,4 +398,4 @@ export const marquee: Template = {
 };
 
 // Kept for the pages still to come.
-void [Shell, X, EMAIL, EmailMessage, LETTER, Letter, mmToPx, webName, cmykLabel, rgbLabel, round1, Fact, Pill, logoPanel, panel, corner, contentHeight];
+void [X, EMAIL, EmailMessage, LETTER, Letter, mmToPx, webName, cmykLabel, rgbLabel, round1, Fact, Pill, logoPanel, panel, corner, contentHeight];
