@@ -48,7 +48,7 @@ const tokens: TemplateTokens = {
   misuse: { stretch: 1.7, rotate: -10, hue: 110, shadow: 22 },
   scale: [
     { name: 'Display', font: 'head', size: 112, line: 104, tracking: '-0.02em', use: 'Covers, posters and the big moments' },
-    { name: 'Headline', font: 'head', size: 72, line: 70, tracking: '-0.01em', use: 'Posts and banners' },
+    { name: 'Headline', font: 'head', size: 72, line: 70, tracking: '-0.01em', use: 'Headlines' },
     { name: 'Title', font: 'head', size: 44, line: 46, tracking: '0', use: 'Page and section titles' },
     { name: 'Lead', font: 'body', size: 22, line: 30, tracking: '-0.005em', use: 'Intros that lead into the text' },
     { name: 'Body', font: 'body', size: 15, line: 23, tracking: '0', use: 'Running text, from emails to the website' },
@@ -566,7 +566,9 @@ function ColoursPage(props: PageProps) {
                 width: d, height: d, flex: 'none', borderRadius: '50%', background: k.hex, color: ink, boxShadow: edgeOnDark(k.hex, client),
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: v('space-xs'), textAlign: 'center', padding: d * 0.12, overflow: 'hidden',
               }}>
-                <span style={{ ...(i === 0 ? head('title') : label), maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{k.name}</span>
+                {i === 0
+                  ? <Fit kind="title" style={{ width: '100%' }}>{k.name}</Fit>
+                  : <span style={{ ...label, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{k.name}</span>}
                 {d >= 90 && <span style={{ ...text('small'), whiteSpace: 'nowrap' }}>{k.hex}</span>}
               </div>
             );
