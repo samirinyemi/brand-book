@@ -568,7 +568,7 @@ function ColoursPage(props: PageProps) {
               }}>
                 {i === 0
                   ? <Fit kind="title" style={{ width: '100%' }}>{k.name}</Fit>
-                  : <span style={{ ...label, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{k.name}</span>}
+                  : <Fit kind="label" style={{ ...label, width: '100%', fontSize: `calc(${v('t-label-size')} * var(--fit, 1))` }}>{k.name}</Fit>}
                 {d >= 90 && <span style={{ ...text('small'), whiteSpace: 'nowrap' }}>{k.hex}</span>}
               </div>
             );
@@ -784,8 +784,9 @@ function BusinessCardPage(props: PageProps) {
   const detail: CSSProperties = { fontSize: k.detail, lineHeight: `${k.detail * 1.5}px` };
   const front = (
     <div style={{ width: w, height: h, background: v('primary'), color: v('on-primary'), padding: k.padding, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-      <div style={{ position: 'absolute', width: h, height: h, right: -h * 0.4, bottom: -h * 0.45, borderRadius: '50%', background: v('dark') }} />
-      <LogoMark logo={client.logo} {...fitLogo(client.logo, w * 0.55, k.logo)} colour="var(--bb-on-primary)" style={{ position: 'relative' }} />
+      {/* The circle sits in the top corner, clear of the logo and the web address. */}
+      <div style={{ position: 'absolute', width: h, height: h, right: -h * 0.42, top: -h * 0.48, borderRadius: '50%', background: v('dark') }} />
+      <LogoMark logo={client.logo} {...fitLogo(client.logo, w * 0.5, k.logo)} colour="var(--bb-on-primary)" style={{ position: 'relative' }} />
       <span style={{ ...detail, position: 'relative', letterSpacing: '0.14em', textTransform: 'uppercase' }}>{site}</span>
     </div>
   );
@@ -799,7 +800,8 @@ function BusinessCardPage(props: PageProps) {
         {/* A light logo would vanish on the light back, so it goes Dark there. */}
         <LogoMark logo={client.logo} {...fitLogo(client.logo, w * 0.25, k.logo * 0.5)} colour={client.logo.tone === 'light' ? 'var(--bb-dark)' : undefined} />
       </div>
-      <div style={{ ...detail, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: k.padding, borderTop: `1px solid ${v('rule')}`, paddingTop: k.detail }}>
+      {/* One detail per line, so a long email or web address keeps the full width. */}
+      <div style={{ ...detail, display: 'flex', flexDirection: 'column', borderTop: `1px solid ${v('rule')}`, paddingTop: k.detail, overflowWrap: 'anywhere' }}>
         <span>+234 800 000 0000</span>
         <span>hello@{site}</span>
         <span style={{ color: v('primary-ink') }}>{site}</span>
@@ -839,11 +841,16 @@ function SocialPage(props: PageProps) {
   const site = webName(client.name);
   const headline = { size: k.headline, line: k.headline * 0.95 };
   const disc = k.square * 0.5;
+  // The headline and the web address stay clear of the circle in the bottom corner.
+  const discTop = k.square - disc * 0.88;
+  const pillH = k.body * 0.8 * 1.25 + k.body * 0.6;
+  const headlineH = discTop - k.padding / 2 - (k.padding + pillH + k.padding / 2);
+  const siteW = k.square - disc * 0.88 - k.padding * 1.5;
   const square = (
     <div style={{ width: k.square, height: k.square, background: v('dark'), color: v('light'), padding: k.padding, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: k.padding / 2 }}>
       <span style={{ alignSelf: 'flex-start', fontSize: k.body * 0.8, letterSpacing: '0.14em', textTransform: 'uppercase', borderRadius: 999, padding: `${k.body * 0.3}px ${k.body * 0.7}px`, boxShadow: `inset 0 0 0 2px ${v('n-accent')}`, color: v('n-accent') }}>New</span>
-      <Fit as="p" kind="display" base={headline} wrap style={{ height: k.square - 2 * k.padding - disc * 0.55 }}>Say hello to {client.name}.</Fit>
-      <span style={{ position: 'absolute', left: k.padding, bottom: k.padding, fontSize: k.body, color: v('n-muted') }}>{site}</span>
+      <Fit as="p" kind="display" base={headline} wrap style={{ height: headlineH, flex: 'none' }}>Say hello to {client.name}.</Fit>
+      <Fit kind="small" base={{ size: k.body, line: k.body * 1.3 }} style={{ position: 'absolute', left: k.padding, bottom: k.padding, width: siteW, fontFamily: v('body'), fontWeight: v('body-weight') as unknown as number, letterSpacing: 0, color: v('n-muted') }}>{site}</Fit>
       <div style={{ position: 'absolute', width: disc, height: disc, right: -disc * 0.12, bottom: -disc * 0.12, borderRadius: '50%', background: v('primary'), boxShadow: edgeOnDark(c.primary, client), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <LogoMark logo={client.logo} {...fitLogo(client.logo, disc * 0.56, k.logo)} colour="var(--bb-on-primary)" />
       </div>
