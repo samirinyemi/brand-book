@@ -9,6 +9,7 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { EMAIL, EmailMessage, LETTER, Letter } from '../components/applications';
 import { bookColours, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, rgbLabel, textOn } from '../lib/colour';
 import type { PageDef, PageProps, Pairing, Template, TemplateTokens } from './types';
@@ -119,17 +120,17 @@ const grid = (cols: number): CSSProperties => ({
 const heavy = `2px solid ${v('dark')}`;
 const hair = `1px solid ${v('rule')}`;
 
-/** The book's sections, each with the number of its first page, from the page list. */
-function sections(): { name: string; first: number }[] {
+/** The book's sections, each with the number of its first page, from the book's order (added pages included). */
+function sections(book: PageProps['book']): { name: string; first: number }[] {
   const out: { name: string; first: number }[] = [];
-  pageList.forEach((p, i) => {
+  book.forEach((p, i) => {
     if (p.section && !out.some((s) => s.name === p.section)) out.push({ name: p.section, first: i + 1 });
   });
   return out;
 }
 
 /** The frame every inside page shares: a top bar, the index column on the left, the content on the right. */
-function Shell({ number, total, title, intro, client, section, children }: PageProps & {
+function Shell({ number, total, title, intro, client, section, book, children }: PageProps & {
   title: string; intro: ReactNode; children: ReactNode;
 }) {
   // A long single word shrinks to fit the index column rather than break.
@@ -150,7 +151,7 @@ function Shell({ number, total, title, intro, client, section, children }: PageP
             <p style={{ margin: 0, color: v('muted'), maxWidth: v('measure') }}>{intro}</p>
           </div>
           <nav style={{ display: 'flex', flexDirection: 'column' }}>
-            {sections().map((s) => {
+            {sections(book).map((s) => {
               const on = s.name === section;
               return (
                 <div key={s.name} style={{ ...label, display: 'flex', alignItems: 'center', gap: v('space-xs'), borderTop: on ? heavy : hair, padding: `${tokens.space.xs}px 0`, color: on ? v('dark') : v('muted') }}>
@@ -202,7 +203,7 @@ function monthYear(): string {
 // ---------------------------------------------------------------------------
 // Pages
 
-function Cover({ client, total }: PageProps) {
+function Cover({ client, total, book }: PageProps) {
   const p = logoPanel(client);
   const n = client.name.length;
   const nameSize = n > 24 ? 0.36 : n > 14 ? 0.5 : n > 8 ? 0.7 : 1;
@@ -226,7 +227,7 @@ function Cover({ client, total }: PageProps) {
         <LogoMark logo={client.logo} {...fitLogo(client.logo, Math.min(tokens.logo.cover.width, span(4) - tokens.gutter), tokens.logo.cover.height)} />
         <nav style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ ...label, paddingBottom: v('space-s'), borderBottom: '2px solid currentColor' }}>Contents · {total} pages</span>
-          {sections().map((s) => (
+          {sections(book).map((s) => (
             <div key={s.name} style={{ display: 'flex', justifyContent: 'space-between', padding: `${tokens.space.xs}px 0`, borderBottom: `1px solid ${p.onDark ? v('rule-on-dark') : v('rule')}` }}>
               <span>{s.name}</span>
               <span>{two(s.first)}</span>
@@ -707,6 +708,82 @@ function SocialPage(props: PageProps) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Ready-made pages a designer can add (Add a page). Each sits in the index frame
+// and takes its number, and its place in the index, from where it is added.
+
+function LetterheadPage(props: PageProps) {
+  const { client, pairing } = props;
+  const w = mmToPx(LETTER.widthMm);
+  const h = mmToPx(LETTER.heightMm);
+  const display = Math.min(span(4), contentHeight * (w / h));
+  const primaryName = client.colours[0]?.name ?? 'Primary';
+  return (
+    <Shell {...props} title="Letterhead" intro={<>An A4 letter from {client.name}, shown smaller here. The logo, address and footer are fixed; only the letter changes.</>}>
+      <div style={{ ...grid(9), flex: 1, minHeight: 0 }}>
+        <div style={{ gridColumn: 'span 4', minHeight: 0 }}>
+          <Scaled width={w} height={h} display={display} edge><Letter client={client} pairing={pairing} /></Scaled>
+        </div>
+        <div style={{ gridColumn: '6 / span 4', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: v('space-l') }}>
+          <Fact title="A · Size">A4, {LETTER.widthMm} × {LETTER.heightMm} mm, with {LETTER.marginMm} mm margins all round.</Fact>
+          <Fact title="B · Logo">Top left, {LETTER.logoWidthMm} mm wide at most, {client.logo.tone === 'light' ? 'in Dark, as the logo itself is light' : 'in full colour'}.</Fact>
+          <Fact title="C · Type">{pairing.heading.name} for the subject line; {pairing.body.name} at {LETTER.bodyPt} pt for the letter.</Fact>
+          <Fact title="D · Colour">{primaryName} for the footer rule and the website only. Everything else is Dark on Light.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+function EmailSignaturePage(props: PageProps) {
+  const { client, pairing } = props;
+  const display = span(6);
+  const primaryName = client.colours[0]?.name ?? 'Primary';
+  return (
+    <Shell {...props} title="Email signature" intro={<>How every email from {client.name} signs off: short, the same for everyone, with the logo doing the brand’s work.</>}>
+      <div style={{ ...grid(9), flex: 1, minHeight: 0 }}>
+        <div style={{ gridColumn: 'span 6', minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-xs') }}>
+          <Scaled width={EMAIL.width} height={EMAIL.height} display={display} edge><EmailMessage client={client} /></Scaled>
+          <span style={{ ...label, color: v('muted') }}>Shown at {EMAIL.width} px, the width email apps use</span>
+        </div>
+        <div style={{ gridColumn: '7 / span 3', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: v('space-l') }}>
+          <Fact title="A · Contents">Name, job title, logo, one phone number, the email and the website. Nothing else.</Fact>
+          <Fact title="B · Type">Email apps can’t load {pairing.body.name}, so the words are set in Arial.</Fact>
+          <Fact title="C · Logo">{EMAIL.logoWidth} px wide at most, saved at twice that size so it stays sharp.</Fact>
+          <Fact title="D · Colour">One short rule and the website in {primaryName}; the rest in greys.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+function LogoOnColourPage(props: PageProps) {
+  const { client } = props;
+  const grounds = [
+    { name: 'Light', hex: client.light, edge: true },
+    ...client.colours.map((c) => ({ name: c.name, hex: c.hex, edge: false })),
+    { name: 'Dark', hex: client.dark, edge: false },
+  ];
+  const cols = grounds.length <= 4 ? grounds.length : Math.ceil(grounds.length / 2);
+  return (
+    <Shell {...props} title="Logo on colour" intro={<>The logo on each brand colour. Where full colour won’t stand out, it goes one colour, Light or Dark, whichever reads better. White details stay cut out.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: 'minmax(0, 1fr)', gap: v('gutter') }}>
+        {grounds.map((g, i) => {
+          const full = g.name === 'Light' && client.logo.tone !== 'light';
+          const ink = textOn(g.hex, client.light, client.dark);
+          return (
+            <div key={g.name} style={{ ...panel, background: g.hex, borderTop: heavy, boxShadow: g.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+              <LogoMark logo={client.logo} {...fitLogo(client.logo, tokens.logo.tile.width, tokens.logo.tile.height)} colour={full ? undefined : ink} />
+              <span style={{ ...label, position: 'absolute', left: v('space-s'), top: v('space-s'), color: ink }}>{String.fromCharCode(65 + i)} · {g.name}</span>
+              <span style={{ ...text('small'), position: 'absolute', left: v('space-s'), bottom: v('space-s'), color: ink }}>{full ? 'Full colour' : `Logo in ${ink === client.light ? 'Light' : 'Dark'}`}</span>
+            </div>
+          );
+        })}
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -724,8 +801,14 @@ const pageList: PageDef[] = [
 export const indexManual: Template = {
   id: 'index',
   name: 'Index',
+  description: 'A Swiss-style manual: square corners, heavy rules and a running index on every page.',
   tokens,
   pairings,
   pages: pageList,
+  layouts: [
+    { id: 'letterhead', title: 'Letterhead', section: 'Applications', blurb: 'An A4 letter with the logo, address and footer in place.', Page: LetterheadPage },
+    { id: 'email-signature', title: 'Email signature', section: 'Applications', blurb: 'How every email signs off, with the logo and contact details.', Page: EmailSignaturePage },
+    { id: 'logo-on-colour', title: 'Logo on colour', section: 'Logo', blurb: 'The logo on each brand colour, in whichever version reads.', Page: LogoOnColourPage },
+  ],
 };
 

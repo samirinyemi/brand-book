@@ -50,6 +50,7 @@
 3. Open it at small laptop (1280 × 800), landscape tablet (1024 × 768), portrait tablet (768 × 1024) and phone (375 × 812): every screen opens, nothing is cut off, and on all but the phone the page stays in view.
 4. If you touched a download, open the file and check that the fonts and colours match the screen.
 5. Say which checks you ran, and which you could not.
+6. If I must do something by hand, end with short numbered steps.
 
 ## The full documents
 

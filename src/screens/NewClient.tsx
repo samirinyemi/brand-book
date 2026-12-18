@@ -11,13 +11,15 @@ type LogoState =
   | { kind: 'error'; message: string }
   | { kind: 'ready'; logo: Logo };
 
-export function NewClientScreen({ current, onBack, onCreate }: {
+export function NewClientScreen({ current, draft, onBack, onCreate }: {
   current: Client | null;
+  /** Coming back from Choose template: the name and logo already given. */
+  draft?: Client;
   onBack?: () => void;
   onCreate: (client: Client) => void;
 }) {
-  const [name, setName] = useState('');
-  const [logo, setLogo] = useState<LogoState>({ kind: 'empty' });
+  const [name, setName] = useState(draft?.name ?? '');
+  const [logo, setLogo] = useState<LogoState>(draft ? { kind: 'ready', logo: draft.logo } : { kind: 'empty' });
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const nameId = useId();
@@ -42,16 +44,19 @@ export function NewClientScreen({ current, onBack, onCreate }: {
 
   function create() {
     if (!ready || logo.kind !== 'ready') return;
+    // The template is picked next, on Choose template; the first one stands in until then.
     const template = templates[0];
-    onCreate(createClient(name, logo.logo, template.id, template.pairings[0].id));
+    const made = createClient(name, logo.logo, template.id, template.pairings[0].id);
+    // Coming back to change a word keeps the same client.
+    onCreate(draft && draft.logo.svg === logo.logo.svg ? { ...draft, name: made.name } : made);
   }
 
   return (
     <div className="nc">
       <form className="nc-card" onSubmit={(e) => { e.preventDefault(); create(); }}>
-        {onBack && current && (
+        {onBack && (
           <button type="button" className="btn btn-quiet btn-sm nc-back" onClick={onBack}>
-            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Back to {current.name}
+            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> {current ? `Back to ${current.name}` : 'Back to clients'}
           </button>
         )}
         <div className="nc-head">

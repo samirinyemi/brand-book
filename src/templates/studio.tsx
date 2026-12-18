@@ -7,6 +7,7 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { EMAIL, EmailMessage, LETTER, Letter } from '../components/applications';
 import { bookColours, fitLogo, LogoMark } from '../components/book';
 import { cmykLabel, contrast, rgbLabel, textOn } from '../lib/colour';
 import type { BrandColour } from '../lib/client';
@@ -657,9 +658,86 @@ function SocialPage(props: PageProps) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Ready-made pages a designer can add (Add a page). Each sits in this look's frame
+// and takes its number from where it is added.
+
+function LetterheadPage(props: PageProps) {
+  const { client, pairing } = props;
+  const w = mmToPx(LETTER.widthMm);
+  const h = mmToPx(LETTER.heightMm);
+  const display = Math.min(span(5), contentHeight * (w / h));
+  const primaryName = client.colours[0]?.name ?? 'Primary';
+  return (
+    <Shell {...props} title="Letterhead" intro={<>An A4 letter from {client.name}, shown smaller here. The logo, address and footer stay put; only the letter changes.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', columnGap: v('gutter') }}>
+        <div style={{ gridColumn: 'span 5', minHeight: 0 }}>
+          <Scaled width={w} height={h} display={display} edge><Letter client={client} pairing={pairing} /></Scaled>
+        </div>
+        <div style={{ gridColumn: '7 / span 6', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: v('gutter'), rowGap: v('space-l'), alignContent: 'end' }}>
+          <Fact title="Size">A4, {LETTER.widthMm} × {LETTER.heightMm} mm, with {LETTER.marginMm} mm margins all round.</Fact>
+          <Fact title="Logo">Top left, {LETTER.logoWidthMm} mm wide at most, {client.logo.tone === 'light' ? 'in Dark, as the logo itself is light' : 'in full colour'}.</Fact>
+          <Fact title="Type">{pairing.heading.name} for the subject line, {pairing.body.name} at {LETTER.bodyPt} pt for the letter.</Fact>
+          <Fact title="Colour">{primaryName} only in the footer rule and the website. Everything else is Dark on Light.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+function EmailSignaturePage(props: PageProps) {
+  const { client, pairing } = props;
+  const display = span(6);
+  const primaryName = client.colours[0]?.name ?? 'Primary';
+  return (
+    <Shell {...props} title="Email signature" intro={<>How every email from {client.name} signs off. Short, the same for everyone, with the logo doing the brand’s work.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', columnGap: v('gutter') }}>
+        <div style={{ gridColumn: 'span 6', minHeight: 0 }}>
+          <Scaled width={EMAIL.width} height={EMAIL.height} display={display} edge><EmailMessage client={client} /></Scaled>
+        </div>
+        <div style={{ gridColumn: '8 / span 5', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: v('gutter'), rowGap: v('space-l'), alignContent: 'end' }}>
+          <Fact title="What goes in">Name, job title, the logo, one phone number, the email and the website. No quotes or banners.</Fact>
+          <Fact title="Type">Email apps can’t load {pairing.body.name}, so the words are set in Arial. The logo carries the brand.</Fact>
+          <Fact title="Logo">{EMAIL.logoWidth} px wide at most, saved as a PNG at twice that so it stays sharp.</Fact>
+          <Fact title="Colour">One short rule and the website in {primaryName}; the rest in greys.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+function LogoOnColourPage(props: PageProps) {
+  const { client } = props;
+  const grounds = [
+    { name: 'Light', hex: client.light, edge: true },
+    ...client.colours.map((c) => ({ name: c.name, hex: c.hex, edge: false })),
+    { name: 'Dark', hex: client.dark, edge: false },
+  ];
+  const cols = grounds.length <= 4 ? grounds.length : Math.ceil(grounds.length / 2);
+  return (
+    <Shell {...props} title="Logo on colour" intro={<>The logo on each brand colour. Where full colour won’t stand out, it goes one colour, in Light or Dark, whichever reads better. White details stay cut out.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: 'minmax(0, 1fr)', gap: v('space-s') }}>
+        {grounds.map((g) => {
+          // Full colour only where it reads: on Light, when the logo isn't light itself.
+          const full = g.name === 'Light' && client.logo.tone !== 'light';
+          const ink = textOn(g.hex, client.light, client.dark);
+          return (
+            <div key={g.name} style={{ ...panelBox, background: g.hex, boxShadow: g.edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+              <LogoMark logo={client.logo} {...fitLogo(client.logo, tokens.logo.tile.width, tokens.logo.tile.height)} colour={full ? undefined : ink} />
+              <span style={{ ...label, position: 'absolute', left: v('space-s'), top: v('space-s'), color: ink }}>{g.name}</span>
+              <span style={{ ...text('small'), position: 'absolute', left: v('space-s'), bottom: v('space-s'), color: ink }}>{full ? 'Full colour' : `Logo in ${ink === client.light ? 'Light' : 'Dark'}`}</span>
+            </div>
+          );
+        })}
+      </div>
+    </Shell>
+  );
+}
+
 export const studio: Template = {
   id: 'studio',
   name: 'Studio',
+  description: 'Soft and roomy: rounded corners, a serif voice and calm space around the work.',
   tokens,
   pairings,
   pages: [
@@ -674,5 +752,10 @@ export const studio: Template = {
     { id: 'type-sizes', title: 'Type sizes', section: 'Type', Page: TypeSizesPage },
     { id: 'business-card', title: 'Business card', section: 'Applications', Page: BusinessCardPage },
     { id: 'social', title: 'Social posts', section: 'Applications', Page: SocialPage },
+  ],
+  layouts: [
+    { id: 'letterhead', title: 'Letterhead', section: 'Applications', blurb: 'An A4 letter with the logo, address and footer in place.', Page: LetterheadPage },
+    { id: 'email-signature', title: 'Email signature', section: 'Applications', blurb: 'How every email signs off, with the logo and contact details.', Page: EmailSignaturePage },
+    { id: 'logo-on-colour', title: 'Logo on colour', section: 'Logo', blurb: 'The logo on each brand colour, in whichever version reads.', Page: LogoOnColourPage },
   ],
 };

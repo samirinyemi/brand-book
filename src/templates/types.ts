@@ -48,6 +48,8 @@ export interface PageProps {
   total: number;
   /** The part of the book the page belongs to, from the page list. */
   section?: string;
+  /** The whole book in order, added pages included, for contents and running indexes. */
+  book: { title: string; section?: string }[];
 }
 
 export interface PageDef {
@@ -55,6 +57,8 @@ export interface PageDef {
   title: string;
   /** The part of the book it belongs to, shown above its title. */
   section?: string;
+  /** For a ready-made layout: one line on what it is for, shown in Add a page. */
+  blurb?: string;
   Page: (props: PageProps) => ReactElement;
 }
 
@@ -63,5 +67,9 @@ export interface Template {
   name: string;
   tokens: TemplateTokens;
   pairings: Pairing[];
+  /** One line on the template's look, for Choose template. */
+  description: string;
   pages: PageDef[];
+  /** Ready-made pages a designer can add, each drawn in this template's look. */
+  layouts: PageDef[];
 }

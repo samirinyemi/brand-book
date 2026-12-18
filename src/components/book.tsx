@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { contrast, hexToRgb, rgbToHex, textOn } from '../lib/colour';
 import type { Client, Logo } from '../lib/client';
+import { logoStencil } from '../lib/logo-versions';
 import { svgDataUrl } from '../lib/svg';
 import type { Pairing, Template } from '../templates/types';
 
@@ -123,8 +124,9 @@ export function PageFrame({ width, height, children, label }: {
 }
 
 /**
- * The client's logo. "original" shows it as uploaded; a colour paints every
- * shape in that one colour (for the logo on a coloured background).
+ * The client's logo. Without a colour it shows as uploaded; with one, every
+ * shape is painted in that colour (for the logo on a coloured background), and
+ * white details inside the logo stay cut out so the background shows through.
  */
 export function LogoMark({ logo, height, width, colour, style }: {
   logo: Logo; height?: number; width?: number; colour?: string; style?: CSSProperties;
@@ -133,9 +135,22 @@ export function LogoMark({ logo, height, width, colour, style }: {
   const h = height ?? (width ? width / ratio : 48);
   const w = width ?? h * ratio;
   const url = svgDataUrl(logo.svg);
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   if (!colour) {
     return <img src={url} alt="" width={w} height={h} style={{ display: 'block', width: w, height: h, ...style }} />;
   }
+  const stencil = logoStencil(logo);
+  if (stencil) {
+    const prefix = `lm${uid}`;
+    return (
+      <svg aria-hidden="true" width={w} height={h} viewBox={`${stencil.x} ${stencil.y} ${stencil.w} ${stencil.h}`}
+        style={{ display: 'block', width: w, height: h, overflow: 'hidden', ...style }}>
+        <defs dangerouslySetInnerHTML={{ __html: stencil.markup.replaceAll('__P__', prefix) }} />
+        <rect x={stencil.x} y={stencil.y} width={stencil.w} height={stencil.h} mask={`url(#${prefix}m)`} style={{ fill: colour }} />
+      </svg>
+    );
+  }
+  // The logo couldn't be read as shapes: paint its outline instead.
   return (
     <div
       aria-hidden="true"

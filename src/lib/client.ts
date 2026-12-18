@@ -35,6 +35,16 @@ export interface Client {
   coloursFound: boolean;
   templateId: string;
   pairingId: string;
+  /** Ready-made pages the designer added, each placed after the page it was added from. */
+  added?: AddedPage[];
+}
+
+export interface AddedPage {
+  id: string;
+  /** Which of the template's layouts: every template draws each one in its own look. */
+  layout: string;
+  /** The page it follows: a template page's id, or another added page's key. */
+  after: string;
 }
 
 export const MAX_COLOURS = 5;
@@ -64,7 +74,7 @@ export function createClient(name: string, logo: Logo, templateId: string, pairi
   const coloursFound = brand.length > 0;
   const hexes = coloursFound ? brand : FALLBACK;
   return {
-    id: newId(),
+    id: crypto.randomUUID(),
     name: name.trim(),
     logo,
     colours: hexes.map((hex, i) => ({ id: newId(), name: colourName(i), hex })),

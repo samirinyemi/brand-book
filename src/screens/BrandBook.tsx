@@ -1,26 +1,77 @@
-import { BookOpen, Check, Download, Loader2, Plus, Trash2, Users } from 'lucide-react';
+import { BookOpen, Check, Download, Plus, Shapes, Trash2, Users } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { BookPage, PageFrame } from '../components/book';
 import { isHex, normaliseHex } from '../lib/colour';
+import { addedKey, bookPages } from '../lib/book-pages';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
+import { AddPageDialog, LogoAssets } from './BookExtras';
+import { DownloadDialog, type Plan } from './Download';
 import { getTemplate, templates } from '../templates';
 import type { Pairing, Template } from '../templates/types';
 
-export function BrandBookScreen({ client, onChange, onNewClient }: {
+export type SaveState = 'browser' | 'saved' | 'saving' | 'error';
+const SAVE_NOTE: Record<SaveState, string> = {
+  browser: 'Saved',
+  saved: 'Saved',
+  saving: 'Saving…',
+  error: 'Not saved yet',
+};
+
+export function BrandBookScreen({ client, onChange, onNewClient, saved = 'browser', plan = 'free' }: {
   client: Client;
   onChange: (c: Client) => void;
+  /** Without accounts: New client. With them: back to Clients. */
   onNewClient: () => void;
+  /** Whether the last change is in: in this browser, or saved to the account. */
+  saved?: SaveState;
+  /** Free downloads carry "Made with Brand Book"; Pro comes in stage 3. */
+  plan?: Plan;
 }) {
+  const accounts = saved !== 'browser';
+  const savedMark = saved === 'saved' || saved === 'browser';
   const template = getTemplate(client.templateId);
   const pairing = template.pairings.find((p) => p.id === client.pairingId) ?? template.pairings[0];
   const [pageIndex, setPageIndex] = useState(0);
-  const pages = template.pages;
-  const current = pages[Math.min(pageIndex, pages.length - 1)];
+  const pages = bookPages(template, client);
+  const book = pages.map((p) => ({ title: p.title, section: p.section }));
+  const at = Math.min(pageIndex, pages.length - 1);
+  const current = pages[at];
+  const [view, setView] = useState<'book' | 'assets'>('book');
+  const [adding, setAdding] = useState(false);
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    if (!note) return;
+    const id = window.setTimeout(() => setNote(''), 3000);
+    return () => window.clearTimeout(id);
+  }, [note]);
+
+  function addPage(layoutId: string) {
+    const added = { id: newId(), layout: layoutId, after: current.key };
+    onChange({ ...client, added: [...(client.added ?? []), added] });
+    setAdding(false);
+    setView('book');
+    // The new page lands straight after the one you were on.
+    setPageIndex(at + 1);
+    setNote('Page added.');
+  }
+
+  function removePage() {
+    const gone = current.added;
+    if (!gone) return;
+    // Anything added after this page moves up to follow the page before it.
+    const before = at > 0 ? pages[at - 1].key : pages[0].key;
+    const rest = (client.added ?? [])
+      .filter((a) => a.id !== gone.id)
+      .map((a) => (a.after === addedKey(gone) ? { ...a, after: before } : a));
+    onChange({ ...client, added: rest });
+    setPageIndex(Math.max(0, at - 1));
+    setNote('Page removed.');
+  }
   const { width, height } = template.tokens.page;
   // Only used on a landscape tablet, where Colours and Fonts share the panel as tabs.
   const [tab, setTab] = useState<'colours' | 'fonts'>('colours');
   const thumbsRef = useRef<HTMLOListElement>(null);
-  const download = usePdfDownload(template, client, pairing);
+  const [downloading, setDownloading] = useState(false);
   useEffect(() => {
     const el = thumbsRef.current?.children[pageIndex] as HTMLElement | undefined;
     const list = thumbsRef.current;
@@ -33,20 +84,24 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
       <nav className="bb-rail" aria-label="Main">
         <div className="bb-mark" aria-hidden>B</div>
         <div className="bb-rail-gap" />
-        <button className="bb-rail-btn" aria-label="New client" title="New client" onClick={onNewClient}>
+        <button className="bb-rail-btn" aria-label={accounts ? 'Clients' : 'New client'} title={accounts ? 'Clients' : 'New client'} onClick={onNewClient}>
           <Users size={20} strokeWidth={1.75} aria-hidden />
         </button>
-        <button className="bb-rail-btn is-current" aria-label="Brand book" title="Brand book" aria-current="page">
+        <button className={`bb-rail-btn${view === 'book' ? ' is-current' : ''}`} aria-label="Brand book" title="Brand book"
+          aria-current={view === 'book' ? 'page' : undefined} onClick={() => setView('book')}>
           <BookOpen size={20} strokeWidth={1.75} aria-hidden />
+        </button>
+        <button className={`bb-rail-btn${view === 'assets' ? ' is-current' : ''}`} aria-label="Logo assets" title="Logo assets"
+          aria-current={view === 'assets' ? 'page' : undefined} onClick={() => setView('assets')}>
+          <Shapes size={20} strokeWidth={1.75} aria-hidden />
         </button>
         {/* On a portrait tablet the header is folded into this bar. */}
         <div className="bb-rail-name" aria-hidden>
           <strong>{client.name}</strong>
-          <span className="bb-saved t-small"><Check size={16} strokeWidth={1.75} color="var(--accent)" aria-hidden />Saved</span>
+          <span className="bb-saved t-small">{savedMark && <Check size={16} strokeWidth={1.75} color="var(--accent)" aria-hidden />}{SAVE_NOTE[saved]}</span>
         </div>
-        <button className="btn btn-sm bb-rail-download" onClick={download.start} disabled={download.busy}
-          aria-label={download.busy ? 'Getting your files ready…' : 'Download brand book'}>
-          {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
+        <button className="btn btn-sm bb-rail-download" onClick={() => setDownloading(true)} aria-label="Download">
+          <Download size={16} strokeWidth={1.75} aria-hidden />
           Download
         </button>
       </nav>
@@ -57,36 +112,53 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
             <button className="bb-crumb t-small" onClick={onNewClient}>Clients</button>
             <div className="bb-title-row">
               <h1 className="t-title">{client.name}</h1>
-              <span className="bb-saved t-small t-muted"><Check size={16} strokeWidth={1.75} color="var(--success)" aria-hidden />Saved</span>
+              <span className="bb-saved t-small t-muted" role="status">{savedMark && <Check size={16} strokeWidth={1.75} color="var(--success)" aria-hidden />}{SAVE_NOTE[saved]}</span>
             </div>
           </div>
           <div className="bb-actions">
-            <button className="btn btn-primary" onClick={download.start} disabled={download.busy} aria-live="polite">
-              {download.busy
-                ? <><Loader2 size={18} strokeWidth={1.75} className="spin" aria-hidden />Getting your files ready…</>
-                : <><Download size={18} strokeWidth={1.75} aria-hidden />Download brand book</>}
+            <button className="btn btn-secondary" onClick={() => setAdding(true)}>
+              <Plus size={18} strokeWidth={1.75} aria-hidden />Add a page
+            </button>
+            <button className="btn btn-secondary" aria-pressed={view === 'assets'} onClick={() => setView(view === 'assets' ? 'book' : 'assets')}>
+              {view === 'assets'
+                ? <><BookOpen size={18} strokeWidth={1.75} aria-hidden />Back to the book</>
+                : <><Shapes size={18} strokeWidth={1.75} aria-hidden />Logo assets</>}
+            </button>
+            <button className="btn btn-primary" onClick={() => setDownloading(true)}>
+              <Download size={18} strokeWidth={1.75} aria-hidden />Download
             </button>
           </div>
         </header>
-        {download.failed && <p className="t-small bb-download-error" role="alert">The download didn't finish. Try again.</p>}
+        {saved === 'error' && <p className="t-small bb-download-error" role="alert">Your last change isn’t saved yet. Trying again…</p>}
 
-        <div className="bb-stage">
-          <div className="bb-page-wrap">
-            <PageFrame width={width} height={height} label={`Page ${pageIndex + 1}: ${current.title}`}>
-              <BookPage template={template} client={client} pairing={pairing}>
-                <current.Page client={client} pairing={pairing} number={pageIndex + 1} total={pages.length} section={current.section} />
-              </BookPage>
-            </PageFrame>
+        {note && <p className="bb-note t-small" role="status"><Check size={16} strokeWidth={1.75} aria-hidden />{note}</p>}
+
+        {view === 'assets' ? <LogoAssets client={client} /> : (
+        <div className={`bb-stage${current.added ? ' has-added' : ''}`}>
+          <div className="bb-page-area">
+            <div className="bb-page-wrap">
+              <PageFrame width={width} height={height} label={`Page ${at + 1}: ${current.title}`}>
+                <BookPage template={template} client={client} pairing={pairing}>
+                  <current.Page client={client} pairing={pairing} number={at + 1} total={pages.length} section={current.section} book={book} />
+                </BookPage>
+              </PageFrame>
+            </div>
           </div>
+          {current.added && (
+            <div className="bb-added t-small t-muted">
+              <span>You added this page.</span>
+              <button className="btn btn-quiet btn-sm" onClick={removePage}><Trash2 size={16} strokeWidth={1.75} aria-hidden />Remove page</button>
+            </div>
+          )}
           <ol className="bb-thumbs" aria-label="Pages" ref={thumbsRef}>
             {pages.map((p, i) => (
-              <li key={p.id}>
-                <button className={`bb-thumb${i === pageIndex ? ' is-current' : ''}`} onClick={() => setPageIndex(i)}
-                  aria-label={`Page ${i + 1}, ${p.title}`} aria-current={i === pageIndex ? 'page' : undefined}>
+              <li key={p.key}>
+                <button className={`bb-thumb${i === at ? ' is-current' : ''}`} onClick={() => setPageIndex(i)}
+                  aria-label={`Page ${i + 1}, ${p.title}`} aria-current={i === at ? 'page' : undefined}>
                   <span className="bb-thumb-page" aria-hidden>
                     <PageFrame width={width} height={height}>
                       <BookPage template={template} client={client} pairing={pairing}>
-                        <p.Page client={client} pairing={pairing} number={i + 1} total={pages.length} section={p.section} />
+                        <p.Page client={client} pairing={pairing} number={i + 1} total={pages.length} section={p.section} book={book} />
                       </BookPage>
                     </PageFrame>
                   </span>
@@ -94,8 +166,15 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
                 </button>
               </li>
             ))}
+            <li>
+              <button className="bb-thumb bb-thumb-add" onClick={() => setAdding(true)} aria-label="Add a page">
+                <span className="bb-thumb-page bb-thumb-plus" aria-hidden><Plus size={18} strokeWidth={1.75} /></span>
+                <span className="t-label">Add</span>
+              </button>
+            </li>
           </ol>
         </div>
+        )}
       </main>
 
       <aside className="bb-panel" aria-label="Template, colours and fonts">
@@ -120,51 +199,17 @@ export function BrandBookScreen({ client, onChange, onNewClient }: {
         </div>
       </aside>
 
-      {/* The pages at full size, off screen, drawn only while the PDF is made. */}
-      {download.busy && (
-        <div className="bb-export" ref={download.ref} aria-hidden>
-          {pages.map((p, i) => (
-            <div key={p.id} data-export-page>
-              <BookPage template={template} client={client} pairing={pairing}>
-                <p.Page client={client} pairing={pairing} number={i + 1} total={pages.length} section={p.section} />
-              </BookPage>
-            </div>
-          ))}
-        </div>
+      {adding && (
+        <AddPageDialog template={template} client={client} pairing={pairing}
+          after={{ number: at + 1, title: current.title }} total={pages.length + 1} book={book} onAdd={addPage} onClose={() => setAdding(false)} />
+      )}
+
+      {downloading && (
+        <DownloadDialog template={template} client={client} pairing={pairing} pages={pages} book={book} plan={plan}
+          onClose={() => setDownloading(false)} />
       )}
     </div>
   );
-}
-
-/** Draws every page off screen, then saves them as one PDF. */
-function usePdfDownload(template: Template, client: Client, pairing: Pairing) {
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!busy || !ref.current) return;
-    const pages = Array.from(ref.current.querySelectorAll<HTMLElement>('[data-export-page] > .bb-page'));
-    let live = true;
-    // The PDF code loads only when someone downloads, to keep the app quick to open.
-    import('../lib/pdf')
-      .then(({ pdfFileName, savePagesAsPdf }) => savePagesAsPdf({
-        pages, ...template.tokens.page, pairing,
-        title: `${client.name} brand guidelines`,
-        fileName: pdfFileName(client.name),
-        background: client.light,
-      }))
-      .catch((err) => { console.error(err); if (live) setFailed(true); })
-      .finally(() => { if (live) setBusy(false); });
-    return () => { live = false; };
-    // The pages are drawn once per download, from the client as it was when it started.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy]);
-
-  return {
-    busy, failed, ref,
-    start: () => { if (busy) return; setFailed(false); setBusy(true); },
-  };
 }
 
 // ---------------------------------------------------------------------------
