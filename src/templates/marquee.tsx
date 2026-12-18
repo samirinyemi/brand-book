@@ -753,6 +753,76 @@ function TypeSizesPage(props: PageProps) {
   );
 }
 
+/** Shows something drawn at its own size, scaled to the width it is given on the page. */
+function Scaled({ width, height, display, round = 0, edge = 'none', children }: {
+  width: number; height: number; display: number; round?: number; edge?: string; children: ReactNode;
+}) {
+  const k = display / width;
+  return (
+    <div style={{ width: display, height: height * k, position: 'relative', overflow: 'hidden', flex: 'none', borderRadius: round * k, boxShadow: edge }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width, height, transform: `scale(${k})`, transformOrigin: '0 0' }}>{children}</div>
+    </div>
+  );
+}
+
+function BusinessCardPage(props: PageProps) {
+  const { client, pairing } = props;
+  const c = bookColours(client);
+  const k = tokens.card;
+  const w = mmToPx(k.widthMm);
+  const h = mmToPx(k.heightMm);
+  const capH = tokens.type.label.line + tokens.space.xs;
+  const factsH = 1 + tokens.space.s + tokens.type.label.line + tokens.space.xs + 3 * tokens.type.body.line;
+  // Front and back side by side, as large as the content area allows.
+  const display = Math.min((span(12) - tokens.gutter) / 2, (contentHeight - capH - factsH - tokens.space.l) * (w / h));
+  const round = k.padding * 0.6;
+  const site = webName(client.name);
+  const detail: CSSProperties = { fontSize: k.detail, lineHeight: `${k.detail * 1.5}px` };
+  const front = (
+    <div style={{ width: w, height: h, background: v('primary'), color: v('on-primary'), padding: k.padding, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div style={{ position: 'absolute', width: h, height: h, right: -h * 0.4, bottom: -h * 0.45, borderRadius: '50%', background: v('dark') }} />
+      <LogoMark logo={client.logo} {...fitLogo(client.logo, w * 0.55, k.logo)} colour="var(--bb-on-primary)" style={{ position: 'relative' }} />
+      <span style={{ ...detail, position: 'relative', letterSpacing: '0.14em', textTransform: 'uppercase' }}>{site}</span>
+    </div>
+  );
+  const back = (
+    <div style={{ width: w, height: h, background: v('light'), color: v('dark'), padding: k.padding, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: k.padding }}>
+        <div>
+          <div style={{ fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: k.name, lineHeight: `${k.name * 1.15}px` }}>Name Surname</div>
+          <div style={{ ...detail, color: v('muted') }}>Job title</div>
+        </div>
+        {/* A light logo would vanish on the light back, so it goes Dark there. */}
+        <LogoMark logo={client.logo} {...fitLogo(client.logo, w * 0.25, k.logo * 0.5)} colour={client.logo.tone === 'light' ? 'var(--bb-dark)' : undefined} />
+      </div>
+      <div style={{ ...detail, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: k.padding, borderTop: `1px solid ${v('rule')}`, paddingTop: k.detail }}>
+        <span>+234 800 000 0000</span>
+        <span>hello@{site}</span>
+        <span style={{ color: v('primary-ink') }}>{site}</span>
+      </div>
+    </div>
+  );
+  return (
+    <Shell {...props} title="Business card" intro={<>The card at {k.widthMm} × {k.heightMm} mm, shown larger here. {client.colours[0]?.name ?? 'Primary'} on the front with a circle of Dark; the details sit on a Light back.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: v('space-l') }}>
+        <div style={{ display: 'flex', gap: v('gutter') }}>
+          {[{ name: 'Front', card: front, edge: edgeOnDark(c.primary, client) }, { name: 'Back', card: back, edge: 'none' }].map((side) => (
+            <div key={side.name} style={{ display: 'flex', flexDirection: 'column', gap: v('space-xs') }}>
+              <Scaled width={w} height={h} display={display} round={round} edge={side.edge}>{side.card}</Scaled>
+              <span style={{ ...label, color: v('n-muted') }}>{side.name}</span>
+            </div>
+          ))}
+        </div>
+        <div style={grid(3)}>
+          <Fact title="Size">{k.widthMm} × {k.heightMm} mm with rounded corners, and 3 mm extra on each side for trimming.</Fact>
+          <Fact title="Type">{pairing.heading.name} for the name, {pairing.body.name} for everything else.</Fact>
+          <Fact title="Logo">One colour on the front; {client.logo.tone === 'light' ? 'Dark' : 'full colour'} on the back.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -763,6 +833,7 @@ const pageList: PageDef[] = [
   { id: 'colour-use', title: 'Colour in use', section: 'Colour', Page: ColourUsePage },
   { id: 'typography', title: 'Typography', section: 'Type', Page: TypePage },
   { id: 'type-sizes', title: 'Type sizes', section: 'Type', Page: TypeSizesPage },
+  { id: 'business-card', title: 'Business card', section: 'Applications', Page: BusinessCardPage },
 ];
 
 export const marquee: Template = {
