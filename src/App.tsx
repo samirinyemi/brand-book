@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 import { loadClient, storeClient, type Client } from './lib/client';
 import { cloudStore, type CloudStore } from './lib/cloud';
@@ -9,7 +9,14 @@ import { ChooseTemplateScreen } from './screens/ChooseTemplate';
 import { ClientsScreen, type ClientsState } from './screens/Clients';
 import { NewClientScreen } from './screens/NewClient';
 
+// /preview: a made-up client with no sign-in, for checking templates. Only in `npm run dev`;
+// the build drops it, so the live app has no such page.
+const Preview = import.meta.env.DEV ? lazy(() => import('./screens/Preview')) : null;
+
 export function App() {
+  if (Preview && window.location.pathname === '/preview') {
+    return <Suspense fallback={<div className="app-state" role="status">Opening the preview…</div>}><Preview /></Suspense>;
+  }
   // With Supabase set up, designers sign in and their clients are saved to their account.
   return supabase ? <Account db={supabase} /> : <LocalStudio />;
 }
