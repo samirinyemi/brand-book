@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { Check, Copy, Download, Loader2 } from 'lucide-react';
+import { Bookmark, Check, Copy, Download, Heart, Loader2, MessageCircle, Send } from 'lucide-react';
 import { contrast, hexToRgb, rgbToHex, textOn } from '../lib/colour';
 import { readItems, saveZip } from '../lib/media';
 import { saveFile } from '../lib/asset-files';
@@ -223,6 +223,176 @@ export function systemSections(skin: Skin): Record<'datacolour' | 'social' | 'ph
       </>),
     ];
     const intro = `Ready-made posts in the ${client.name} brand. Click any words to change them; the type, colours and logo stay right.`;
+    const third = client.colours[2]?.hex ?? mix(primary, client.light, 0.55);
+    const face = (size: string): CSSProperties => ({ fontFamily: v('head'), fontWeight: v('head-weight') as unknown as number, fontSize: size, lineHeight: 1, letterSpacing: '-0.02em', margin: 0 });
+    const word = (field: string, fallback: string, size: string) => <Editable as="span" section={section} field={field} fallback={fallback} style={face(size)} />;
+    const centred = (bg: string, size = '44cqi') => <div style={{ margin: 'auto', width: size, height: size }}><FitLogo logo={client.logo} colour={logoOn(bg)} /></div>;
+    // A square for a feed or a split post: sized from its own width, like the posts above.
+    const sq = (key: string, bg: string, body: ReactNode, pad = '9cqi') => (
+      <div key={key} style={{ aspectRatio: '1', background: bg, color: on(bg), containerType: 'inline-size', position: 'relative', overflow: 'hidden', minWidth: 0 }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', padding: pad }}>{body}</div>
+      </div>
+    );
+    const note = (field: string, label: string, fallback: string) => (
+      <div style={{ borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)' }}>
+        <span style={{ ...wLabel, color: v('muted'), display: 'block', marginBottom: 6 }}>{label}</span>
+        <Editable as="p" section={section} field={field} fallback={fallback} multiline style={{ margin: 0, ...wText('body') }} />
+      </div>
+    );
+
+    if (section.layout === 'feed') {
+      // The profile grid as a whole: words, logo and colour taking turns.
+      const feed = [
+        sq('f1', primary, <>{logo(primary, '13cqi')}<div style={{ marginTop: 'auto' }}>{head('announce', 'Something new is here.', '12cqi')}</div></>),
+        sq('f2', client.light, centred(client.light)),
+        sq('f3', second, <div style={{ marginTop: 'auto' }}>{word('feed-word', 'Hello.', '24cqi')}</div>),
+        sq('f4', client.dark, <><span aria-hidden style={{ ...face('26cqi'), color: primary }}>“</span>{head('quote', 'They made it feel simple from the very first day.', '8.6cqi')}</>),
+        sq('f5', third, <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '9cqi', margin: 'auto', width: '100%' }}>{Array.from({ length: 9 }, (_, i) => <div key={i} style={{ aspectRatio: '1' }}><FitLogo logo={client.logo} colour={logoOn(third)} /></div>)}</div>, '12cqi'),
+        sq('f6', client.light, <><span style={{ fontSize: '5cqi', opacity: 0.7 }}>01 / 05</span><div style={{ marginTop: 'auto' }}>{head('carousel', 'Five things we learned this year', '11cqi')}</div></>),
+        sq('f7', second, centred(second, '40cqi')),
+        sq('f8', client.dark, <>{logo(client.dark, '12cqi')}<div style={{ marginTop: 'auto' }}>{head('story', 'Swipe up to see what we made.', '10cqi')}</div></>),
+        sq('f9', primary, <div style={{ marginTop: 'auto' }}>{word('feed-word2', 'Open today.', '15cqi')}</div>),
+      ];
+      return (
+        <Frame {...props} intro={`How the ${client.name} feed reads as a whole: words, logo and colour taking turns, so no two posts side by side look the same.`}>
+          <div className="wb-grid" style={{ rowGap: 'clamp(28px, 4cqi, 48px)', alignItems: 'start' }}>
+            <div data-span="" style={{ '--span': 7, '--start': 1 } as CSSProperties}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 3, borderRadius: radius, overflow: 'hidden' }}>{feed}</div>
+            </div>
+            <div data-span="" style={{ '--span': 4, '--start': 9, display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-m)' } as CSSProperties}>
+              {note('feed-r1', 'Rhythm', 'Never put two posts of the same colour side by side, across or down.')}
+              {note('feed-r2', 'Words', 'One short line per post, set large. If it needs more, make it a carousel.')}
+              {note('feed-r3', 'Logo', 'On every third post at most. The colours and type already say who it is.')}
+            </div>
+          </div>
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'phones') {
+      // A profile, a story and a post, each inside a phone, as people will see them.
+      const handle = `@${client.name.toLowerCase().replace(/[^a-z0-9]+/g, '')}`;
+      const avatar = (size: string) => (
+        <span style={{ width: size, height: size, borderRadius: '50%', background: primary, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: `calc(${size} * 0.2)` }}>
+          <FitLogo logo={client.logo} colour={logoOn(primary)} />
+        </span>
+      );
+      const phone = (key: string, label: string, bg: string, screen: ReactNode) => (
+        <figure key={key} style={{ margin: 0, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ width: '100%', maxWidth: 300, aspectRatio: '9 / 19', background: '#141414', borderRadius: '14% / 6.6%', padding: '3.4%', boxShadow: '0 22px 44px rgba(0,0,0,0.18)' }}>
+            <div style={{ width: '100%', height: '100%', borderRadius: '11% / 5%', overflow: 'hidden', background: bg, color: on(bg), containerType: 'inline-size', display: 'flex', flexDirection: 'column', position: 'relative' }}>{screen}</div>
+          </div>
+          <figcaption style={{ ...wLabel, color: v('muted'), marginTop: 'var(--bb-space-s)' }}>{label}</figcaption>
+        </figure>
+      );
+      const mini = [primary, client.light, second, client.dark, third, primary, client.light, second, client.dark];
+      const icon: CSSProperties = { width: '7cqi', height: '7cqi' };
+      const phones = [
+        phone('profile', 'Profile', client.light, <div style={{ padding: '14cqi 6cqi 0', display: 'flex', flexDirection: 'column', gap: '4cqi', height: '100%' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5cqi' }}>
+            {avatar('22cqi')}
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '5.6cqi', fontWeight: v('body-strong') as unknown as number }}>{client.name}</div>
+              <div style={{ fontSize: '4.2cqi', opacity: 0.65 }}>{handle}</div>
+            </div>
+          </div>
+          <Editable as="p" section={section} field="bio" fallback={`Made with care. New every week.`} style={{ fontSize: '4.4cqi', margin: 0, lineHeight: 1.35 }} />
+          <div style={{ background: primary, color: on(primary), borderRadius: '2.4cqi', textAlign: 'center', padding: '2.6cqi', fontSize: '4.4cqi', fontWeight: v('body-strong') as unknown as number }}>Follow</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, margin: '0 -6cqi' }}>
+            {mini.map((bg, i) => <div key={i} style={{ aspectRatio: '1', background: bg, boxShadow: bg === client.light ? `inset 0 0 0 1px ${v('rule')}` : undefined, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '7cqi' }}>{i % 3 === 1 ? <FitLogo logo={client.logo} colour={logoOn(bg)} /> : null}</div>)}
+          </div>
+        </div>),
+        phone('story', 'Story', client.dark, <div style={{ padding: '12cqi 6cqi 10cqi', display: 'flex', flexDirection: 'column', height: '100%' }}>
+          <div style={{ display: 'flex', gap: '1.6cqi' }}>{[1, 0.4, 0.4].map((o, i) => <span key={i} style={{ flex: 1, height: '0.9cqi', borderRadius: 9, background: 'currentColor', opacity: o }} />)}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '3cqi', marginTop: '4cqi', fontSize: '4.2cqi' }}>{avatar('9cqi')}<span>{handle}</span></div>
+          <div style={{ marginTop: 'auto' }}>{head('story', 'Swipe up to see what we made.', '12cqi')}</div>
+          <div style={{ marginTop: '6cqi', alignSelf: 'flex-start', background: primary, color: on(primary), borderRadius: 999, padding: '3cqi 6cqi', fontSize: '4.6cqi' }}>
+            <Editable as="span" section={section} field="story-cta" fallback="See more" />
+          </div>
+        </div>),
+        phone('post', 'Post in the feed', client.light, <div style={{ paddingTop: '12cqi', display: 'flex', flexDirection: 'column', height: '100%' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '3cqi', padding: '0 5cqi 3cqi', fontSize: '4.2cqi', fontWeight: v('body-strong') as unknown as number }}>{avatar('9cqi')}<span>{handle}</span></div>
+          {sq('post', primary, <>{logo(primary, '13cqi')}<div style={{ marginTop: 'auto' }}>{head('announce', 'Something new is here.', '12cqi')}</div></>)}
+          <div style={{ display: 'flex', gap: '4cqi', padding: '4cqi 5cqi 2cqi' }}><Heart style={icon} strokeWidth={1.75} aria-hidden /><MessageCircle style={icon} strokeWidth={1.75} aria-hidden /><Send style={icon} strokeWidth={1.75} aria-hidden /><Bookmark style={{ ...icon, marginLeft: 'auto' }} strokeWidth={1.75} aria-hidden /></div>
+          <p style={{ fontSize: '4.2cqi', margin: 0, padding: '0 5cqi', lineHeight: 1.35 }}>
+            <strong>{handle} </strong><Editable as="span" section={section} field="post-caption" fallback="It’s finally here. Come and see it this week." />
+          </p>
+        </div>),
+      ];
+      return <Frame {...props} intro={`The posts where people will see them: on the profile, as a story and in the feed. Click any words to change them.`}><div className="wb-tiles" style={{ '--cols': 3, rowGap: 'clamp(28px, 4cqi, 48px)' } as CSSProperties}>{phones}</div></Frame>;
+    }
+
+    if (section.layout === 'posters') {
+      return <Frame {...props} intro={intro}><div className="wb-tiles" style={{ '--cols': 2, alignItems: 'start', rowGap: 'clamp(24px, 3.4cqi, 40px)' } as CSSProperties}>{[tiles[0], tiles[3]]}</div></Frame>;
+    }
+
+    if (section.layout === 'stories') {
+      const stories = [
+        tiles[2],
+        tile('story2', 'Quote story · 1080 × 1920', '9 / 16', primary, <>
+          <span aria-hidden style={{ ...face('40cqi'), lineHeight: 0.7, color: on(primary) }}>“</span>
+          {head('story2', 'The best thing we did all year.', '12cqi')}
+          <div style={{ marginTop: 'auto' }}>{logo(primary, '11cqi')}</div>
+        </>),
+        tile('story3', 'Launch story · 1080 × 1920', '9 / 16', second, <>
+          {centred(second, '52cqi')}
+          <div style={{ textAlign: 'center' }}>{head('story3', 'Opening Friday', '11cqi')}</div>
+          <div style={{ textAlign: 'center', marginTop: '4cqi' }}>{small('story3-sub', 'Doors at 10. Everyone welcome.')}</div>
+        </>),
+      ];
+      return <Frame {...props} intro={`Stories, full screen and tall. Keep words in the middle, clear of the app's buttons at the top and bottom.`}><div className="wb-tiles" style={{ '--cols': 3, alignItems: 'start', rowGap: 'clamp(24px, 3.4cqi, 40px)' } as CSSProperties}>{stories}</div></Frame>;
+    }
+
+    if (section.layout === 'carousel') {
+      // The carousel cover, then the slides that follow it.
+      const slides = [
+        ['Start with the problem', 'Say what is wrong before you say how to fix it.'],
+        ['One idea per slide', 'If a slide needs two points, make it two slides.'],
+        ['Keep the words short', 'People swipe fast. Eight words a slide is plenty.'],
+      ];
+      const row = [
+        tiles[3],
+        ...slides.map(([t, b], i) => {
+          const bg = i % 2 ? mix(second, client.light, 0.86) : client.light;
+          return tile(`slide${i + 2}`, `Slide ${i + 2} · 1080 × 1350`, '4 / 5', bg, <>
+            <span style={{ ...face('22cqi'), color: contrast(second, bg) >= 3 ? second : on(bg) }}>{String(i + 2).padStart(2, '0')}</span>
+            <div style={{ marginTop: 'auto' }}>{head(`slide${i + 2}`, t, '10cqi')}</div>
+            <div style={{ marginTop: '4cqi' }}>{small(`slide${i + 2}b`, b)}</div>
+          </>);
+        }),
+        tile('slide5', 'Last slide · 1080 × 1350', '4 / 5', primary, <>
+          {centred(primary, '44cqi')}
+          <div style={{ textAlign: 'center' }}>{head('slide5', 'Follow for more', '10cqi')}</div>
+        </>),
+      ];
+      return <Frame {...props} intro={`A carousel from cover to last slide. Each slide carries one idea; swipe the row to see them all.`}><div className="wb-scroll-row" style={{ alignItems: 'flex-start' }}>{row.map((t, i) => <div key={i} style={{ flex: '0 0 clamp(220px, 26cqi, 320px)' }}>{t}</div>)}</div></Frame>;
+    }
+
+    if (section.layout === 'split') {
+      // A post built from four cells: logo, a word, and two colours.
+      const split = (key: string, cells: ReactNode[]) => (
+        <figure key={key} style={{ margin: 0, minWidth: 0 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderRadius: radius, overflow: 'hidden', boxShadow: `inset 0 0 0 1px ${v('rule')}` }}>{cells}</div>
+          <figcaption style={{ ...wLabel, color: v('muted'), marginTop: 'var(--bb-space-xs)' }}>Split post · 1080 × 1080</figcaption>
+        </figure>
+      );
+      const posts = [
+        split('a', [
+          sq('a1', primary, centred(primary, '58cqi'), '12cqi'),
+          sq('a2', client.light, <div style={{ marginTop: 'auto' }}>{word('split-a', 'New', '30cqi')}</div>, '12cqi'),
+          sq('a3', second, null),
+          sq('a4', client.dark, <div style={{ marginTop: 'auto' }}>{head('split-a2', 'Out now, in every shop.', '13cqi')}</div>, '12cqi'),
+        ]),
+        split('b', [
+          sq('b1', client.light, <div style={{ marginTop: 'auto' }}>{word('split-b', '20%', '34cqi')}</div>, '12cqi'),
+          sq('b2', third, null),
+          sq('b3', client.dark, <div style={{ marginTop: 'auto' }}>{head('split-b2', 'Off everything this weekend.', '13cqi')}</div>, '12cqi'),
+          sq('b4', primary, centred(primary, '58cqi'), '12cqi'),
+        ]),
+      ];
+      return <Frame {...props} intro={`Posts made of four cells: the logo, a word and two colours. Swap the cells round to make a new post in seconds.`}><div className="wb-tiles" style={{ '--cols': 2, rowGap: 'clamp(24px, 3.4cqi, 40px)' } as CSSProperties}>{posts}</div></Frame>;
+    }
+
     if (section.layout === 'row') {
       return <Frame {...props} intro={intro}><div className="wb-scroll-row" style={{ alignItems: 'flex-start' }}>{tiles.map((t, i) => <div key={i} style={{ flex: '0 0 clamp(220px, 28cqi, 340px)' }}>{t}</div>)}</div></Frame>;
     }

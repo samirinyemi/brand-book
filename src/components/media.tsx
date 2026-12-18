@@ -121,7 +121,7 @@ export function MediaGrid({ items, layout, empty }: { items: MediaItem[]; layout
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 1.6cqi, 20px)' }}>
         <Piece item={first} ratio="21 / 9" edge={edge} />
-        {rest.length > 0 && <div className="wb-tiles" data-keep="" style={{ '--cols': Math.min(4, rest.length), gap: 'clamp(8px, 1.2cqi, 14px)' } as CSSProperties}>{rest.map((i) => <Piece key={i.id} item={i} ratio="1" edge={edge} />)}</div>}
+        {rest.length > 0 && <div className="wb-tiles" data-keep="" style={{ '--cols': Math.max(3, Math.min(4, rest.length)), gap: 'clamp(8px, 1.2cqi, 14px)' } as CSSProperties}>{rest.map((i) => <Piece key={i.id} item={i} ratio="4 / 3" edge={edge} />)}</div>}
       </div>
     );
   }
@@ -133,8 +133,8 @@ export function MediaGrid({ items, layout, empty }: { items: MediaItem[]; layout
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(28px, 4.4cqi, 56px)' }}>
         {groups.map((g, k) => (
           <div key={k} className="wb-grid" style={{ rowGap: 'var(--bb-space-s)' }}>
-            <span {...{ 'data-span': '', style: { '--span': 3, ...wLabel, color: v('muted'), borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)' } as CSSProperties }}>{g[0].title || `Set ${k + 1}`}</span>
-            <div {...{ 'data-span': '', style: { '--span': 9 } as CSSProperties }}>
+            <span {...{ 'data-span': '', style: { '--span': 3, '--start': 1, ...wLabel, color: v('muted'), borderTop: `1px solid ${v('rule')}`, paddingTop: 'var(--bb-space-s)' } as CSSProperties }}>{g[0].title || `Set ${k + 1}`}</span>
+            <div {...{ 'data-span': '', style: { '--span': 9, '--start': 4 } as CSSProperties }}>
               <div className="wb-tiles" data-keep="" style={{ '--cols': 3, gap: 'clamp(8px, 1.2cqi, 14px)' } as CSSProperties}>
                 {g.map((i) => <div key={i.id} style={{ aspectRatio: '4 / 5', borderRadius: w('radius'), overflow: 'hidden', background: `color-mix(in srgb, ${v('dark')} 4%, ${v('light')})` }}><MediaView item={i} /></div>)}
               </div>

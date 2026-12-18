@@ -153,11 +153,17 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     ],
   },
   applications: {
-    title: 'Applications', group: 'Applications', blurb: 'The brand at work: a business card and social posts.',
+    title: 'Applications', group: 'Applications', blurb: 'The brand at work: a business card, social posts and your own mock-ups.',
     layouts: [
       { id: 'cards', name: 'Card first', hint: 'The business card, its notes, then the posts.' },
       { id: 'posts', name: 'Posts first', hint: 'The social posts large, then the card.' },
       { id: 'wall', name: 'Wall', hint: 'Every piece together on one surface, like a pinned-up wall.' },
+      { id: 'catalogue', name: 'Catalogue', hint: 'Every piece on its own even tile, with your mock-ups after.' },
+      { id: 'mosaic', name: 'Mosaic', hint: 'Uneven tiles: the card wide, the story tall, your mock-ups round them.' },
+      { id: 'stage', name: 'On colour', hint: 'One piece at a time on a full field of a brand colour.' },
+      { id: 'lineup', name: 'Line-up', hint: 'Every piece in one row, the same height, on a shelf.' },
+      { id: 'specs', name: 'Spec sheet', hint: 'Each piece beside its size, colours, type and logo.' },
+      { id: 'mockups', name: 'Mock-ups first', hint: 'Your own mock-ups large, the drawn pieces small under them.' },
     ],
   },
   accessibility: {
@@ -248,6 +254,12 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
     layouts: [
       { id: 'grid', name: 'Grid', hint: 'All four side by side.' },
       { id: 'row', name: 'Row', hint: 'One row you scroll sideways.' },
+      { id: 'feed', name: 'Profile grid', hint: 'Nine posts as the feed shows them, with three rules beside.' },
+      { id: 'phones', name: 'In the app', hint: 'A profile, a story and a post, each inside a phone.' },
+      { id: 'posters', name: 'Two posters', hint: 'The two tall posts, large.' },
+      { id: 'stories', name: 'Stories', hint: 'Three full-screen stories side by side.' },
+      { id: 'carousel', name: 'Carousel', hint: 'The cover and every slide after it, in a row you swipe.' },
+      { id: 'split', name: 'Split posts', hint: 'Posts made of four cells: logo, a word and two colours.' },
     ],
   },
   physical: {

@@ -137,3 +137,11 @@
 .wb-cover-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @container (max-width: 699px) { .wb-cover-split { grid-template-columns: minmax(0, 1fr); } .wb-cover-split > :first-child { min-height: 70svh; } }
 @container (max-width: 599px) { .wb-cover-bands { flex-direction: column; } .wb-cover-bands-rest { flex: none !important; height: 22svh; } }
+
+/* Applications mosaic: on narrow screens every tile takes the full row. */
+@container (max-width: 600px) {
+  .wb-apps-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: clamp(110px, 30cqi, 200px) !important; }
+  .wb-apps-mosaic > * { grid-column: span 2 !important; grid-row: span 2 !important; }
+  .wb-apps-mosaic > .wb-apps-tallcell { grid-row: span 4 !important; }
+  .wb-apps-stage { aspect-ratio: 4 / 5 !important; }
+}

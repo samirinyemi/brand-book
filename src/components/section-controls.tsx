@@ -1,4 +1,5 @@
 import { useContext, createContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { appsTakeMedia } from './layouts-apps';
 import { ImagePlus, SlidersHorizontal } from 'lucide-react';
 import type { Client } from '../lib/client';
 import { readItems, type MediaItem } from '../lib/media';
@@ -174,6 +175,7 @@ export function SectionControls({ section, client, save }: { section: ResolvedSe
     );
   }
   if (type === 'logo' && section.layout === 'photo') return media('logo:items', 'Picture', 'pictures');
+  if (type === 'applications' && appsTakeMedia(section.layout)) return media('apps:items', 'Mock-ups', 'mock-ups');
   if (type === 'gallery') return media('items', 'Pictures', 'pictures');
   if (type === 'physical') return media('items', 'Mock-ups', 'mock-ups');
   if (type === 'imagery') return media('items', 'Photos', 'photos');

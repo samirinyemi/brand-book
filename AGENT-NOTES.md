@@ -192,3 +192,17 @@ Branch `agent/template-2`, 16 December. Nothing is merged into `main`, so the li
   - Every new section layout is shown at 1440 and checked at 375. Nothing runs off the side, except the cut-out row, which scrolls on purpose.
   - The PDF builds (35 pages), and a pictured cover prints full-page.
 - **Not checked:** a real video as a cover background (only a still photo was tested), Safari, a real phone.
+
+## 18 December: Applications and Social layouts
+
+- **Built:**
+  - Applications: Catalogue, Mosaic, On colour, Line-up, Spec sheet and Mock-ups first (src/components/layouts-apps.tsx), drawn with each look's own card, post and story. Catalogue, Mosaic and Mock-ups first show the designer's own mock-ups (Mock-ups in the section's tools).
+  - Social: Profile grid, In the app (phones), Two posters, Stories, Carousel and Split posts.
+  - 144 layouts in all.
+- **Fixed on the way:** a nested grid cell took its column start from the grid around it, which pushed the Photography "In threes" layout and the new feed notes out of place in Index. Cells now set their start.
+- **Checked (test client):**
+  - The type check and build pass.
+  - Every new layout looked at in both looks at 1440 and 375 wide. Nothing runs off the side, apart from the line-up and carousel rows, which scroll on purpose.
+  - Two test mock-ups show in Catalogue, Mosaic and Mock-ups first.
+  - The PDF builds (35 pages), with Social printed in the phones layout.
+- **Not checked:** Safari, a real phone. The Applications PDF pages stay the look's own A4 pages, whichever layout is picked on screen, as with Colour.

@@ -7,6 +7,7 @@
  * chosen pairing in components/book.tsx), never fixed values. Page numbers and
  * the index come from each page's place in the list.
  */
+import { ApplicationsMore, isMoreApps } from '../components/layouts-apps';
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowUpRight, Download, X } from 'lucide-react';
 import { bookColours, colourUse, fitLogo, LogoMark } from '../components/book';
@@ -1174,7 +1175,10 @@ function WebApplications(props: WebSectionProps) {
   const caption = (text: string) => <span style={{ ...wLabel, display: 'block', marginTop: 'var(--bb-space-xs)' }}>{text}</span>;
   return (
     <WebShell {...props} intro={`The brand at work. Each piece uses only the logo, colours and type in this guide.`}>
-      {section.layout === 'wall' ? (
+      {isMoreApps(section.layout) ? (
+        <ApplicationsMore client={client} section={section} layout={section.layout} card={{ w: cw, h: ch, front, back }} post={{ size: p.square, node: square }} story={{ w: p.storyWidth, h: p.storyHeight, node: story }}
+          sizes={{ card: `${k.widthMm} × ${k.heightMm} mm`, post: `${p.square} × ${p.square} px`, story: `${p.storyWidth} × ${p.storyHeight} px` }} fonts={{ heading: pairing.heading.name, body: pairing.body.name }} radius="0px" />
+      ) : section.layout === 'wall' ? (
         <ApplicationsWall card={{ w: cw, h: ch, front, back }} post={{ size: p.square, node: square }} story={{ w: p.storyWidth, h: p.storyHeight, node: story }} caption={caption} radius={'0px'} />
       ) : section.layout === 'posts' ? (
         <>

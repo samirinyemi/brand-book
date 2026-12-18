@@ -131,16 +131,38 @@ Not yet:
 - **Principles:** trait columns (stacks of adjectives).
 - **Tone of voice:** a long list of sample headlines; bars showing how the tone changes for each audience; sample words in place on web, email and social wireframes.
 
-## Applications, social, motion, patterns, icons (not yet)
+## Applications (9 layouts)
 
-- **Applications:**
-  - Mock-ups in an even grid, or a mosaic where wide signs take two columns.
-  - A product line-up.
-  - One mock-up on a field of the main colour.
-- **Social:**
-  - A 4 × 2 feed that alternates photo, pattern, words on colour and a four-cell split.
-  - A profile, a story and a post side by side.
-  - Two posters in 4:5.
+Built:
+- Card first, Posts first, Wall.
+- Catalogue: every piece on its own even tile, with your mock-ups after.
+- Mosaic: uneven tiles, the card wide and the story tall.
+- On colour: one piece at a time on a full field of a brand colour.
+- Line-up: every piece in one row, the same height, on a shelf.
+- Spec sheet: each piece beside its size, colours, type and logo.
+- Mock-ups first: your own mock-ups large, the drawn pieces small under them.
+
+Catalogue, Mosaic and Mock-ups first take your own mock-ups (Mock-ups in the section's tools).
+
+Not yet:
+- A product line-up of packaging, once there is more than one drawn product.
+
+## Social templates (8 layouts)
+
+Built:
+- Grid, Row.
+- Profile grid: nine posts as the feed shows them, with three rules beside.
+- In the app: a profile, a story and a post, each inside a phone.
+- Two posters: the two tall posts, large.
+- Stories: three full-screen stories side by side.
+- Carousel: the cover and every slide after it, in a row you swipe.
+- Split posts: posts made of four cells.
+
+Not yet:
+- A post framed by the logo pattern around a photo.
+
+## Motion, patterns, icons (not yet)
+
 - **Motion:**
   - Logo animations looping in a grid of tiles.
   - A transition shown as three frames.
