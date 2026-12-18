@@ -536,12 +536,73 @@ function MisusePage(props: PageProps) {
   );
 }
 
+function ColoursPage(props: PageProps) {
+  const { client } = props;
+  const [first] = client.colours;
+  const all = [
+    ...client.colours.map((k, i) => ({ id: k.id, name: k.name, hex: k.hex, role: i === 0 ? 'Leads the brand' : 'Supports the lead' })),
+    { id: 'light', name: 'Light', hex: client.light, role: 'Text, and light panels' },
+    { id: 'dark', name: 'Dark', hex: client.dark, role: 'The ground of every page' },
+  ];
+  const rowH = tokens.type.small.line + 2 * tokens.space.xs;
+  const tableH = (all.length + 1) * rowH;
+  // The lead colour is the big circle; the rest share the row beside it, by importance.
+  const H = contentHeight - tableH - tokens.space.m;
+  const lead = Math.min(H, span(5));
+  const rest = all.length - 1;
+  const small = Math.min(H * 0.6, (span(12) - lead - tokens.gutter - (rest - 1) * tokens.gutter) / rest);
+  const row: CSSProperties = { ...grid(12), ...text('small'), alignItems: 'center', height: rowH, borderTop: hair };
+  return (
+    <Shell {...props} title="Colour" intro={<>Every colour here comes from the logo. {first.name} leads, and the rest support it. Text on a colour is always Light or Dark, whichever reads better.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-m') }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-end', gap: v('gutter') }}>
+          {all.map((k, i) => {
+            const d = i === 0 ? lead : small;
+            const ink = textOn(k.hex, client.light, client.dark);
+            return (
+              <div key={k.id} style={{
+                width: d, height: d, flex: 'none', borderRadius: '50%', background: k.hex, color: ink, boxShadow: edgeOnDark(k.hex, client),
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: v('space-xs'), textAlign: 'center', padding: d * 0.12, overflow: 'hidden',
+              }}>
+                <span style={{ ...(i === 0 ? head('title') : label), maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{k.name}</span>
+                {d >= 90 && <span style={{ ...text('small'), whiteSpace: 'nowrap' }}>{k.hex}</span>}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', borderBottom: hair }}>
+          <div style={{ ...row, ...label, color: v('n-muted') }}>
+            <span style={{ gridColumn: 'span 3' }}>Colour</span>
+            <span style={{ gridColumn: 'span 3' }}>Use</span>
+            <span style={{ gridColumn: 'span 2' }}>HEX</span>
+            <span style={{ gridColumn: 'span 2' }}>RGB</span>
+            <span style={{ gridColumn: 'span 2' }}>CMYK</span>
+          </div>
+          {all.map((k) => (
+            <div key={k.id} style={row}>
+              <span style={{ gridColumn: 'span 3', display: 'flex', alignItems: 'center', gap: v('space-xs'), minWidth: 0 }}>
+                <span style={{ ...dot, width: tokens.space.s, height: tokens.space.s, background: k.hex, boxShadow: `0 0 0 1px ${v('n-rule')}` }} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{k.name}</span>
+              </span>
+              <span style={{ gridColumn: 'span 3', color: v('n-muted') }}>{k.role}</span>
+              <span style={{ gridColumn: 'span 2' }}>{k.hex}</span>
+              <span style={{ gridColumn: 'span 2' }}>{rgbLabel(k.hex)}</span>
+              <span style={{ gridColumn: 'span 2', whiteSpace: 'nowrap' }}>{cmykLabel(k.hex)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
   { id: 'construction', title: 'Construction', section: 'Logo', Page: ConstructionPage },
   { id: 'clear-space', title: 'Clear space', section: 'Logo', Page: ClearSpacePage },
   { id: 'misuse', title: 'Wrong ways', section: 'Logo', Page: MisusePage },
+  { id: 'colours', title: 'Colour', section: 'Colour', Page: ColoursPage },
 ];
 
 export const marquee: Template = {
