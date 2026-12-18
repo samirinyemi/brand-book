@@ -687,6 +687,37 @@ function ColourUsePage(props: PageProps) {
   );
 }
 
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &?!';
+
+function TypePage(props: PageProps) {
+  const { pairing, client } = props;
+  const c = bookColours(client);
+  const t = tokens.type;
+  const details = 1 + tokens.space.s + t.heading.line + t.small.line + 3 * t.body.line + 2 * tokens.space.xs;
+  const half = (role: string, family: string, weight: number, name: string, weights: string, use: string, bg: string, ink: string, edge: string) => (
+    <div style={{ gridColumn: 'span 6', display: 'flex', flexDirection: 'column', gap: v('space-m'), minHeight: 0 }}>
+      <div style={{ ...panel, flex: 1, background: bg, color: ink, boxShadow: edge }}>
+        <Pill style={corner}>{role}</Pill>
+        <Fit kind="specimen" style={{ fontFamily: family, fontWeight: weight, maxWidth: '86%' }}>Aa</Fit>
+      </div>
+      {/* The same height on both sides, so the two panels line up whatever the alphabet does. */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: v('space-xs'), borderTop: hair, paddingTop: v('space-s'), flex: 'none', height: details }}>
+        <span style={{ ...text('heading'), fontFamily: family, fontWeight: weight }}>{name}</span>
+        <span style={{ ...text('small'), color: v('n-muted') }}>{weights} · {use}</span>
+        <span style={{ ...text('body'), fontFamily: family, fontWeight: weight, overflowWrap: 'anywhere' }}>{ALPHABET}</span>
+      </div>
+    </div>
+  );
+  return (
+    <Shell {...props} title="Typography" intro={<>{pairing.heading.name} gives {client.name} its voice in headings and big numbers. {pairing.body.name} keeps longer text easy to read.</>}>
+      <div style={{ ...grid(12), flex: 1, minHeight: 0 }}>
+        {half('Headings', v('head'), pairing.heading.weight, pairing.heading.name, `Weight ${pairing.heading.weight}`, 'titles, headlines and numbers', c.primary, c.onPrimary, edgeOnDark(c.primary, client))}
+        {half('Body', v('body'), pairing.body.weight, pairing.body.name, `Weights ${pairing.body.weight} and ${pairing.body.strongWeight}`, 'text, captions and labels', v('n-tab'), c.light, 'none')}
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -695,6 +726,7 @@ const pageList: PageDef[] = [
   { id: 'misuse', title: 'Wrong ways', section: 'Logo', Page: MisusePage },
   { id: 'colours', title: 'Colour', section: 'Colour', Page: ColoursPage },
   { id: 'colour-use', title: 'Colour in use', section: 'Colour', Page: ColourUsePage },
+  { id: 'typography', title: 'Typography', section: 'Type', Page: TypePage },
 ];
 
 export const marquee: Template = {
