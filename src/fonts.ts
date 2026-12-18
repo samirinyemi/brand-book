@@ -27,3 +27,15 @@ import '@fontsource/syne/700.css';
 import '@fontsource/manrope/400.css';
 import '@fontsource/manrope/600.css';
 import '@fontsource/archivo/800.css';
+
+// Template 3, Marquee.
+import '@fontsource/big-shoulders-display/700';
+import '@fontsource/public-sans/400.css';
+import '@fontsource/public-sans/600.css';
+import '@fontsource/bodoni-moda/500.css';
+import '@fontsource/karla/400.css';
+import '@fontsource/karla/600.css';
+import '@fontsource/unbounded/500.css';
+import '@fontsource/work-sans/400.css';
+import '@fontsource/work-sans/500.css';
+import '@fontsource/cormorant-garamond/500.css';
