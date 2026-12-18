@@ -596,6 +596,97 @@ function ColoursPage(props: PageProps) {
   );
 }
 
+function rating(ratio: number): string {
+  if (ratio >= 7) return 'AAA · any text';
+  if (ratio >= 4.5) return 'AA · any text';
+  if (ratio >= 3) return 'Large text only';
+  return 'Not for text';
+}
+
+function ColourUsePage(props: PageProps) {
+  const { client } = props;
+  const c = bookColours(client);
+  const pr = tokens.proportions;
+  const [first, second, ...others] = client.colours;
+  const name = (hex: string) => hex === c.light ? 'Light' : hex === c.dark ? 'Dark' : client.colours.find((k) => k.hex === hex)?.name ?? hex;
+  // Dark is the ground, so it takes what the other shares leave.
+  const parts = [
+    { name: 'Dark', hex: c.dark, share: 100 - pr.light - pr.primary - pr.secondary - pr.rest },
+    { name: first.name, hex: first.hex, share: pr.primary + (second ? 0 : pr.secondary) },
+    ...(second ? [{ name: second.name, hex: second.hex, share: pr.secondary }] : []),
+    { name: 'Light', hex: c.light, share: pr.light + (others.length ? 0 : pr.rest) },
+    ...(others.length ? [{ name: 'The rest', hex: others[0].hex, share: pr.rest }] : []),
+  ];
+  const rowH = tokens.type.small.line + 2 * tokens.space.xs;
+  const S = Math.min(span(5), contentHeight - parts.length * rowH - tokens.space.m);
+  const stroke = S * 0.17;
+  const r = S / 2 - stroke / 2 - 1;
+  const C = 2 * Math.PI * r;
+  const gapLen = tokens.space.xs / 2;
+  let offset = 0;
+  const pairs = [
+    { ink: c.light, bg: c.dark },
+    { ink: c.dark, bg: c.light },
+    { ink: c.onPrimary, bg: c.primary },
+    { ink: c.primary, bg: c.dark },
+  ];
+  const sample = { width: span(2), height: tokens.type.title.line + tokens.space.s };
+  return (
+    <Shell {...props} title="Colour in use" intro={<>Dark is the ground of almost half of every layout. {first.name} carries the brand{second ? <>, {second.name} backs it up</> : null}, and Light is kept for text and panels.</>}>
+      <div style={{ ...grid(12), flex: 1, minHeight: 0 }}>
+        <div style={{ gridColumn: 'span 5', display: 'flex', flexDirection: 'column', gap: v('space-m'), minHeight: 0 }}>
+          <div style={{ position: 'relative', width: S, height: S, flex: 'none', alignSelf: 'center' }}>
+            <svg aria-hidden="true" viewBox={`0 0 ${S} ${S}`} style={{ position: 'absolute', inset: 0, width: S, height: S }}>
+              <g transform={`rotate(-90 ${S / 2} ${S / 2})`} fill="none">
+                {parts.map((part) => {
+                  const len = Math.max(0, (part.share / 100) * C - gapLen);
+                  const el = <circle key={part.name} cx={S / 2} cy={S / 2} r={r} stroke={part.hex} strokeWidth={stroke} strokeDasharray={`${len} ${C}`} strokeDashoffset={-offset} />;
+                  offset += (part.share / 100) * C;
+                  return el;
+                })}
+              </g>
+              {/* Outlines, so the Dark share still shows on the Dark ground. */}
+              <g fill="none" stroke={v('n-rule')} strokeWidth={1}>
+                <circle cx={S / 2} cy={S / 2} r={r + stroke / 2} />
+                <circle cx={S / 2} cy={S / 2} r={r - stroke / 2} />
+              </g>
+            </svg>
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: v('space-xs') }}>
+              <span style={{ ...head('title') }}>{parts[0].share}%</span>
+              <span style={{ ...label, color: v('n-muted') }}>Dark · the ground</span>
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', borderBottom: hair }}>
+            {parts.map((part) => (
+              <div key={part.name} style={{ ...text('small'), display: 'flex', alignItems: 'center', gap: v('space-xs'), height: rowH, borderTop: hair }}>
+                <span style={{ ...dot, width: tokens.space.s, height: tokens.space.s, background: part.hex, boxShadow: `0 0 0 1px ${v('n-rule')}` }} />
+                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{part.name}</span>
+                <span>{part.share}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ gridColumn: '7 / span 6', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 0 }}>
+          <span style={{ ...label, color: v('n-muted') }}>Text on colour · contrast</span>
+          {pairs.map((pair) => {
+            const ratio = contrast(pair.ink, pair.bg);
+            return (
+              <div key={`${pair.ink}${pair.bg}`} style={{ display: 'flex', alignItems: 'center', gap: v('space-m'), borderTop: hair, paddingTop: v('space-s') }}>
+                <span style={{ ...head('title'), ...sample, flex: 'none', borderRadius: v('radius-m'), background: pair.bg, color: pair.ink, boxShadow: edgeOnDark(pair.bg, client), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Aa</span>
+                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: v('space-xs'), minWidth: 0 }}>
+                  <span>{name(pair.ink)} on {name(pair.bg)}</span>
+                  <span style={{ ...label, color: ratio >= 4.5 ? v('n-accent') : v('n-muted') }}>{rating(ratio)}</span>
+                </span>
+                <span style={{ ...head('heading'), whiteSpace: 'nowrap' }}>{round1(ratio)}:1</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -603,6 +694,7 @@ const pageList: PageDef[] = [
   { id: 'clear-space', title: 'Clear space', section: 'Logo', Page: ClearSpacePage },
   { id: 'misuse', title: 'Wrong ways', section: 'Logo', Page: MisusePage },
   { id: 'colours', title: 'Colour', section: 'Colour', Page: ColoursPage },
+  { id: 'colour-use', title: 'Colour in use', section: 'Colour', Page: ColourUsePage },
 ];
 
 export const marquee: Template = {
