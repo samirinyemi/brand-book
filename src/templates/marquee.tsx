@@ -444,10 +444,59 @@ function ConstructionPage(props: PageProps) {
   );
 }
 
+function shareWords(share: number): string {
+  return ({ 0.25: 'a quarter', 0.5: 'half', 0.2: 'a fifth', 0.125: 'an eighth' } as Record<number, string>)[share] ?? `${Math.round(share * 100)}%`;
+}
+
+function ClearSpacePage(props: PageProps) {
+  const { client } = props;
+  const p = logoPanel(client);
+  const size = fitLogo(client.logo, tokens.logo.clearSpace.width, tokens.logo.clearSpace.height);
+  const x = Math.round(size.height * tokens.clearSpace);
+  const mark: CSSProperties = { ...head('heading'), position: 'absolute', color: v('n-accent'), lineHeight: 1 };
+  const min = tokens.minimum.screenPx;
+  return (
+    <Shell {...props} title="Clear space" intro={<>Give the logo room. Nothing goes inside its clear space, and it is never smaller than its smallest size.</>}>
+      <div style={{ ...grid(12), flex: 1, minHeight: 0 }}>
+        <div style={{ gridColumn: 'span 8', display: 'flex', flexDirection: 'column', gap: v('space-m'), minHeight: 0 }}>
+          <div style={{ ...panel, flex: 1, background: v('n-tab') }}>
+            <Pill style={{ ...corner, color: v('n-muted') }}>Clear space</Pill>
+            <div style={{ position: 'relative', padding: x }}>
+              {/* The clear space is a band of the accent around the logo, the logo's own box left plain. */}
+              <div style={{ position: 'absolute', inset: 0, borderRadius: tokens.space.xs, background: v('n-accent'), opacity: 0.22 }} />
+              <div style={{ position: 'absolute', inset: x, background: v('n-tab') }} />
+              <div style={{ position: 'absolute', inset: 0, borderRadius: tokens.space.xs, boxShadow: `inset 0 0 0 1px ${v('n-accent')}` }} />
+              <LogoMark logo={client.logo} {...size} colour="var(--bb-light)" style={{ position: 'relative' }} />
+              <span style={{ ...mark, top: x / 2, left: '50%', transform: 'translate(-50%, -50%)' }}>x</span>
+              <span style={{ ...mark, bottom: x / 2, left: '50%', transform: 'translate(-50%, 50%)' }}>x</span>
+              <span style={{ ...mark, left: x / 2, top: '50%', transform: 'translate(-50%, -50%)' }}>x</span>
+              <span style={{ ...mark, right: x / 2, top: '50%', transform: 'translate(50%, -50%)' }}>x</span>
+            </div>
+          </div>
+          <Fact title="The rule">Leave x on every side, where x is {shareWords(tokens.clearSpace)} of the logo’s height. Text, pictures and the edge of the page all stay outside it.</Fact>
+        </div>
+        <div style={{ gridColumn: 'span 4', display: 'flex', flexDirection: 'column', gap: v('space-m'), minHeight: 0 }}>
+          <div style={{ ...panel, flex: 1, background: p.bg, color: p.ink, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'flex-end', gap: v('space-l'), padding: v('space-m') }}>
+            <Pill style={corner}>Smallest size</Pill>
+            {[3, 2, 1].map((k) => (
+              <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: v('space-xs') }}>
+                <LogoMark logo={client.logo} height={min * k} />
+                <span style={text('small')}>{min * k} px{k === 1 ? ' · the smallest' : ''}</span>
+              </div>
+            ))}
+          </div>
+          <Fact title="Smallest size">{min} pixels tall on screen, {tokens.minimum.printMm} millimetres in print. Any smaller and the details are lost.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
   { id: 'construction', title: 'Construction', section: 'Logo', Page: ConstructionPage },
+  { id: 'clear-space', title: 'Clear space', section: 'Logo', Page: ClearSpacePage },
 ];
 
 export const marquee: Template = {
