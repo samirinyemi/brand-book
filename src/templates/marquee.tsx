@@ -382,9 +382,72 @@ function LogoPage(props: PageProps) {
   );
 }
 
+function ordinal(n: number): string {
+  return ({ 2: 'half', 3: 'third', 4: 'quarter', 5: 'fifth', 6: 'sixth', 8: 'eighth', 10: 'tenth', 12: 'twelfth' } as Record<number, string>)[n] ?? `1/${n}`;
+}
+
+function ConstructionPage(props: PageProps) {
+  const { client } = props;
+  // The panel fills the content width and most of its height; the notes sit under it.
+  const W = span(12);
+  const H = Math.round(contentHeight * 0.76);
+  // The smallest circle that holds the whole logo (for round profile pictures) must fit the panel too.
+  const fitted = fitLogo(client.logo, tokens.logo.construction.width, tokens.logo.construction.height);
+  const k = Math.min(1, (H / 2 - tokens.space.m) / (Math.hypot(fitted.width, fitted.height) / 2));
+  const size = { width: fitted.width * k, height: fitted.height * k };
+  const r = Math.hypot(size.width, size.height) / 2;
+  const u = size.height / tokens.gridUnits;
+  const wide = size.width / u;
+  const left = -size.width / 2;
+  const top = -size.height / 2;
+  const xs: number[] = [];
+  for (let x = left - Math.ceil(W / 2 / u) * u; x <= W / 2; x += u) xs.push(x);
+  const ys: number[] = [];
+  for (let y = top - Math.ceil(H / 2 / u) * u; y <= H / 2; y += u) ys.push(y);
+  const gap = 2 * u;
+  const tag = (x: number, y: number, children: ReactNode): ReactNode => (
+    <span style={{ ...label, position: 'absolute', left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)`, transform: 'translate(-50%, -50%)', color: v('n-on-accent'), background: v('n-accent'), borderRadius: v('radius-s'), padding: `${tokens.space.xs / 2}px ${tokens.space.xs}px`, letterSpacing: 0 }}>{children}</span>
+  );
+  return (
+    <Shell {...props} title="Construction" intro={<>The logo sits on a grid of x, where x is one {ordinal(tokens.gridUnits)} of its height. Measure spacing and line things up in x.</>}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: v('space-m') }}>
+        <div style={{ ...panel, height: H, flex: 'none', background: v('n-tab') }}>
+          <svg aria-hidden="true" viewBox={`${-W / 2} ${-H / 2} ${W} ${H}`} preserveAspectRatio="xMidYMid slice"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+            <g stroke={v('n-rule')} strokeWidth={1} shapeRendering="crispEdges">
+              {xs.map((x) => <line key={`x${x}`} x1={x} x2={x} y1={-H / 2} y2={H / 2} />)}
+              {ys.map((y) => <line key={`y${y}`} y1={y} y2={y} x1={-W / 2} x2={W / 2} />)}
+            </g>
+            <circle cx={0} cy={0} r={r} fill="none" stroke={v('n-accent')} strokeWidth={1.5} strokeDasharray="3 6" />
+            <g stroke={v('n-accent')} strokeWidth={2} fill="none" shapeRendering="crispEdges">
+              <rect x={left} y={top} width={size.width} height={size.height} />
+              <line x1={left} x2={-left} y1={top - gap} y2={top - gap} />
+              <line x1={left} x2={left} y1={top - gap - u / 2} y2={top - gap + u / 2} />
+              <line x1={-left} x2={-left} y1={top - gap - u / 2} y2={top - gap + u / 2} />
+              <line y1={top} y2={-top} x1={left - gap} x2={left - gap} />
+              <line y1={top} y2={top} x1={left - gap - u / 2} x2={left - gap + u / 2} />
+              <line y1={-top} y2={-top} x1={left - gap - u / 2} x2={left - gap + u / 2} />
+            </g>
+          </svg>
+          <LogoMark logo={client.logo} {...size} colour="var(--bb-light)" style={{ position: 'relative' }} />
+          {tag(0, top - gap, <>{round1(wide)}x</>)}
+          {tag(left - gap, 0, <>{tokens.gridUnits}x</>)}
+          <Pill style={{ ...corner, color: v('n-muted') }}>Grid of x</Pill>
+        </div>
+        <div style={grid(3)}>
+          <Fact title="Proportions">{round1(wide)}x wide by {tokens.gridUnits}x tall, about {round1(size.width / size.height)} to 1. Scale the logo only as a whole.</Fact>
+          <Fact title="The unit x">One {ordinal(tokens.gridUnits)} of the logo’s height. With the logo {tokens.minimum.screenPx * 4} pixels tall, x is {round1((tokens.minimum.screenPx * 4) / tokens.gridUnits)} pixels.</Fact>
+          <Fact title="The circle">The dotted circle is the smallest that holds the whole logo. Use it to place the logo in round frames.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
+  { id: 'construction', title: 'Construction', section: 'Logo', Page: ConstructionPage },
 ];
 
 export const marquee: Template = {
