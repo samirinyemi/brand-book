@@ -43,6 +43,18 @@
 - **Public repository:** the "Image references." folder holds other designers' work. It stays out of git and is never pushed.
 - **The app's own look** follows docs/06-design-system.md: its colours, fonts, type sizes, spacing, corners, buttons and the brand book screen's layout. It is not the look of the brand book pages, which come from the templates.
 
+## Environments
+
+The app lives in three places:
+- **Development:** this computer, at localhost:5173. Changes show here first.
+- **Staging:** a preview link Vercel builds for every branch pushed to GitHub.
+- **Production:** the live link, brand-book-nine.vercel.app, built from `main`.
+
+Rules:
+- New work is checked on its branch's preview link before it goes into `main`.
+- Test accounts never touch real people's data: test on their own logins and test clients, never on a real designer's account or clients.
+- Secret keys go only in Vercel's settings, never in the code or in GitHub.
+
 ## Before you say it is done
 
 1. Run the type check and the build. Both must pass.
