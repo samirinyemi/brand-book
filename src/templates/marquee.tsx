@@ -175,9 +175,11 @@ function sections(book: PageProps['book']): { name: string; first: number }[] {
  * Big type that shrinks to fit its box (it never grows), so long names and wide
  * fonts never spill. On one line unless `wrap`, when it fits the box's height too.
  */
-function Fit({ as = 'div', kind, wrap = false, style, children }: {
-  as?: 'div' | 'h1' | 'h2' | 'p' | 'span'; kind: keyof TemplateTokens['type']; wrap?: boolean;
-  style?: CSSProperties; children: ReactNode;
+function Fit({ as = 'div', kind, base, wrap = false, style, children }: {
+  as?: 'div' | 'h1' | 'h2' | 'p' | 'span'; kind: keyof TemplateTokens['type'];
+  /** A size of its own, in pixels, for type inside a post or card drawn at its real size. */
+  base?: { size: number; line: number };
+  wrap?: boolean; style?: CSSProperties; children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -204,8 +206,8 @@ function Fit({ as = 'div', kind, wrap = false, style, children }: {
   return (
     <Tag ref={ref} style={{
       ...head(kind),
-      fontSize: `calc(${v(`t-${kind}-size`)} * var(--fit, 1))`,
-      lineHeight: `calc(${v(`t-${kind}-line`)} * var(--fit, 1))`,
+      fontSize: `calc(${base ? `${base.size}px` : v(`t-${kind}-size`)} * var(--fit, 1))`,
+      lineHeight: `calc(${base ? `${base.line}px` : v(`t-${kind}-line`)} * var(--fit, 1))`,
       whiteSpace: wrap ? 'normal' : 'nowrap', overflowWrap: 'normal', minWidth: 0, display: 'block',
       ...style,
     }}>
@@ -823,6 +825,59 @@ function BusinessCardPage(props: PageProps) {
   );
 }
 
+function SocialPage(props: PageProps) {
+  const { client, pairing } = props;
+  const c = bookColours(client);
+  const k = tokens.post;
+  const capH = tokens.type.label.line + tokens.space.xs;
+  const storyShare = k.storyWidth / k.storyHeight;
+  // The square and the story side by side on nine columns; the notes take the last three.
+  const squareDisplay = Math.min((span(9) - tokens.gutter) / (1 + storyShare), contentHeight - capH);
+  const storyDisplay = squareDisplay * storyShare;
+  const site = webName(client.name);
+  const headline = { size: k.headline, line: k.headline * 0.95 };
+  const disc = k.square * 0.5;
+  const square = (
+    <div style={{ width: k.square, height: k.square, background: v('dark'), color: v('light'), padding: k.padding, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: k.padding / 2 }}>
+      <span style={{ alignSelf: 'flex-start', fontSize: k.body * 0.8, letterSpacing: '0.14em', textTransform: 'uppercase', borderRadius: 999, padding: `${k.body * 0.3}px ${k.body * 0.7}px`, boxShadow: `inset 0 0 0 2px ${v('n-accent')}`, color: v('n-accent') }}>New</span>
+      <Fit as="p" kind="display" base={headline} wrap style={{ height: k.square - 2 * k.padding - disc * 0.55 }}>Say hello to {client.name}.</Fit>
+      <span style={{ position: 'absolute', left: k.padding, bottom: k.padding, fontSize: k.body, color: v('n-muted') }}>{site}</span>
+      <div style={{ position: 'absolute', width: disc, height: disc, right: -disc * 0.12, bottom: -disc * 0.12, borderRadius: '50%', background: v('primary'), boxShadow: edgeOnDark(c.primary, client), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <LogoMark logo={client.logo} {...fitLogo(client.logo, disc * 0.56, k.logo)} colour="var(--bb-on-primary)" />
+      </div>
+    </div>
+  );
+  const story = (
+    <div style={{ width: k.storyWidth, height: k.storyHeight, background: v('primary'), color: v('on-primary'), padding: k.padding, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: k.padding }}>
+      <LogoMark logo={client.logo} {...fitLogo(client.logo, k.storyWidth / 2, k.logo)} colour="var(--bb-on-primary)" />
+      <Fit as="p" kind="display" base={{ size: headline.size * 1.15, line: headline.line * 1.15 }} wrap style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center' }}>Something new is on the way.</Fit>
+      <span style={{ alignSelf: 'stretch', borderRadius: 999, background: v('dark'), color: v('light'), fontSize: k.body, lineHeight: 1, padding: `${k.body}px ${k.body * 1.4}px`, display: 'flex', justifyContent: 'space-between' }}>
+        <span>Find out more</span><span>→</span>
+      </span>
+    </div>
+  );
+  return (
+    <Shell {...props} title="Social posts" intro={<>A square post and a story. The headline is set large in {pairing.heading.name}, and the logo sits in a circle of {client.colours[0]?.name ?? 'Primary'}.</>}>
+      <div style={{ ...grid(12), flex: 1, minHeight: 0 }}>
+        <div style={{ gridColumn: 'span 9', display: 'flex', gap: v('gutter'), alignItems: 'flex-start' }}>
+          {[{ name: `Post · ${k.square} × ${k.square}`, el: square, w: k.square, h: k.square, d: squareDisplay, edge: `inset 0 0 0 1px ${v('n-rule')}` },
+            { name: `Story · ${k.storyWidth} × ${k.storyHeight}`, el: story, w: k.storyWidth, h: k.storyHeight, d: storyDisplay, edge: edgeOnDark(c.primary, client) }].map((post) => (
+            <div key={post.name} style={{ display: 'flex', flexDirection: 'column', gap: v('space-xs') }}>
+              <Scaled width={post.w} height={post.h} display={post.d} round={k.padding / 2} edge={post.edge}>{post.el}</Scaled>
+              <span style={{ ...label, color: v('n-muted'), whiteSpace: 'nowrap' }}>{post.name}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{ gridColumn: 'span 3', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: v('space-l') }}>
+          <Fact title="Headline">Short and large, three lines at most, in {pairing.heading.name}.</Fact>
+          <Fact title="Logo">In a circle of {client.colours[0]?.name ?? 'Primary'}, or at the top of a story in one colour.</Fact>
+          <Fact title="Colour">Dark or {client.colours[0]?.name ?? 'Primary'} behind. Buttons are pills in Dark.</Fact>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
 const pageList: PageDef[] = [
   { id: 'cover', title: 'Cover', Page: Cover },
   { id: 'logo', title: 'Logo', section: 'Logo', Page: LogoPage },
@@ -834,6 +889,7 @@ const pageList: PageDef[] = [
   { id: 'typography', title: 'Typography', section: 'Type', Page: TypePage },
   { id: 'type-sizes', title: 'Type sizes', section: 'Type', Page: TypeSizesPage },
   { id: 'business-card', title: 'Business card', section: 'Applications', Page: BusinessCardPage },
+  { id: 'social', title: 'Social posts', section: 'Applications', Page: SocialPage },
 ];
 
 export const marquee: Template = {
