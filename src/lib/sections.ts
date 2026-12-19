@@ -1,4 +1,5 @@
 import { newId, type Client } from './client';
+import { chapterIdOf } from './chapters';
 
 /**
  * The kinds of section a brand book can hold. Every template draws every
@@ -438,8 +439,12 @@ export function setSectionText(client: Client, defaults: SectionType[], key: str
 export function addSection(client: Client, defaults: SectionType[], type: SectionType, at?: number): { client: Client; key: string } {
   const book = bookOf(client, defaults);
   const s = newSection(type, book);
-  // By default a new section goes before Assets, which closes the book.
-  const end = book.length && book[book.length - 1].type === 'assets' ? book.length - 1 : book.length;
+  // By default a new section goes at the end of its own chapter, so chapters stay together;
+  // with no chapter of its kind yet, before Assets, which closes the book.
+  const chapter = chapterIdOf(type);
+  let last = -1;
+  if (chapter) book.forEach((b, j) => { if (chapterIdOf(b.type) === chapter) last = j; });
+  const end = last >= 0 ? last + 1 : book.length && book[book.length - 1].type === 'assets' ? book.length - 1 : book.length;
   const i = Math.max(0, Math.min(at ?? end, book.length));
   return { client: { ...client, book: [...book.slice(0, i), s, ...book.slice(i)] }, key: s.key };
 }

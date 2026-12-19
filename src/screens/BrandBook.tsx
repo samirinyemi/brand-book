@@ -1,8 +1,10 @@
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, FileDown, Eye, EyeOff, Heart, Mail, Star, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, Shuffle, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Download, Eye, EyeOff, Link2, Loader2, Monitor, Plus, Smartphone, Tablet, RotateCcw, Shuffle, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { BookPage, LogoMark } from '../components/book';
+import { BookPage } from '../components/book';
 import { printPages, saveText, useCurrentSection, WebBook, WebSectionPage } from '../components/web';
 import { SectionControls } from '../components/section-controls';
+import { MenuPill, SideMenu } from '../components/side-menu';
+import { chapterDomId, chaptersOf, type Chapter } from '../lib/chapters';
 import { itemsInBook, readMedia, saveMedia, saveZip, type MediaItem } from '../lib/media';
 import { addSection, bookOf, moveSection, removeSection, resolveSection, setSectionText, shuffleLayouts, updateSection, visibleSections, type BookSection, type ResolvedSection, type SectionType } from '../lib/sections';
 import { brandJson, brandLlmsTxt, coloursCss, slug, designTokens, tailwindTheme } from '../lib/brand-files';
@@ -10,7 +12,7 @@ import { PageEditor, SectionGallery } from '../components/page-editor';
 import { logoKit } from '../lib/logo-kit';
 import { emailWords, newsletterHeader, signatureFiles, slideDeck, slideWords } from '../lib/office-files';
 import { aseSwatches, logoPng, recolourSvg, saveFile, sizeLabel } from '../lib/asset-files';
-import { isHex, normaliseHex, textOn } from '../lib/colour';
+import { isHex, normaliseHex } from '../lib/colour';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
 import { SharePanel, type LiveStatus } from '../components/share-panel';
 import { pushLive, shareable } from '../lib/share';
@@ -85,6 +87,17 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
   const download = usePdfDownload(template, client, pairing);
   const { current, jump } = useCurrentSection(sections.map((s) => s.id));
   const customiseRef = useRef<HTMLButtonElement>(null);
+  const chapters = chaptersOf(visible);
+  // On a laptop the menu can fold away to a pill; the choice is kept in this browser.
+  const [folded, setFolded] = useState(() => { try { return localStorage.getItem('brandbook.menu.folded') === '1'; } catch { return false; } });
+  const fold = (on: boolean) => { setFolded(on); try { localStorage.setItem('brandbook.menu.folded', on ? '1' : '0'); } catch { /* private mode */ } };
+  /** A chapter opens at its banner when the book has them, otherwise at its first part. */
+  const jumpChapter = (c: Chapter) => {
+    jump(c.sections[0].key);
+    const banner = document.getElementById(chapterDomId(c.key));
+    if (banner) banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const made = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 
 
   // Escape closes the drawer and hands focus back to the button that opened it.
@@ -236,6 +249,29 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
   ];
 
 
+  /** The tools: in the top bar (tablet and phone), the side menu, and the folded pill. */
+  const toolButtons = (where: 'bar' | 'menu' | 'pill') => (
+    <>
+            {!reading && (
+              <>
+                <button className="site-bar-btn tb-preview" aria-label="Preview as client" title="Preview as client" onClick={() => { setOpen(false); setShareOpen(false); setIndexOpen(false); setPreviewing(true); }}>
+                  <Eye size={16} strokeWidth={1.75} aria-hidden /><span>Preview</span>
+                </button>
+                <button ref={where === 'bar' ? customiseRef : undefined} className={`site-bar-btn tb-customise${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" aria-label="Customise" onClick={() => { setIndexOpen(false); setShareOpen(false); if (!open) { setSelected((k) => k ?? current ?? sections[0]?.id ?? null); setTab('sections'); } setOpen((o) => !o); }}>
+                  <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
+                </button>
+                <button className={`site-bar-btn tb-share${shareOpen ? ' is-on' : ''}`} aria-expanded={shareOpen} aria-controls="share" aria-label="Share" onClick={() => { setIndexOpen(false); setShareOpen((o) => !o); }}>
+                  <Link2 size={16} strokeWidth={1.75} aria-hidden /><span>Share</span>
+                </button>
+              </>
+            )}
+            <button className="site-bar-btn tb-download is-primary" onClick={download.start} disabled={download.busy} aria-live="polite" aria-label={download.busy ? 'Getting your files ready' : 'Download PDF'}>
+              {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
+              <span>{download.busy ? 'Getting your files ready…' : 'Download PDF'}</span>
+            </button>
+    </>
+  );
+
   return (
     <div className={`site${open ? ' is-customising' : ''}${open && device === 'desktop' ? ' is-shrunk' : ''}`} style={{ '--s': shrink } as CSSProperties}>
 
@@ -249,33 +285,20 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           )}
           <span className="site-top-client">{client.name}</span>
           <span className="site-top-sep" aria-hidden>/</span>
-          <button className={`site-top-where${indexOpen ? ' is-on' : ''}`} aria-expanded={indexOpen} aria-controls="book-index" onClick={() => setIndexOpen((o) => !o)}>
+          <button className={`site-top-where${indexOpen ? ' is-on' : ''}`} aria-expanded={indexOpen} aria-controls="book-menu" onClick={() => setIndexOpen((o) => !o)}>
             <span className="site-top-num">{two(Math.max(1, sections.findIndex((s) => s.id === current) + 1))}</span>
             <span className="site-top-title">{sections.find((s) => s.id === current)?.title ?? sections[0]?.title}</span>
             <ChevronDown size={16} strokeWidth={1.75} aria-hidden className="site-top-chev" />
           </button>
-          <div className="site-top-tools" role="toolbar" aria-label="Brand book tools">
-            {!reading && (
-              <>
-                <button className="site-bar-btn" aria-label="Preview as client" title="Preview as client" onClick={() => { setOpen(false); setShareOpen(false); setIndexOpen(false); setPreviewing(true); }}>
-                  <Eye size={16} strokeWidth={1.75} aria-hidden /><span>Preview</span>
-                </button>
-                <button ref={customiseRef} className={`site-bar-btn${open ? ' is-on' : ''}`} aria-expanded={open} aria-controls="customise" aria-label="Customise" onClick={() => { setIndexOpen(false); setShareOpen(false); if (!open) { setSelected((k) => k ?? current ?? sections[0]?.id ?? null); setTab('sections'); } setOpen((o) => !o); }}>
-                  <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden /><span>Customise</span>
-                </button>
-                <button className={`site-bar-btn${shareOpen ? ' is-on' : ''}`} aria-expanded={shareOpen} aria-controls="share" aria-label="Share" onClick={() => { setIndexOpen(false); setShareOpen((o) => !o); }}>
-                  <Link2 size={16} strokeWidth={1.75} aria-hidden /><span>Share</span>
-                </button>
-              </>
-            )}
-            <button className="site-bar-btn is-primary" onClick={download.start} disabled={download.busy} aria-live="polite" aria-label={download.busy ? 'Getting your files ready' : 'Download PDF'}>
-              {download.busy ? <Loader2 size={16} strokeWidth={1.75} className="spin" aria-hidden /> : <Download size={16} strokeWidth={1.75} aria-hidden />}
-              <span>{download.busy ? 'Getting your files ready…' : 'Download PDF'}</span>
-            </button>
-          </div>
+          <div className="site-top-tools" role="toolbar" aria-label="Brand book tools">{toolButtons('bar')}</div>
           <span className="site-top-progress" aria-hidden style={{ transform: `scaleX(${progress})` }} />
         </header>
 
+      <div className={`site-body${folded ? ' is-folded' : ''}`}>
+      <div className="site-nav" inert={folded}>
+        <SideMenu client={client} pairing={pairing} chapters={chapters} current={current} made={made}
+          onJump={jump} onJumpChapter={jumpChapter} onBack={reading ? undefined : onNewClient} onFold={() => fold(true)} tools={toolButtons('menu')} />
+      </div>
       <main className="site-main" data-device={open ? device : 'desktop'}
         onClick={open ? (e) => {
           // Clicking anywhere on a page opens it in Customise, unless the click was on a control.
@@ -307,6 +330,12 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           ) : undefined} />
       </main>
       </div>
+      {folded && (
+        <div className={`site-pill-wrap${previewing ? ' is-raised' : ''}`}>
+          <MenuPill client={client} pairing={pairing} chapters={chapters} current={current} onJump={jump} onOpen={() => fold(false)} tools={toolButtons('pill')} />
+        </div>
+      )}
+      </div>
 
       {/* The top bar: the client, where you are in the book, and the tools. The section name opens the index. */}
 
@@ -320,33 +349,16 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
       )}
       {shareOpen && !reading && <SharePanel client={client} onClose={() => setShareOpen(false)} onChange={onChange} liveStatus={liveStatus} />}
 
-      {/* The index: every section, large, with a small preview of each. */}
+      {/* Tablet and phone: the same menu, as a sheet from the left. */}
       {indexOpen && (
-        <div id="book-index" className="site-index" role="dialog" aria-modal="true" aria-label="Index">
-          <div className="site-index-head">
-            <div>
-              <span className="t-label t-muted">Index</span>
-              <h2 className="site-index-name">{client.name}</h2>
-            </div>
-            <button className="btn-icon" aria-label="Close index" onClick={() => setIndexOpen(false)} autoFocus>
-              <X size={20} strokeWidth={1.75} aria-hidden />
-            </button>
+        <>
+          <button className="site-sheet-scrim" aria-label="Close the menu" onClick={() => setIndexOpen(false)} />
+          <div id="book-menu" className="site-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+            <SideMenu client={client} pairing={pairing} chapters={chapters} current={current} made={made} sheet
+              onJump={(k) => { setIndexOpen(false); jump(k); }} onJumpChapter={(c) => { setIndexOpen(false); jumpChapter(c); }}
+              onBack={reading ? undefined : onNewClient} onFold={() => setIndexOpen(false)} />
           </div>
-          <ol className="site-index-grid">
-            {visible.map((s, i) => (
-              <li key={s.key}>
-                <button className={`site-index-card${current === s.key ? ' is-current' : ''}`} onClick={() => { setIndexOpen(false); jump(s.key); }}>
-                  <IndexPreview type={s.type} client={client} pairing={pairing} />
-                  <span className="site-index-label">
-                    <span className="site-top-num">{two(i + 1)}</span>
-                    <span className="site-index-title">{s.title}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <span className="bb-saved t-small t-muted"><Check size={16} strokeWidth={1.75} color="var(--success)" aria-hidden />Saved in this browser</span>
-        </div>
+        </>
       )}
 
       {download.failed && <p className="t-small site-error" role="alert">The download didn't finish. Try again.</p>}
@@ -413,6 +425,13 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
           const pairingId = t.pairings.some((p) => p.id === client.pairingId) ? client.pairingId : t.pairings[0].id;
           onChange({ ...client, templateId: t.id, pairingId });
         }} />
+        <label className="dw-switch">
+          <span className="dw-switch-text">
+            <span className="dw-switch-name">Chapter openers</span>
+            <span className="t-small t-muted">A banner in the brand's colours at the start of each chapter.</span>
+          </span>
+          <input type="checkbox" role="switch" checked={!!client.chapterOpeners} onChange={(e) => onChange({ ...client, chapterOpeners: e.target.checked || undefined })} />
+        </label>
         <ColourControls client={client} onChange={onChange} />
         <div className="bb-rule" />
         <FontControls template={template} pairing={pairing} base={basePairing} client={client}
@@ -854,63 +873,6 @@ function useShrink() {
     return () => window.removeEventListener('resize', on);
   }, []);
   return Number(s.toFixed(4));
-}
-
-/** A small picture of what a section holds, for the index. Drawn in the client's colours and fonts. */
-function IndexPreview({ type, client, pairing }: { type: SectionType; client: Client; pairing: Pairing }) {
-  const primary = client.colours[0]?.hex ?? client.dark;
-  const head = { fontFamily: pairing.heading.family, fontWeight: pairing.heading.weight };
-  const logo = (h: number) => <LogoMark logo={client.logo} height={h} />;
-  const box = (bg: string, children?: ReactNode, edge = false) => (
-    <span className="ip" style={{ background: bg, boxShadow: edge ? 'inset 0 0 0 1px var(--line)' : undefined }}>{children}</span>
-  );
-  const light = client.logo.tone === 'light' ? client.dark : client.light;
-  switch (type) {
-    case 'introduction':
-      return box(primary, <span className="ip-name" style={{ ...head, color: textOn(primary, client.light, client.dark) }}>{client.name}</span>);
-    case 'logo':
-      return box(light, logo(40), true);
-    case 'misuse':
-      return box(light, <span style={{ transform: 'scaleX(1.6) rotate(-8deg)', display: 'inline-flex' }}>{logo(30)}</span>, true);
-    case 'colour':
-      return (
-        <span className="ip ip-row">
-          {[...client.colours.map((k) => k.hex), client.light, client.dark].map((hex, i) => (
-            <span key={i} style={{ flex: i === 0 ? 3 : 1, background: hex, boxShadow: hex === client.light ? 'inset 0 0 0 1px var(--line)' : undefined }} />
-          ))}
-        </span>
-      );
-    case 'typography':
-      return box(client.light, <span style={{ ...head, fontSize: 44, lineHeight: 1, color: client.dark }}>Aa</span>, true);
-    case 'motion':
-      return box(client.light, (
-        <svg viewBox="0 0 100 60" width="70%" aria-hidden><path d="M5 55 C 40 55, 45 5, 95 5" fill="none" stroke={primary} strokeWidth="3" /></svg>
-      ), true);
-    case 'statement':
-      return box(client.dark, <span style={{ ...head, color: client.light, fontSize: 20, lineHeight: 1.1, padding: '0 14%' }}>“ ”</span>);
-    case 'principles':
-      return box(client.light, <span style={{ ...head, color: primary, fontSize: 22, letterSpacing: '0.1em' }}>01 02 03</span>, true);
-    case 'voice':
-      return box(client.light, <span style={{ ...head, color: client.dark, fontSize: 18 }}>Clear, <s style={{ opacity: 0.5 }}>cold</s></span>, true);
-    case 'applications':
-      return box(client.light, <span className="ip-card" style={{ background: client.dark }}><span style={{ background: primary }} /></span>, true);
-    case 'accessibility':
-      return box(client.dark, <span style={{ ...head, color: client.light, fontSize: 34 }}>Aa <span style={{ color: primary }}>Aa</span></span>);
-    case 'grid':
-      return box(client.light, <span className="ip-row" style={{ gap: 3, width: '70%', height: '60%' }}>{Array.from({ length: 6 }, (_, i) => <span key={i} style={{ flex: 1, background: primary, opacity: 0.25 }} />)}</span>, true);
-    case 'iconography':
-      return box(client.light, <span style={{ display: 'flex', gap: 10, color: client.dark }}><Heart size={24} strokeWidth={1.75} aria-hidden /><Star size={24} strokeWidth={1.75} aria-hidden /><Mail size={24} strokeWidth={1.75} aria-hidden /></span>, true);
-    case 'pattern':
-      return box(primary, <span style={{ display: 'flex', gap: 12, opacity: 0.35, transform: 'rotate(-12deg)' }}>{logo(18)}{logo(18)}{logo(18)}</span>);
-    case 'stationery':
-      return box(client.light, <span style={{ width: '34%', height: '78%', background: '#fff', boxShadow: '0 4px 12px rgba(0,0,0,0.12)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}><span style={{ height: '12%', background: primary }} /></span>, true);
-    case 'digital':
-      return box(client.light, <span style={{ width: '72%', height: '66%', borderRadius: 6, overflow: 'hidden', boxShadow: '0 0 0 1px var(--line)', display: 'flex', flexDirection: 'column' }}><span style={{ height: '18%', background: client.light }} /><span style={{ flex: 1, background: primary }} /></span>, true);
-    case 'assets':
-      return box(client.light, <FileDown size={30} strokeWidth={1.5} color={client.dark} aria-hidden />, true);
-    default:
-      return box(client.light, <span className="ip-lines"><span /><span /><span /></span>, true);
-  }
 }
 
 /** Each uploaded piece's size and dimensions, read once from the store, for the Assets list. */

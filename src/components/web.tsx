@@ -1,4 +1,4 @@
-import { createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react';
+import { Fragment, createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Minus, Move, Plus, RotateCcw } from 'lucide-react';
 import type { Client, Logo } from '../lib/client';
@@ -7,7 +7,8 @@ import { svgDataUrl } from '../lib/svg';
 import { readItems } from '../lib/media';
 import { ASSET_GROUPS } from '../templates/types';
 import type { PageDef, Pairing, Template, TemplateTokens, WebAsset } from '../templates/types';
-import { bookVars } from './book';
+import { bookColours, bookVars } from './book';
+import { chapterDomId, chaptersOf, type Chapter } from '../lib/chapters';
 
 /**
  * The book on screen: one web page made of the template's sections.
@@ -52,6 +53,9 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
 }) {
   const book = visibleSections(client, template.web.book);
   const sections = book.map((s) => ({ id: s.key, title: s.title }));
+  // Chapter openers: a banner before the first section of each chapter after the cover's.
+  const openers = new Map<string, { chapter: Chapter; index: number }>();
+  if (client.chapterOpeners) chaptersOf(book).forEach((c) => { if (c.id !== 'introduction') openers.set(c.key, { chapter: c, index: openers.size }); });
   return (
     <div className={`wb wb-${template.id}`} style={{
       ...webVars(template, client, pairing),
@@ -61,7 +65,10 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
     }}>
       {book.map((section, i) => {
         const Section = template.web.sections[section.type];
+        const opener = openers.get(section.key);
         return (
+          <Fragment key={section.key}>
+          {opener && <ChapterOpener chapter={opener.chapter} client={client} index={opener.index} />}
           <section key={section.key} id={sectionDomId(section.key)} className={`wb-section${edit ? ' is-pickable' : ''}${selected === section.key ? ' is-selected' : ''}`} data-section={section.key}>
             {tools?.(section, i, book.length)}
             <MoveProvider text={section.text} layout={section.layout}>
@@ -71,9 +78,30 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
             </MoveProvider>
             {insert && i < book.length - 1 && insert(section)}
           </section>
+          </Fragment>
         );
       })}
       {edit && <MoveLayer save={edit} />}
+    </div>
+  );
+}
+
+/**
+ * A chapter's opening banner: its number, its name very large and one line,
+ * on one of the brand's colours in turn. Fonts and colours come from the book's
+ * own variables, so it takes on the look and the client's brand.
+ */
+function ChapterOpener({ chapter, client, index }: { chapter: Chapter; client: Client; index: number }) {
+  const c = bookColours(client);
+  const fills: [string, string][] = [[c.primary, c.onPrimary], [c.dark, c.light], [c.secondary, c.onSecondary], [c.accent, c.onAccent]];
+  const [bg, ink] = fills[index % fills.length];
+  return (
+    <div id={chapterDomId(chapter.key)} className="wb-chapter" style={{ background: bg, color: ink }}>
+      <div className="wb-chapter-in">
+        <span className="wb-chapter-num">{String(chapter.number).padStart(2, '0')}</span>
+        <h2 className="wb-chapter-title">{chapter.title}</h2>
+        <p className="wb-chapter-line">{chapter.line}</p>
+      </div>
     </div>
   );
 }
@@ -276,7 +304,12 @@ export function useCurrentSection(ids: string[]) {
       const box = scroller ? scroller.getBoundingClientRect() : { top: 0, height: window.innerHeight };
       const line = box.top + box.height / 3;
       let found = ids[0];
-      for (const el of els) if (el.getBoundingClientRect().top <= line) found = el.dataset.section ?? found;
+      for (const el of els) {
+        // A chapter's banner counts as the start of the section after it.
+        const prev = el.previousElementSibling;
+        const start = prev?.classList.contains('wb-chapter') ? prev : el;
+        if (start.getBoundingClientRect().top <= line) found = el.dataset.section ?? found;
+      }
       // At the very bottom, the last section counts even if its top never reaches the line.
       const atEnd = scroller
         ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2

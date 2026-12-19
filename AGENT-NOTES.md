@@ -215,3 +215,14 @@ Branch `agent/template-2`, 16 December. Nothing is merged into `main`, so the li
   - 156 layouts in all.
 - **Checked (test client):** type check and build pass. Every new layout looked at in both looks at 1440 and 375 wide; nothing runs off the side. The PDF builds (33 pages); Frames and Swatches print as on screen.
 - **Not checked:** Safari, a real phone, a real film in Films first. Animations stop for people who ask their computer for less motion, but I checked that only by reading the code.
+
+
+## 19 December: chapters and the side menu
+
+From the two brand portals you shared (their working, not their look):
+- **Chapters:** sections fall into nine chapters by kind (src/lib/chapters.ts). A new section joins the end of its chapter. A section moved away from its chapter shows as a second run of that chapter in the menu, so the menu always follows the book's real order.
+- **Side menu** (src/components/side-menu.tsx): brand at the top, search with "/", chapters with a picture and a count that open to their parts and stay open, the part in view marked, tools at the foot. Hides to a bottom pill with previous and next; the choice is kept in the browser.
+- **Under 1024:** the top bar's button opens the same menu as a sheet from the left. The full-screen index is gone.
+- **Chapter openers:** a switch in Customise, Style. Off by default. On screen only; the PDF is the same 33 pages on the test copy.
+
+To check: the menu on your own client, and whether chapter openers should be on for new books.

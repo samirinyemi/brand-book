@@ -146,3 +146,21 @@
   .wb-apps-mosaic > .wb-apps-tallcell { grid-row: span 4 !important; }
   .wb-apps-stage { aspect-ratio: 4 / 5 !important; }
 }
+
+/* A chapter's opening banner (Customise, Chapter openers). */
+.wb-chapter { scroll-margin-top: var(--wb-scroll-margin, 0px); }
+.wb-chapter-in {
+  box-sizing: border-box; max-width: var(--bw-max); margin: 0 auto; padding: clamp(28px, 5cqi, 72px) var(--bw-pad);
+  min-height: clamp(260px, 38cqi, 520px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr); grid-template-rows: auto 1fr; column-gap: var(--bw-gutter); align-items: end;
+}
+.wb-chapter-num { grid-column: 1 / -1; align-self: start; font-family: var(--bb-body); font-size: 13px; letter-spacing: 0.08em; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.wb-chapter-title {
+  margin: 0; font-family: var(--bb-head); font-weight: var(--bb-head-weight); color: inherit;
+  font-size: clamp(48px, 11cqi, 190px); line-height: 0.92; letter-spacing: -0.04em; overflow-wrap: anywhere; hyphens: auto;
+}
+.wb-chapter-line { margin: 0; max-width: 34ch; font-family: var(--bb-body); font-size: clamp(15px, 1.4cqi, 19px); line-height: 1.45; padding-bottom: 0.6em; }
+@container (max-width: 600px) {
+  .wb-chapter-in { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-3, 12px); align-content: space-between; }
+  .wb-chapter-line { padding-bottom: 0; }
+}
