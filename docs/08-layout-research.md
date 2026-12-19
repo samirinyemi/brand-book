@@ -191,3 +191,40 @@ Built:
   - A dense icon wall.
   - Icons in use on cards.
   - A keyline diagram with do and don't pairs.
+
+## From two brand portals shared on 19 December
+
+Two screen recordings of brand portals made by one studio, for a payments startup and a treasury startup. We borrow how they work, never their look, words or pictures.
+
+**How they are built**
+- The book is in **chapters**, and each chapter has **sub-pages**. For example, Logo has Construction, Motion, Logos, Playground, Clearspace, Minimum size, Logo colours, In use and Misuse.
+- **Each chapter opens with a banner:** a picture or film, the chapter's name very large, and one line.
+- **Side navigation, on the left:**
+  - The brand's name and version at the top, then a search box (with the "/" key as a shortcut).
+  - Each chapter has a small picture taken from its own content and a count of its sub-pages.
+  - Only the open chapter shows its sub-pages, with a line marking the one in view.
+  - Light and Dark switches at the bottom, then "Made by" and the date.
+- **Hiding the navigation:** it can be folded away. A small pill at the bottom then shows "Brand / Chapter" with previous and next arrows.
+- **A credit page at the end** for the studio, with "Book a call" and "Visit the studio".
+
+**Ideas worth taking**
+
+Logo:
+- Construction with switchable layers (Geometry, Grid, Clearspace).
+- Versions in tabs. Click a logo to copy it as SVG, with a "copied" note.
+- A playground: try the logo on any colour or on your own picture, as the full logo, the symbol or the wordmark, at any size.
+- A minimum-size test that blurs the logo to show how it reads from 5 m away.
+- The logo in use as a favicon in a browser tab, an app icon and an avatar.
+
+Colour, type and words:
+- Colour: palette cards, a proportion bar, readable pairs, and tokens.
+- Type: a large "Aa" card and a box where readers type their own words to test the font.
+- Imagery: four principle cards, and the same photo in several colour grades.
+- Voice: "Key lines", a table of the words used most (tagline, headline, notification, empty state), then "Say this, not that".
+
+Product, applications and downloads:
+- Product: Components (buttons, status pills, progress, a notification, a table row, a chat bubble), then Dashboard, Screens and Mobile.
+- Applications: Out of home, Website, Social.
+- Downloads: a brand-kit banner with counts (logo files, code files, templates, photos), then logo cards with SVG and PNG buttons.
+
+**One viewer's complaint:** opening one chapter in the navigation closes the one above it. Ours should let more than one stay open, or follow the scroll.
