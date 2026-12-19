@@ -228,3 +228,20 @@ Product, applications and downloads:
 - Downloads: a brand-kit banner with counts (logo files, code files, templates, photos), then logo cards with SVG and PNG buttons.
 
 **One viewer's complaint:** opening one chapter in the navigation closes the one above it. Ours should let more than one stay open, or follow the scroll.
+
+**The fast movements, frame by frame** (both recordings were stepped through every 0.08–0.3 s)
+
+Navigation:
+- **Opening a chapter in the menu:** its sub-pages slide down in about 0.3 s, pushing the chapters below it down. The chapter above folds up at the same time. A short line beside the sub-pages marks the one in view.
+- **Jumping to a chapter:** the page glides there in about 0.5 s, easing out. It doesn't jump. The chapter's banner slides up from the bottom of the screen and settles.
+- **Folding the menu away:** the panel narrows to nothing in about 0.25 s, and the page widens to fill the window. A small pill stays at the bottom centre with "Brand / Chapter" and previous and next arrows.
+
+Moments on the page:
+- **Construction layers:** each switch is additive (Geometry, then Grid, then Clearspace), and its pill turns dark. The new layer fades in behind the logo in about 0.3 s. Nothing moves.
+- **Logo motion:** one shape appears, opens into the full mark (a quarter turn), and then the name fades in from grey to white. It takes about 1 s and plays once when the panel scrolls into view. A Replay button sits in the corner.
+- **Logo versions in tabs:** the background cross-fades to the next colour in about 0.3 s, and the logo's colour flips with it. Clicking a logo shows a small dark "SVG copied" pill for about 1 s.
+- **Playground:** picking a colour floods the stage with it, spreading from the side the swatches are on, in about 0.4 s. The logo changes to its matching version. The size slider scales the logo smoothly, with no jump.
+- **Type card:** the big "Aa" changes weight as the pointer moves over it.
+- **Minimum size:** the "from 5 m away" sample is the logo, blurred.
+
+Everything moves fast (0.25–0.5 s), eases out, and only fades or slides. Nothing bounces, and nothing moves unless the reader did something or it scrolled into view.
