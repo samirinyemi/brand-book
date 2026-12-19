@@ -206,3 +206,12 @@ Branch `agent/template-2`, 16 December. Nothing is merged into `main`, so the li
   - Two test mock-ups show in Catalogue, Mosaic and Mock-ups first.
   - The PDF builds (35 pages), with Social printed in the phones layout.
 - **Not checked:** Safari, a real phone. The Applications PDF pages stay the look's own A4 pages, whichever layout is picked on screen, as with Colour.
+
+## 19 December: Motion and Graphic elements layouts
+
+- **Built:**
+  - Motion: Logo loops, Curves first, Frames, Do and don't, Spec sheet and Films first. In these the logo animation (Draw in, Rise, Build) is a setting in the section's tools. The logo can now be shown in one colour on a brand colour, and can loop.
+  - Graphic elements: Swatches, Three sizes, Dividers, In use, Full bleed and Yours first.
+  - 156 layouts in all.
+- **Checked (test client):** type check and build pass. Every new layout looked at in both looks at 1440 and 375 wide; nothing runs off the side. The PDF builds (33 pages); Frames and Swatches print as on screen.
+- **Not checked:** Safari, a real phone, a real film in Films first. Animations stop for people who ask their computer for less motion, but I checked that only by reading the code.

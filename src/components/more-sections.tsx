@@ -293,6 +293,134 @@ export function moreSections(skin: Skin): Record<MoreSectionType, WebSection> {
     const all = { tile: { art: tile, name: 'Logo pattern', note: 'The logo repeated small, faint and turned a little, on the main colour. For backgrounds, packaging and the backs of things.' },
       crop: { art: crop, name: 'Close crop', note: 'The logo so large it runs off the edge. It reads as the brand even when only part of it shows.' },
       bands: { art: bands, name: 'Colour bands', note: 'The palette as bold bands at an angle, the main colour widest. For covers, banners and dividers.' } };
+    const c = bookColours(client);
+    // The logo pattern on any colour, at any size.
+    const pat = (bg: string, ink: string, o: { size?: number; style?: CSSProperties; children?: ReactNode } = {}) => {
+      const size = o.size ?? p.size;
+      return panel(<>
+        <div aria-hidden style={{ position: 'absolute', inset: '-30%', background: ink, opacity: p.strength / 100, transform: `rotate(${p.angle}deg)`, ...mask(`${size}cqi auto`, { WebkitMaskRepeat: repeat, maskRepeat: repeat }), ...(p.gap === 'loose' ? { WebkitMaskSize: `${size}cqi ${size}cqi`, maskSize: `${size}cqi ${size}cqi` } : {}) }} />
+        {o.children}
+      </>, bg, o.style);
+    };
+    const inkOn = (bg: string) => textOn(bg, client.light, client.dark);
+    const figure = (key: string, art: ReactNode, name: string, note?: string) => (
+      <figure key={key} style={{ margin: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
+        {art}
+        <figcaption>{note ? <Note label={name}>{note}</Note> : <span style={{ ...wText('small'), color: v('muted') }}>{name}</span>}</figcaption>
+      </figure>
+    );
+    const intro = `Shapes made from the ${client.name} logo and colours, for when a page needs more than words and a logo.`;
+    const ownGrid = own.length > 0 && (
+      <div style={{ marginTop: 'clamp(28px, 4cqi, 48px)' }}>
+        <span style={{ ...wLabel, color: v('muted'), display: 'block', marginBottom: 'var(--bb-space-s)' }}>More patterns</span>
+        <MediaGrid items={own} layout="grid" empty={null} />
+      </div>
+    );
+
+    if (section.layout === 'swatches') {
+      const sq: CSSProperties = { aspectRatio: '1' };
+      return (
+        <Frame {...props} intro={intro}>
+          <div className="wb-tiles" style={{ '--cols': 3, rowGap: 'clamp(20px, 3cqi, 32px)' } as CSSProperties}>
+            {figure('p1', pat(p.tileBg, p.tileInk, { style: sq }), 'On the main colour')}
+            {figure('p2', pat(c.dark, c.light, { style: sq }), 'On Dark')}
+            {figure('p3', pat(c.light, c.primary, { style: { ...sq, boxShadow: `inset 0 0 0 1px ${v('rule')}` } }), 'On Light')}
+            {figure('p4', pat(c.secondary, inkOn(c.secondary), { style: sq }), `On ${client.colours[1]?.name ?? 'the second colour'}`)}
+            {figure('p5', panel(crop.props.children, p.cropBg, { aspectRatio: '1' }), 'Close crop')}
+            {figure('p6', panel(bands.props.children, v('light'), { aspectRatio: '1', boxShadow: `inset 0 0 0 1px ${v('rule')}` }), 'Colour bands')}
+          </div>
+          {ownGrid}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'scales') {
+      const sizes: [number, string, string][] = [[p.size * 0.55, 'Small', 'Packaging, wrapping and the backs of cards.'], [p.size, 'Medium', 'Banners, covers and web backgrounds.'], [p.size * 2, 'Large', 'Signs, walls and anything seen from afar.']];
+      return (
+        <Frame {...props} intro={`The same pattern at three sizes. Pick the size by how far away people will be.`}>
+          <div className="wb-tiles" style={{ '--cols': 3, rowGap: 'clamp(20px, 3cqi, 32px)' } as CSSProperties}>
+            {sizes.map(([size, name, note]) => figure(name, pat(p.tileBg, p.tileInk, { size, style: { aspectRatio: '3 / 4' } }), name, note))}
+          </div>
+          {ownGrid}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'divider') {
+      const textBlock = (field: string, head: string, body: string) => (
+        <div className="wb-grid" style={{ padding: 'clamp(24px, 4cqi, 48px) 0', rowGap: 'var(--bb-space-s)' }}>
+          <div {...cell(5, 1)}><Editable as="h3" section={section} field={field} fallback={head} style={{ ...wHead('heading'), fontSize: `calc(${w('heading-size')} * 1.4)` }} /></div>
+          <div {...cell(6, 7)}><Editable as="p" section={section} field={`${field}b`} fallback={body} multiline style={{ margin: 0, color: v('muted') }} /></div>
+        </div>
+      );
+      return (
+        <Frame {...props} intro={`The pattern as a pause between parts of a page, and as a strip along an edge.`}>
+          {textBlock('div1', 'What we do', 'A short paragraph about the brand. The band below marks the end of one part and the start of the next.')}
+          {pat(p.tileBg, p.tileInk, { style: { aspectRatio: 'auto', height: 'clamp(64px, 9cqi, 120px)' } })}
+          {textBlock('div2', 'How we work', 'Use a divider between big changes of subject, never between every paragraph. Once or twice a page is plenty.')}
+          <span style={{ ...wLabel, color: v('muted'), display: 'block', margin: 'clamp(24px, 4cqi, 48px) 0 var(--bb-space-s)' }}>Edge strips</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.6cqi, 18px)' }}>
+            {pat(c.dark, c.light, { style: { aspectRatio: 'auto', height: 'clamp(28px, 4cqi, 48px)' } })}
+            <div aria-hidden style={{ display: 'flex', height: 'clamp(28px, 4cqi, 48px)', borderRadius: w('radius'), overflow: 'hidden' }}>{Array.from({ length: p.bandsCount }, (_, i) => <span key={i} style={{ flex: i % 5 === 0 ? 3 : 1, background: shares[i % shares.length], transform: `skewX(${p.bandsAngle}deg)`, margin: '0 -2px' }} />)}</div>
+            <div style={{ display: 'flex', height: 'clamp(12px, 1.6cqi, 18px)', borderRadius: w('radius'), overflow: 'hidden' }}>{client.colours.map((k, i) => <span key={k.id} style={{ flex: i === 0 ? 4 : 1, background: k.hex }} />)}</div>
+          </div>
+          {ownGrid}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'inuse') {
+      const holder = (children: ReactNode, ratio: string) => (
+        <div style={{ aspectRatio: '1', background: `color-mix(in srgb, ${v('dark')} 5%, ${v('light')})`, borderRadius: w('radius'), display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', containerType: 'size' }}>
+          <div style={{ width: `min(70cqw, calc(70cqh * (${ratio})))`, boxShadow: '0 14px 30px rgba(0,0,0,0.14)', borderRadius: 6, overflow: 'hidden' }}>{children}</div>
+        </div>
+      );
+      const logoBox = (bg: string, wPct: string) => <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div style={{ width: wPct, height: '30%', background: bg, borderRadius: 4, padding: '4%' }}><FitLogo logo={client.logo} colour={inkOn(bg)} /></div></div>;
+      return (
+        <Frame {...props} intro={`The pattern at work: behind a phone screen, round a box, across a banner and on the back of a card.`}>
+          <div className="wb-tiles" style={{ '--cols': 4, rowGap: 'clamp(20px, 3cqi, 32px)' } as CSSProperties}>
+            {figure('phone', holder(pat(c.dark, c.light, { style: { aspectRatio: '9 / 19', borderRadius: 0 } }), '9 / 19'), 'Phone wallpaper')}
+            {figure('box', holder(pat(p.tileBg, p.tileInk, { style: { aspectRatio: '1', borderRadius: 0 }, children: logoBox(c.light, '46%') }), '1'), 'Box')}
+            {figure('banner', holder(pat(c.secondary, inkOn(c.secondary), { style: { aspectRatio: '3 / 1', borderRadius: 0 }, children: logoBox(c.light, '30%') }), '3 / 1'), 'Web banner')}
+            {figure('card', holder(pat(p.tileBg, p.tileInk, { style: { aspectRatio: '85 / 55', borderRadius: 0 } }), '85 / 55'), 'Card back')}
+          </div>
+          {ownGrid}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'full') {
+      return (
+        <Frame {...props} intro={intro}>
+          {pat(p.tileBg, p.tileInk, { style: { aspectRatio: '16 / 9' }, children: (
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ background: c.light, color: c.dark, borderRadius: w('radius'), padding: 'clamp(18px, 4cqi, 56px) clamp(24px, 6cqi, 88px)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--bb-space-s)', maxWidth: '70%' }}>
+                <div style={{ width: 'clamp(80px, 14cqi, 200px)', height: 'clamp(40px, 6cqi, 90px)' }}><FitLogo logo={client.logo} /></div>
+              </div>
+            </div>
+          ) })}
+          <div className="wb-tiles" style={{ '--cols': 2, marginTop: 'clamp(20px, 3cqi, 32px)' } as CSSProperties}>
+            {figure('crop', crop, all.crop.name, all.crop.note)}
+            {figure('bands', bands, all.bands.name, all.bands.note)}
+          </div>
+          {ownGrid}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'yours') {
+      return (
+        <Frame {...props} intro={`The ${client.name} patterns: your own first, then the ones drawn from the logo and colours.`}>
+          <MediaGrid items={own} layout="feature" empty={<>Patterns and textures you made for {client.name} go here. In Customise, use <strong>Your patterns</strong> in this section's bar to add them.</>} />
+          <div className="wb-tiles" style={{ '--cols': 3, marginTop: 'clamp(28px, 4cqi, 48px)' } as CSSProperties}>
+            {figure('tile', tile, all.tile.name)}
+            {figure('crop', crop, all.crop.name)}
+            {figure('bands', bands, all.bands.name)}
+          </div>
+        </Frame>
+      );
+    }
+
     const first = (section.layout as keyof typeof all) in all ? (section.layout as keyof typeof all) : 'tile';
     const rest = (Object.keys(all) as (keyof typeof all)[]).filter((k) => k !== first);
     return (

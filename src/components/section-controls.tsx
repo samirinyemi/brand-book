@@ -158,7 +158,19 @@ export function SectionControls({ section, client, save }: { section: ResolvedSe
       </>
     );
   }
-  if (type === 'motion') return media('motion:items', 'Motion files', 'films or GIFs');
+  if (type === 'motion') {
+    const own = !['draw', 'rise', 'build'].includes(section.layout ?? 'draw');
+    return (
+      <>
+        {own && (
+          <Pop icon={<SlidersHorizontal size={14} strokeWidth={1.75} aria-hidden />} label="Logo animation">
+            <Choice label="Animation" value={t?.anim ?? 'draw'} options={[{ id: 'draw', name: 'Draw in' }, { id: 'rise', name: 'Rise' }, { id: 'build', name: 'Build' }]} onChange={(id) => save('anim', id)} />
+          </Pop>
+        )}
+        {media('motion:items', 'Motion files', 'films or GIFs')}
+      </>
+    );
+  }
   if (type === 'introduction') {
     const c = coverSettings(t);
     return (

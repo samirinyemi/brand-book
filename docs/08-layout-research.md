@@ -161,16 +161,32 @@ Built:
 Not yet:
 - A post framed by the logo pattern around a photo.
 
-## Motion, patterns, icons (not yet)
+## Motion (9 layouts)
 
-- **Motion:**
-  - Logo animations looping in a grid of tiles.
-  - A transition shown as three frames.
-  - Each principle followed by a clip, with the wrong way before the right way.
-- **Patterns:**
-  - A grid of pattern swatches.
-  - A pattern band as a divider between sections.
-  - Narrow border strips.
+Built:
+- Draw in, Rise, Build: the logo animation, then the curves and timings.
+- Logo loops: the logo animating again and again on four brand colours.
+- Curves first: each curve large, with what it is for and its code.
+- Frames: the logo animation as five stills, so it reads in the PDF too.
+- Do and don't: right and wrong movement side by side (eased or even, one after another or all at once, quick or slow).
+- Spec sheet: every curve and timing in a table, ready to copy.
+- Films first: your own motion files large, the curves under them.
+
+In the new layouts the logo animation is its own setting (Logo animation in the section's tools).
+
+## Graphic elements (9 layouts)
+
+Built:
+- Pattern first, Crop first, Bands first.
+- Swatches: the pattern on each brand colour, with the crop and bands, as even tiles.
+- Three sizes: the same pattern small, medium and large.
+- Dividers: the pattern as a band between blocks of text, and as edge strips.
+- In use: the pattern on a phone, a box, a banner and a card.
+- Full bleed: the pattern filling the width, the logo on a card over it.
+- Yours first: your own patterns large, the drawn ones under them.
+
+## Icons (not yet)
+
 - **Icons:**
   - A dense icon wall.
   - Icons in use on cards.

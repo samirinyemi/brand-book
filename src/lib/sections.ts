@@ -150,6 +150,12 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
       { id: 'draw', name: 'Draw in', hint: 'The logo is drawn line by line, then filled.' },
       { id: 'rise', name: 'Rise', hint: 'The logo rises and settles into place.' },
       { id: 'build', name: 'Build', hint: 'The logo builds up piece by piece.' },
+      { id: 'loops', name: 'Logo loops', hint: 'The logo animating again and again, on four brand colours.' },
+      { id: 'curves', name: 'Curves first', hint: 'Each curve large, with what it is for and its code.' },
+      { id: 'frames', name: 'Frames', hint: 'The logo animation as five stills, so it reads on paper too.' },
+      { id: 'pairs', name: 'Do and don’t', hint: 'Right and wrong movement, side by side.' },
+      { id: 'spec', name: 'Spec sheet', hint: 'Every curve and timing in a table, ready to copy.' },
+      { id: 'films', name: 'Films first', hint: 'Your own motion files large, the curves under them.' },
     ],
   },
   applications: {
@@ -193,11 +199,17 @@ export const SECTION_KINDS: Record<SectionType, SectionKind> = {
   },
   pattern: {
     title: 'Graphic elements', group: 'Foundations',
-    blurb: 'A pattern, a close crop and colour bands, made from the logo and palette.',
+    blurb: 'A pattern, a close crop and colour bands, made from the logo and palette, plus your own.',
     layouts: [
       { id: 'tile', name: 'Pattern first', hint: 'The logo pattern large, the others below.' },
       { id: 'crop', name: 'Crop first', hint: 'The close crop large, the others below.' },
       { id: 'bands', name: 'Bands first', hint: 'The colour bands large, the others below.' },
+      { id: 'swatches', name: 'Swatches', hint: 'The pattern on each brand colour, with the crop and bands, as even tiles.' },
+      { id: 'scales', name: 'Three sizes', hint: 'The same pattern small, medium and large.' },
+      { id: 'divider', name: 'Dividers', hint: 'The pattern as a band between blocks of text, and as edge strips.' },
+      { id: 'inuse', name: 'In use', hint: 'The pattern on a phone, a box, a banner and a card.' },
+      { id: 'full', name: 'Full bleed', hint: 'The pattern filling the width, the name on a card over it.' },
+      { id: 'yours', name: 'Yours first', hint: 'Your own patterns large, the drawn ones under them.' },
     ],
   },
   stationery: {

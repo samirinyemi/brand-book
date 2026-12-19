@@ -583,6 +583,187 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
       { label: 'Move', use: 'Things moving from place to place', b: style.ease.move, ms: style.ms.ui },
       { label: 'Exit', use: 'Things leaving the screen', b: style.ease.exit, ms: Math.round(style.ms.ui * 0.8) },
     ];
+    const mode = ANIM_MODES.includes(section.layout) ? section.layout : (section.text?.anim && ANIM_MODES.includes(section.text.anim) ? section.text.anim : 'draw');
+    const intro = `How ${client.name} moves. ${style.name}: ${style.feel}`;
+    const presets = editing && (
+      <div className="wb-presets" role="radiogroup" aria-label="Motion style">
+        {MOTION_STYLES.map((m) => (
+          <button key={m.id} role="radio" aria-checked={m.id === style.id} className={m.id === style.id ? 'is-on' : ''} onClick={() => editing.save('preset', m.id)} title={m.feel}>{m.name}</button>
+        ))}
+      </div>
+    );
+    const logoAnim = (extra?: { ratio?: string }) => <AnimatedLogo logo={client.logo} mode={mode} motion={style} bg={onDark ? c.dark : c.light} ink={onDark ? c.light : c.dark} edge={!onDark} {...extra} />;
+    const copyBtn = (text: string, key: string, label: string) => (
+      <button className="wb-copy" onClick={() => copy(text, key)} aria-label={`Copy ${label}, ${text}`}
+        style={{ ...wText('small'), display: 'flex', alignItems: 'center', gap: '0.5em', background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'copy', textAlign: 'left', minWidth: 0 }}>
+        <Copy size={13} strokeWidth={1.75} aria-hidden style={{ flex: 'none' }} />
+        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{copied === key ? 'Copied' : text}</span>
+      </button>
+    );
+    const live = <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>;
+    const durations = [['Small', style.ms.micro, 'hovers, presses'], ['Interface', style.ms.ui, 'menus, panels'], ['Reveal', style.ms.reveal, 'pages, the logo'], ['Stagger', style.ms.stagger, 'between items']] as const;
+
+    if (section.layout === 'loops') {
+      // The logo's animations side by side on the brand's colours, each playing again and again.
+      const loops = [
+        { m: 'draw', name: 'Draw in', bg: onDark ? c.dark : c.light, force: undefined, edge: !onDark },
+        { m: 'rise', name: 'Rise', bg: c.primary, force: c.onPrimary, edge: false },
+        { m: 'build', name: 'Build', bg: c.dark, force: c.light, edge: false },
+        { m: 'draw', name: 'Draw in', bg: c.secondary, force: c.onSecondary, edge: false },
+      ];
+      return (
+        <Frame {...props} intro={intro}>
+          {presets}
+          <div className="wb-tiles" style={{ '--cols': 2, rowGap: 'clamp(20px, 3cqi, 32px)' } as CSSProperties}>
+            {loops.map((l, i) => (
+              <figure key={i} style={{ margin: 0, minWidth: 0 }}>
+                <AnimatedLogo logo={client.logo} mode={l.m} motion={style} bg={l.bg} ink={l.force ?? (onDark ? c.light : c.dark)} edge={l.edge} force={l.force} loop ratio="4 / 3" />
+                <figcaption style={{ display: 'flex', justifyContent: 'space-between', gap: '1em', marginTop: 'var(--bb-space-xs)' }}>
+                  <span style={{ ...wText('small'), fontWeight: v('body-strong') as unknown as number }}>{l.name}</span>
+                  <span style={{ ...wText('small'), color: v('muted') }}>{style.ms.reveal} ms</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          {live}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'curves') {
+      // Each curve large, with what it is for and its code beside it.
+      return (
+        <Frame {...props} intro={intro}>
+          {presets}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {moves.map((k) => (
+              <div key={k.label} className="wb-grid" style={{ borderTop: rule, padding: 'clamp(20px, 3cqi, 36px) 0', rowGap: 'var(--bb-space-s)', alignItems: 'center' }}>
+                <div {...cell(4, 1, { display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' })}>
+                  <span style={{ ...wHead('title'), fontSize: `calc(${w('title-size')} * 0.7)` }}>{k.label}</span>
+                  <span style={{ ...wText('small'), color: v('muted') }}>{k.use} · {k.ms} ms</span>
+                  {copyBtn(bezierCss(k.b), k.label, `${k.label} curve`)}
+                </div>
+                <div {...cell(7, 6)}><EaseCurve b={k.b} ms={k.ms} big /></div>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 'clamp(28px, 4cqi, 48px)' }}>{logoAnim()}</div>
+          {live}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'frames') {
+      // The logo's animation as five stills, so it can be read on paper too.
+      return (
+        <Frame {...props} intro={`${intro} The logo's animation, frame by frame.`}>
+          {presets}
+          <LogoFrames logo={client.logo} mode={mode} motion={style} bg={onDark ? c.dark : c.light} edge={!onDark} />
+          <div style={{ marginTop: 'clamp(28px, 4cqi, 48px)' }}>{logoAnim()}</div>
+          {live}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'pairs') {
+      // Right and wrong, moving side by side.
+      const demo = (kind: 'ease' | 'stagger' | 'speed', right: boolean) => {
+        const ease = kind === 'ease' && !right ? 'linear' : bezierCss(style.ease.move);
+        const ms = kind === 'speed' && !right ? 1800 : style.ms.ui * 3;
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 'clamp(18px, 3cqi, 32px)', background: `color-mix(in srgb, ${v('dark')} 4%, ${v('light')})`, borderRadius: w('radius'), minHeight: 120, justifyContent: 'center' }}>
+            {(kind === 'stagger' ? [0, 1, 2] : [0]).map((i) => (
+              <div key={i} className="wb-ease-track" style={{ '--ease': ease, '--ms': `${ms}ms`, background: v('rule'), margin: '8px 0' } as CSSProperties}>
+                <span style={{ background: right ? v('primary-ink') : v('muted'), animationDelay: kind === 'stagger' && right ? `${i * style.ms.stagger * 2}ms` : undefined }} />
+              </div>
+            ))}
+          </div>
+        );
+      };
+      const pairs: [('ease' | 'stagger' | 'speed'), string, string][] = [
+        ['ease', 'Ease in and out', 'Not at one even speed. Things speed up and slow down, like real objects.'],
+        ['stagger', 'One after another', `Not all at once. Start each item ${style.ms.stagger} ms after the last.`],
+        ['speed', 'Quick', `Not slow. Interface moves take ${style.ms.ui} ms; nobody should wait for an animation.`],
+      ];
+      return (
+        <Frame {...props} intro={intro}>
+          {presets}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(28px, 4cqi, 48px)' }}>
+            {pairs.map(([k, title, note]) => (
+              <div key={k}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1em', flexWrap: 'wrap', borderTop: rule, paddingTop: 'var(--bb-space-s)', marginBottom: 'var(--bb-space-s)' }}>
+                  <span style={wHead('heading')}>{title}</span>
+                  <span style={{ ...wText('small'), color: v('muted'), maxWidth: '36em' }}>{note}</span>
+                </div>
+                <div className="wb-tiles" data-keep="" style={{ '--cols': 2 } as CSSProperties}>
+                  <figure style={{ margin: 0, minWidth: 0 }}>{demo(k, true)}<figcaption style={{ ...wLabel, color: v('primary-ink'), marginTop: 'var(--bb-space-xs)', display: 'flex', alignItems: 'center', gap: 6 }}><Check size={14} strokeWidth={2.2} aria-hidden />Do</figcaption></figure>
+                  <figure style={{ margin: 0, minWidth: 0 }}>{demo(k, false)}<figcaption style={{ ...wLabel, color: v('muted'), marginTop: 'var(--bb-space-xs)', display: 'flex', alignItems: 'center', gap: 6 }}><X size={14} strokeWidth={2.2} aria-hidden />Don’t</figcaption></figure>
+                </div>
+              </div>
+            ))}
+          </div>
+          {live}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'spec') {
+      // Every value as a table, ready for a developer to copy.
+      const rows: [string, string, string][] = [
+        ['--ease-enter', bezierCss(style.ease.enter), 'Things arriving'],
+        ['--ease-move', bezierCss(style.ease.move), 'Things moving'],
+        ['--ease-exit', bezierCss(style.ease.exit), 'Things leaving'],
+        ...durations.map(([k, ms, use]) => [`--duration-${k === 'Interface' ? 'ui' : k === 'Small' ? 'micro' : k.toLowerCase()}`.replace('--duration-stagger', '--stagger'), `${ms}ms`, use.charAt(0).toUpperCase() + use.slice(1)] as [string, string, string]),
+      ];
+      return (
+        <Frame {...props} intro={intro}>
+          {presets}
+          <div className="wb-grid" style={{ rowGap: 'clamp(24px, 4cqi, 40px)', alignItems: 'start' }}>
+            <div {...cell(5, 1)}>{logoAnim({ ratio: '4 / 3' })}</div>
+            <div {...cell(7, 6)}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', ...wText('small') }}>
+                <thead><tr>{['Name', 'Value', 'For'].map((h) => <th key={h} style={{ ...wLabel, color: v('muted'), textAlign: 'left', padding: '0 0 var(--bb-space-xs)' }}>{h}</th>)}</tr></thead>
+                <tbody>
+                  {rows.map(([name, val, use]) => (
+                    <tr key={name} style={{ borderTop: rule }}>
+                      <td style={{ padding: 'var(--bb-space-xs) 12px var(--bb-space-xs) 0', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '0.92em', whiteSpace: 'nowrap' }}>{name}</td>
+                      <td style={{ padding: 'var(--bb-space-xs) 12px var(--bb-space-xs) 0', maxWidth: 0, width: '45%' }}>{copyBtn(val, name, name)}</td>
+                      <td style={{ padding: 'var(--bb-space-xs) 0', color: v('muted') }}>{use}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <button className="wb-copy wb-screen-only" onClick={() => copy(motionCss(style), 'css')}
+                style={{ ...wText('small'), marginTop: 'var(--bb-space-m)', display: 'inline-flex', alignItems: 'center', gap: '0.5em', border: `1px solid ${v('rule')}`, borderRadius: 999, padding: '10px 16px', background: 'none', color: 'inherit', font: 'inherit', cursor: 'copy' }}>
+                <Copy size={14} strokeWidth={1.75} aria-hidden />{copied === 'css' ? 'Copied' : 'Copy all as CSS'}
+              </button>
+            </div>
+          </div>
+          {live}
+        </Frame>
+      );
+    }
+
+    if (section.layout === 'films') {
+      // The designer's own motion files first, large; the curves under them.
+      return (
+        <Frame {...props} intro={intro}>
+          {presets}
+          <MediaGrid items={films} layout="hero" empty={<>Logo animations, product films and GIFs made for {client.name} go here. In Customise, use <strong>Motion files</strong> in this section's bar to add them.</>} />
+          <div className="wb-tiles" style={{ '--cols': 3, marginTop: 'clamp(32px, 5cqi, 56px)' } as CSSProperties}>
+            {moves.map((k) => (
+              <div key={k.label} style={{ borderTop: rule, paddingTop: 'var(--bb-space-s)', display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-s)', minWidth: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1em' }}><span style={wHead('heading')}>{k.label}</span><span style={{ ...wText('small'), color: v('muted') }}>{k.ms} ms</span></div>
+                <EaseCurve b={k.b} ms={k.ms} />
+                {copyBtn(bezierCss(k.b), k.label, `${k.label} curve`)}
+              </div>
+            ))}
+          </div>
+          {live}
+        </Frame>
+      );
+    }
+
     return (
       <Frame {...props} intro={`How ${client.name} moves. ${style.name}: ${style.feel}`}>
         {editing && (
@@ -651,11 +832,19 @@ export function extraSections(skin: Skin): Record<Extract<SectionType, 'statemen
  * filled, risen into place, or built up piece by piece. It plays when it
  * comes into view and again on Replay. With reduced motion it stays still.
  */
-function AnimatedLogo({ logo, mode, motion, bg, ink, edge }: { logo: Logo; mode: string; motion: MotionStyle; bg: string; ink: string; edge: boolean }) {
+function AnimatedLogo({ logo, mode, motion, bg, ink, edge, force, loop, ratio = '16 / 8' }: { logo: Logo; mode: string; motion: MotionStyle; bg: string; ink: string; edge: boolean; force?: string; loop?: boolean; ratio?: string }) {
   const markup = useMemo(() => inlineSvg(logo.svg), [logo.svg]);
   const box = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState(0);
   const [seen, setSeen] = useState(false);
+
+  // In a loop, play again every few seconds while on screen.
+  useEffect(() => {
+    if (!loop || !seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const every = motion.ms.reveal * 2.6 + 1800;
+    const t = window.setInterval(() => { if (box.current && box.current.getBoundingClientRect().bottom > 0 && box.current.getBoundingClientRect().top < innerHeight) setRun((r) => r + 1); }, every);
+    return () => window.clearInterval(t);
+  }, [loop, seen, motion]);
 
   // Play the first time the logo comes into view.
   useEffect(() => {
@@ -703,7 +892,7 @@ function AnimatedLogo({ logo, mode, motion, bg, ink, edge }: { logo: Logo; mode:
   }, [run, mode, motion, markup]);
 
   return (
-    <div ref={box} style={{ position: 'relative', aspectRatio: '16 / 8', background: bg, borderRadius: w('radius'), display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
+    <div ref={box} className={force ? 'wb-anim-ink' : undefined} style={{ position: 'relative', aspectRatio: ratio, background: bg, ['--ink' as string]: force, borderRadius: w('radius'), display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: edge ? `inset 0 0 0 1px ${v('rule')}` : 'none' }}>
       {/* A fresh copy for each play, so no step of the last one is left behind. */}
       <div key={`${run}-${mode}-${motion.id}`} className="wb-anim-logo" style={{ width: '46%', height: '42%' }} dangerouslySetInnerHTML={{ __html: markup }} />
       <button className="wb-replay" onClick={() => setRun((r) => r + 1)} style={{ ...wText('small'), color: ink }}>
@@ -713,14 +902,75 @@ function AnimatedLogo({ logo, mode, motion, bg, ink, edge }: { logo: Logo; mode:
   );
 }
 
+const ANIM_MODES = ['draw', 'rise', 'build'];
+
+/**
+ * The logo's animation as five stills, from start to finish, drawn from its
+ * own shapes. Still, so it reads the same on screen and in the PDF.
+ */
+function LogoFrames({ logo, mode, motion, bg, edge }: { logo: Logo; mode: string; motion: MotionStyle; bg: string; edge: boolean }) {
+  const markup = useMemo(() => inlineSvg(logo.svg), [logo.svg]);
+  const box = useRef<HTMLDivElement>(null);
+  const steps = [0.08, 0.3, 0.55, 0.78, 1];
+  useLayoutEffect(() => {
+    const frames = [...(box.current?.querySelectorAll<HTMLDivElement>('[data-t]') ?? [])];
+    frames.forEach((f) => {
+      const t = Number(f.dataset.t);
+      const svg = f.querySelector('svg');
+      if (!svg) return;
+      const shapes = [...svg.querySelectorAll<SVGGeometryElement>('path, rect, circle, ellipse, polygon, polyline, line')];
+      const ease = (x: number) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+      if (mode === 'rise') {
+        const e = ease(t);
+        svg.style.opacity = String(e);
+        svg.style.transform = `translateY(${(1 - e) * 6}%) scale(${0.92 + 0.08 * e})`;
+      } else if (mode === 'build') {
+        shapes.forEach((el, i) => {
+          const local = ease(t * (shapes.length + 2) / 3 - i / 3);
+          el.style.transformBox = 'fill-box';
+          el.style.transformOrigin = 'center';
+          el.style.opacity = String(local);
+          el.style.transform = `translateY(${(1 - local) * 30}%) scale(${0.8 + 0.2 * local})`;
+        });
+      } else {
+        const vb = svg.viewBox.baseVal;
+        const sw = Math.max(vb.width || 100, vb.height || 100) * 0.006;
+        shapes.forEach((el) => {
+          let len = 0;
+          try { len = el.getTotalLength(); } catch { len = 0; }
+          if (!len) return;
+          const cs = getComputedStyle(el);
+          el.style.stroke = cs.fill && cs.fill !== 'none' ? cs.fill : cs.stroke;
+          el.style.strokeWidth = String(sw);
+          el.style.strokeDasharray = String(len);
+          el.style.strokeDashoffset = String(len * (1 - ease(t / 0.7)));
+          el.style.fillOpacity = String(t < 0.55 ? 0 : (t - 0.55) / 0.45);
+        });
+      }
+    });
+  }, [markup, mode]);
+  return (
+    <div ref={box} className="wb-tiles" data-keep="" style={{ '--cols': 5, gap: 'clamp(6px, 1cqi, 12px)' } as CSSProperties}>
+      {steps.map((t) => (
+        <figure key={t} style={{ margin: 0, minWidth: 0 }}>
+          <div style={{ aspectRatio: '1', background: bg, borderRadius: w('radius'), display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: edge ? `inset 0 0 0 1px ${v('rule')}` : 'none', overflow: 'hidden' }}>
+            <div data-t={t} className="wb-anim-logo" style={{ width: '64%', height: '50%' }} dangerouslySetInnerHTML={{ __html: markup }} />
+          </div>
+          <figcaption style={{ ...wLabel, color: v('muted'), marginTop: 'var(--bb-space-xs)' }}>{Math.round(t * motion.ms.reveal)} ms</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 /** An easing curve drawn as a line, with a dot that moves along a track using it. */
-function EaseCurve({ b, ms }: { b: Bezier; ms: number }) {
+function EaseCurve({ b, ms, big }: { b: Bezier; ms: number; big?: boolean }) {
   const [x1, y1, x2, y2] = b;
   const y = (n: number) => 110 - n * 100;
   const d = `M 10 ${y(0)} C ${10 + x1 * 100} ${y(y1)}, ${10 + x2 * 100} ${y(y2)}, 110 ${y(1)}`;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bb-space-xs)' }}>
-      <svg viewBox="0 -40 120 200" style={{ width: '100%', height: 'clamp(110px, 14cqi, 160px)', overflow: 'visible' }} aria-hidden>
+      <svg viewBox="0 -40 120 200" preserveAspectRatio={big ? 'none' : undefined} style={{ width: '100%', height: big ? 'clamp(140px, 18cqi, 240px)' : 'clamp(110px, 14cqi, 160px)', overflow: 'visible' }} aria-hidden>
         <line x1="10" y1={y(0)} x2="110" y2={y(0)} stroke={v('rule')} strokeWidth="1" vectorEffect="non-scaling-stroke" />
         <line x1="10" y1={y(1)} x2="110" y2={y(1)} stroke={v('rule')} strokeWidth="1" vectorEffect="non-scaling-stroke" />
         <path d={d} fill="none" stroke={v('primary-ink')} strokeWidth="2" vectorEffect="non-scaling-stroke" />
