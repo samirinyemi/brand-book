@@ -42,6 +42,7 @@ export interface Client {
   /** The book's sections, once the designer has changed them; the template's starting set until then. */
   book?: BookSection[];
   /** A banner in the brand's colours at the start of each chapter of the book on screen. */
+  /** A banner at the start of each chapter. On unless switched off. */
   chapterOpeners?: boolean;
   /**
    * A live share link, once made: its id, and the secret key that lets this

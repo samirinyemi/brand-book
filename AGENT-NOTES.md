@@ -223,6 +223,6 @@ From the two brand portals you shared (their working, not their look):
 - **Chapters:** sections fall into nine chapters by kind (src/lib/chapters.ts). A new section joins the end of its chapter. A section moved away from its chapter shows as a second run of that chapter in the menu, so the menu always follows the book's real order.
 - **Side menu** (src/components/side-menu.tsx): brand at the top, search with "/", chapters with a picture and a count that open to their parts and stay open, the part in view marked, tools at the foot. Hides to a bottom pill with previous and next; the choice is kept in the browser.
 - **Under 1024:** the top bar's button opens the same menu as a sheet from the left. The full-screen index is gone.
-- **Chapter openers:** a switch in Customise, Style. Off by default. On screen only; the PDF is the same 33 pages on the test copy.
+- **Chapter openers:** on for every book (your choice, 20 December); a switch in Customise, Style turns them off. On screen only; the PDF is the same 33 pages on the test copy.
 
-To check: the menu on your own client, and whether chapter openers should be on for new books.
+To check: the menu and the chapter openers on your own client.

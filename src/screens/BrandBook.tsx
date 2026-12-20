@@ -430,7 +430,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, viewOnly = fals
             <span className="dw-switch-name">Chapter openers</span>
             <span className="t-small t-muted">A banner in the brand's colours at the start of each chapter.</span>
           </span>
-          <input type="checkbox" role="switch" checked={!!client.chapterOpeners} onChange={(e) => onChange({ ...client, chapterOpeners: e.target.checked || undefined })} />
+          <input type="checkbox" role="switch" checked={client.chapterOpeners !== false} onChange={(e) => onChange({ ...client, chapterOpeners: e.target.checked ? undefined : false })} />
         </label>
         <ColourControls client={client} onChange={onChange} />
         <div className="bb-rule" />

@@ -55,7 +55,7 @@ export function WebBook({ template, client, pairing, onJump, assets, tools, inse
   const sections = book.map((s) => ({ id: s.key, title: s.title }));
   // Chapter openers: a banner before the first section of each chapter after the cover's.
   const openers = new Map<string, { chapter: Chapter; index: number }>();
-  if (client.chapterOpeners) chaptersOf(book).forEach((c) => { if (c.id !== 'introduction') openers.set(c.key, { chapter: c, index: openers.size }); });
+  if (client.chapterOpeners !== false) chaptersOf(book).forEach((c) => { if (c.id !== 'introduction') openers.set(c.key, { chapter: c, index: openers.size }); });
   return (
     <div className={`wb wb-${template.id}`} style={{
       ...webVars(template, client, pairing),
