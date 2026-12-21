@@ -68,10 +68,11 @@ function Account({ db }: { db: SupabaseClient }) {
     return () => data.subscription.unsubscribe();
   }, [db]);
   // A visitor sees Home; "Start free" (#/start) and "Log in" (#/log-in) open the sign-in screen.
-  const hash = useHash();
+  const [hash, clearHash] = useHash();
+  // Once signed in, #/start or #/log-in leaves the address, so logging out later opens Home.
   useEffect(() => {
-    if (session && (hash === START_HREF || hash === LOG_IN_HREF)) history.replaceState(null, '', location.pathname + location.search);
-  }, [session, hash]);
+    if (session && (hash === START_HREF || hash === LOG_IN_HREF)) clearHash();
+  }, [session, hash, clearHash]);
   if (session === undefined) return <div className="app-state" role="status">Opening Brand Book…</div>;
   if (!session) {
     if (hash === START_HREF || hash === LOG_IN_HREF) {
@@ -83,14 +84,18 @@ function Account({ db }: { db: SupabaseClient }) {
 }
 
 /** The address's #part, kept up to date as links and Back change it. */
-function useHash() {
+function useHash(): [string, () => void] {
   const [hash, setHash] = useState(() => window.location.hash);
   useEffect(() => {
     const update = () => setHash(window.location.hash);
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
-  return hash;
+  const clear = useCallback(() => {
+    history.replaceState(null, '', location.pathname + location.search);
+    setHash('');
+  }, []);
+  return [hash, clear];
 }
 
 type Place =
