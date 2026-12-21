@@ -59,8 +59,10 @@
 
 The app lives in three places:
 - **Development:** this computer, at localhost:5173. Changes show here first.
-- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. Stage 3 is built on the `stage-3` branch, and its staging link is brand-book-git-stage-3-samirinyemi.vercel.app (Vercel asks you to sign in).
-- **Production:** the live link, brand-book-nine.vercel.app, built from `main`.
+- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. Stage 3 is built on the `stage-3` branch, at **staging.brandbookdemo.site** (also brand-book-git-stage-3-samirinyemi.vercel.app). Vercel asks you to sign in to see it.
+- **Production:** the live link, **brandbookdemo.site** (also brand-book-nine.vercel.app), built from `main`.
+
+Both addresses are on the Vercel project, and the domain's DNS is run by Vercel (bought at Name.com, nameservers ns1 and ns2.vercel-dns.com). When stage 3 is done, staging.brandbookdemo.site moves to the next stage's branch in Vercel's Domains settings.
 
 Each place says where you are: a small "Development" label in the bottom-left corner on this computer, "Staging" on a preview link, and nothing in production. It reads VITE_VERCEL_ENV, which Vercel sets on every build (src/lib/environment.ts).
 
