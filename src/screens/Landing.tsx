@@ -41,6 +41,12 @@ function StartFree({ size }: { size?: 'sm' }) {
   );
 }
 
+const STEPS = [
+  { title: 'Add the client', text: 'Type the business name and drop in the SVG logo. Brand Book reads the colours from it.' },
+  { title: 'Pick a template', text: 'Studio, Index or Marquee. Change the colours, typography and font pairing, and every page follows.' },
+  { title: 'Download and send', text: 'A PDF, or a PNG of every page, and the logo in full colour, black, white and as an icon.' },
+];
+
 export function Landing() {
   const [coffee, , bakery] = SAMPLES;
   return (
@@ -72,6 +78,33 @@ export function Landing() {
             <div className="ld-hero-back"><RealPage client={bakery} pageId="colours" /></div>
             <div className="ld-hero-front"><RealPage client={coffee} pageId="cover" /></div>
           </div>
+        </section>
+
+        {/* 2. Proof that it's quick: three steps, and the three real looks to pick from. */}
+        <section className="ld-how" aria-labelledby="ld-how-title">
+          <div className="ld-how-text">
+            <span className="t-label t-muted">How it works</span>
+            <h2 id="ld-how-title" className="ld-h2">From approved logo to finished kit in one sitting.</h2>
+            <ol className="ld-steps">
+              {STEPS.map((step, i) => (
+                <li key={step.title}>
+                  <span className="ld-step-n" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                  <span className="ld-step-text"><strong>{step.title}</strong><span className="t-muted">{step.text}</span></span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <ul className="ld-looks" aria-label="The three templates">
+            {SAMPLES.map((client) => {
+              const t = getTemplate(client.templateId);
+              return (
+                <li key={client.id}>
+                  <div className="ld-page"><RealPage client={client} pageId="cover" /></div>
+                  <span className="ld-look-name"><strong>{t.name}</strong><span className="t-small t-muted">{t.description}</span></span>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       </main>
     </div>
