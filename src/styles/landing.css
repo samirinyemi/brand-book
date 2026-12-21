@@ -107,3 +107,36 @@
 
 /* Anchored sections clear the sticky bar. */
 .ld section { scroll-margin-top: 72px; }
+
+/* 4. Free and Pro: the price set large, two plain cards, the accent only on "Pro". */
+.ld-plans {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-12); align-items: center;
+  max-width: 1360px; margin: 0 auto; width: 100%; padding: var(--space-16) var(--space-8);
+}
+.ld-plans-head { display: flex; flex-direction: column; gap: var(--space-6); }
+.ld-plan-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: stretch; }
+.ld-plan { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-8) var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+.ld-plan-pro { box-shadow: inset 0 0 0 2px var(--ink); }
+.ld-chip {
+  align-self: flex-start; background: var(--accent); color: var(--ink); border-radius: var(--radius-pill);
+  font-family: var(--font-label); font-weight: 500; font-size: 11px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 4px 10px;
+}
+.ld-price {
+  font-family: var(--font-heading); font-weight: 500; font-size: 56px; line-height: 60px; letter-spacing: -0.03em;
+  margin: var(--space-2) 0 0; font-variant-numeric: tabular-nums;
+}
+.ld-price-note { margin: 0 0 var(--space-4); }
+.ld-plan-list { list-style: none; margin: 0; padding: var(--space-4) 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--space-3); }
+.ld-plan-list li { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-3); font-size: 15px; line-height: 22px; }
+.ld-plan-list svg { margin-top: 2px; }
+
+@media (max-width: 1023px) {
+  .ld-plans { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .ld-plans { padding: var(--space-12) var(--space-4); gap: var(--space-8); }
+  .ld-plan-cards { grid-template-columns: 1fr; }
+  .ld-price { font-size: 40px; line-height: 44px; }
+}
+.ld-chip-free { background: var(--surface-sunken); color: var(--ink-muted); }

@@ -7,9 +7,10 @@
  * The argument, top to bottom: the promise, then proof (real pages), then the
  * doubts (time, "looks AI-made", price), then the ask.
  */
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { BookPage, PageFrame } from '../components/book';
 import type { Client } from '../lib/client';
+import { naira, PRO_PRICE_NAIRA } from '../lib/plan';
 import { SAMPLES } from '../lib/samples';
 import { getTemplate } from '../templates';
 
@@ -45,6 +46,17 @@ const STEPS = [
   { title: 'Add the client', text: 'Type the business name and drop in the SVG logo. Brand Book reads the colours from it.' },
   { title: 'Pick a template', text: 'Studio, Index or Marquee. Change the colours, typography and font pairing, and every page follows.' },
   { title: 'Download and send', text: 'A PDF, or a PNG of every page, and the logo in full colour, black, white and as an icon.' },
+];
+
+const FREE_GIVES = [
+  'One client, with a full brand book',
+  'All three templates, every colour and font pairing',
+  'PDF and PNG downloads, with a small “Made with Brand Book”',
+];
+const PRO_GIVES = [
+  'Every client you need',
+  'Clean PDF and PNG downloads, with no “Made with Brand Book”',
+  'The Figma download: the logo’s versions and colours as SVG files',
 ];
 
 /** The pages shown in "Inside every book", in book order. */
@@ -136,6 +148,39 @@ export function Landing() {
             <p className="ld-pages-more ld-on-dark-muted">
               Plus Letterhead, Email signature and Logo on colour, one click away, and the logo in full colour, black, white and as an icon.
             </p>
+          </div>
+        </section>
+
+        {/* 4. The price doubt: free to start, Pro in naira, paid once. */}
+        <section className="ld-plans" aria-labelledby="ld-plans-title">
+          <div className="ld-plans-head">
+            <span className="t-label t-muted">Free and Pro</span>
+            <h2 id="ld-plans-title" className="ld-h2">Start free. Go Pro when the work comes in.</h2>
+            <p className="ld-lede">
+              Your first client’s brand book costs nothing. Pro is one payment in naira, on Paystack’s own page,
+              and it doesn’t renew by itself.
+            </p>
+            <div className="ld-hero-ask">
+              <StartFree />
+            </div>
+          </div>
+          <div className="ld-plan-cards">
+            <article className="ld-plan" aria-labelledby="ld-free-name">
+              <span id="ld-free-name" className="ld-chip ld-chip-free">Free</span>
+              <p className="ld-price">{naira(0)}</p>
+              <p className="t-small t-muted ld-price-note">For your first client.</p>
+              <ul className="ld-plan-list">
+                {FREE_GIVES.map((g) => <li key={g}><Check size={18} strokeWidth={1.75} aria-hidden />{g}</li>)}
+              </ul>
+            </article>
+            <article className="ld-plan ld-plan-pro" aria-labelledby="ld-pro-name">
+              <span id="ld-pro-name" className="ld-chip">Pro</span>
+              <p className="ld-price">{naira(PRO_PRICE_NAIRA)}</p>
+              <p className="t-small t-muted ld-price-note">Paid once, for one year. It doesn’t renew by itself.</p>
+              <ul className="ld-plan-list">
+                {PRO_GIVES.map((g) => <li key={g}><Check size={18} strokeWidth={1.75} aria-hidden />{g}</li>)}
+              </ul>
+            </article>
           </div>
         </section>
       </main>
