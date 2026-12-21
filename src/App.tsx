@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 import { loadClient, storeClient, type Client } from './lib/client';
 import { cloudStore, type CloudStore } from './lib/cloud';
-import { startPayment } from './lib/payments';
+import { rememberReturn, startPayment, takeReturn, takeReturnReference, verifyPayment } from './lib/payments';
 import { FREE, loadPlan, type PlanInfo } from './lib/plan';
 import { supabase } from './lib/supabase';
 import { AuthScreen } from './screens/Auth';
@@ -84,7 +84,13 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
 
   // A reload opens the book the designer was in.
   const OPEN = `brandbook.open.${user.id}`;
+  // Back from Paystack: the address holds the payment's reference.
+  const [returning] = useState(() => takeReturnReference());
   const [view, setView] = useState<View>(() => {
+    if (returning) {
+      const was = takeReturn<{ reason: ProReason; back: Place }>();
+      return { name: 'pro', reason: was?.reason ?? 'plan', back: was?.back ?? { name: 'clients' } };
+    }
     const id = localStorage.getItem(OPEN);
     return id ? { name: 'book', id } : { name: 'clients' };
   });
@@ -118,7 +124,22 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
     .catch((err) => console.error('Reading the plan failed', err)), [db, user.id]);
   useEffect(() => { readPlan(); }, [readPlan]);
 
-  const [payStatus, setPayStatus] = useState<PayStatus>('idle');
+  const [payStatus, setPayStatus] = useState<PayStatus>(returning ? 'confirming' : 'idle');
+
+  // Ask the server how the payment went. It checks with Paystack; this page only
+  // shows "You're on Pro" once the plan read from the database says so.
+  const confirm = useCallback(async (reference: string) => {
+    setPayStatus('confirming');
+    for (let tries = 0; tries < 8; tries++) {
+      const result = await verifyPayment(db, reference).catch(() => 'unsure' as const);
+      if (result === 'paid') { await readPlan(); setPayStatus('idle'); return; }
+      if (result === 'declined') { setPayStatus('declined'); return; }
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+    await readPlan();
+    setPayStatus('unsure');
+  }, [db, readPlan]);
+  useEffect(() => { if (returning) confirm(returning); }, [returning, confirm]);
   const openPro = (reason: ProReason, back: Place) => {
     setPayStatus('idle');
     setView({ name: 'pro', reason, back });
@@ -139,8 +160,10 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
         status={payStatus}
         backLabel={back.name === 'book' ? 'Back to the brand book' : 'Back to clients'}
         onBack={() => (back.name === 'clients' ? toClients() : setView(back))}
+        onCheck={returning ? () => confirm(returning) : undefined}
         onPay={() => {
           setPayStatus('starting');
+          rememberReturn({ reason: view.reason, back });
           startPayment(db).then((url) => window.location.assign(url)).catch((err) => {
             console.error(err);
             setPayStatus('failed');

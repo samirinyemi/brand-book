@@ -12,9 +12,10 @@ export type ProReason = 'client' | 'clean' | 'figma' | 'plan';
 /**
  * idle: ready to pay. starting: on the way to Paystack. confirming: back from
  * Paystack, waiting for the server's check. declined: Paystack said no.
- * failed: the payment couldn't be started at all.
+ * failed: the payment couldn't be started at all. unsure: back from Paystack,
+ * but the server couldn't confirm it yet (the "paid, but still free" case).
  */
-export type PayStatus = 'idle' | 'starting' | 'confirming' | 'declined' | 'failed';
+export type PayStatus = 'idle' | 'starting' | 'confirming' | 'declined' | 'failed' | 'unsure';
 
 const WHY: Record<ProReason, string> = {
   client: 'Free keeps one client. Pro gives you as many as you need.',
@@ -29,13 +30,15 @@ const GIVES = [
   { Icon: Users, title: 'Every client', text: 'As many clients as you need. Free keeps one.' },
 ];
 
-export function ProScreen({ plan, reason, status, backLabel, onPay, onBack }: {
+export function ProScreen({ plan, reason, status, backLabel, onPay, onCheck, onBack }: {
   plan: PlanInfo;
   reason: ProReason;
   status: PayStatus;
   /** Where "Back" goes, in words: "Back to clients", "Back to the brand book". */
   backLabel: string;
   onPay: () => void;
+  /** Ask the server again about the payment just made. */
+  onCheck?: () => void;
   onBack: () => void;
 }) {
   const onPro = plan.plan === 'pro';
@@ -78,7 +81,15 @@ export function ProScreen({ plan, reason, status, backLabel, onPay, onBack }: {
             {status === 'declined' && <p className="pro-error t-small" role="alert">Payment didn’t go through. You weren’t charged.</p>}
             {status === 'failed' && <p className="pro-error t-small" role="alert">The payment page didn’t open. You weren’t charged. Try again.</p>}
 
-            {status === 'confirming' ? (
+            {status === 'unsure' && (
+              <p className="pro-error t-small" role="status">
+                We couldn’t confirm your payment yet. If you paid, Pro shows here within a few minutes. Don’t pay again.
+              </p>
+            )}
+
+            {status === 'unsure' && onCheck ? (
+              <button className="btn btn-primary pro-pay" onClick={onCheck}>Check again</button>
+            ) : status === 'confirming' ? (
               <p className="pro-wait t-body" role="status">
                 <LoaderCircle size={18} strokeWidth={1.75} className="spin" aria-hidden />Confirming your payment…
               </p>

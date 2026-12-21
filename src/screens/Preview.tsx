@@ -38,6 +38,7 @@ const STATES: { id: string; label: string; status: PayStatus; pro?: boolean }[] 
   { id: 'confirming', label: 'Confirming', status: 'confirming' },
   { id: 'declined', label: 'Declined', status: 'declined' },
   { id: 'failed', label: 'Didn’t open', status: 'failed' },
+  { id: 'unsure', label: 'Not confirmed yet', status: 'unsure' },
   { id: 'done', label: 'You’re on Pro', status: 'idle', pro: true },
 ];
 const PRO_A_YEAR = () => planFrom(new Date(Date.now() + 365 * 864e5).toISOString());
@@ -53,7 +54,7 @@ export default function Preview() {
     return (
       <>
         <ProScreen plan={state.pro ? PRO_A_YEAR() : plan} reason={view.reason} status={state.status} backLabel="Back to the brand book"
-          onBack={() => setView({ name: 'book' })} onPay={() => setState(STATES[1])} />
+          onBack={() => setView({ name: 'book' })} onPay={() => setState(STATES[1])} onCheck={() => setState(STATES[2])} />
         <div className="pv-states" role="group" aria-label="Pro states (preview only)">
           {STATES.map((st) => (
             <button key={st.id} className={`btn btn-sm ${st.id === state.id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setState(st)}>{st.label}</button>
