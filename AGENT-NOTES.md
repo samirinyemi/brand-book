@@ -1,72 +1,45 @@
-# Agent notes: template 3
+# Agent notes: the landing page draft
 
-Branch `agent/template-3`, 18 December. Nothing is merged into `main`, so the live app has not changed. (The notes for template 2 are in this file's history on `main`.)
+Branch `agent/landing`, 21 December. Nothing is merged into `main`, so the live app has not changed. (The notes for templates 2 and 3 are in this file's history on `main`.)
 
-**Preview link:** https://brand-book-git-agent-template-3-samirinyemi.vercel.app. It updates with every push to this branch. Vercel may ask you to sign in, because previews are private to your account.
+**Preview link:** https://brand-book-git-agent-landing-samirinyemi.vercel.app. It updates with every push to this branch. Vercel asks you to sign in, because previews are private to your account.
 
 ## What I did
 
-- **Template 3, "Marquee"**, in one file: [src/templates/marquee.tsx](src/templates/marquee.tsx). Like Studio and Index, it is its own tokens plus the same list of 11 pages: cover, logo, construction, clear space, wrong ways, colour, colour in use, typography, type sizes, business card and social posts. Every page reads the tokens and the client's colours, never fixed values.
-- **Its look**, unlike both others:
-  - Every page is set on the brand's own Dark colour, not on Light.
-  - Section tabs run down the right edge like a ring binder. The tab for the section you're in is in the main colour, and the cover's tabs show where each section starts.
-  - The type is tall and loud, and big titles shrink to fit their space, so long names and wide fonts never spill.
-  - Colour is shown in circles. On the colour page, the size of each circle follows how important the colour is.
-  - How much of a layout each colour covers is shown as a ring.
-  - The cover, card and posts use a big circle of the main colour as a motif.
-  - Labels and buttons are pill-shaped, and panels are well rounded.
-- **Small text uses an accent:** the first brand colour that reads as text on Dark, or Light if none does. A full-colour logo sits on a Light panel, so a dark logo never vanishes on the Dark page; a light logo sits straight on the Dark.
-- **Fonts:** four new pairings, all bundled with the app:
-  - Big Shoulders Display with Public Sans (the default)
-  - Bodoni Moda with Karla
-  - Unbounded with Work Sans
-  - Cormorant Garamond with Public Sans
-- **Add a page** has its three layouts in Marquee's look: Letterhead, Email signature, and Logo on colour (the logo on a circle of each colour).
-- **Choose template** shows Marquee as a third card with the client's own logo, name and colours. Adding it to the template list was enough; the panel's template switch also gained a third button.
-- **A /preview page** for checking templates without a login ([src/screens/Preview.tsx](src/screens/Preview.tsx)):
-  - It opens a made-up bakery client, "Marrow & Finch Bakery", and runs the real New client, Choose template, brand book and Download screens.
-  - It saves nothing, and it never touches Supabase or the client saved in your browser.
-  - It exists only in `npm run dev`: the build leaves it out, and I checked the built files to make sure.
-- **Templates 1 and 2 are unchanged.** `studio.tsx` and `index-manual.tsx` are the same as on `main`. Outside the new file I only changed:
-  - `src/templates/index.ts`, which adds Marquee to the list
-  - `src/fonts.ts`, which adds the new fonts, and `src/font-packages.d.ts`, because Big Shoulders' package names its files differently from the others
-  - `src/App.tsx`, which adds the dev-only /preview page
-- **Commits:** one per page, each pushed, plus the fixes listed below: 16 in all.
+A visitor who isn't signed in now sees Home instead of the sign-in screen. Home is one long page in the app's own look (docs/06), saved and pushed one section at a time:
 
-## Checks I ran (stage 1, on template 3, at /preview)
+1. **The promise.** "Your client’s brand book, done in minutes.", one line on what it does, "Start free", and "Free for your first client. No card." Beside it, a real cover and a real colour page.
+2. **How it works.** Three steps (add the client, pick a template, download and send) and the covers of all three templates, Studio, Index and Marquee, with each template's own one-line description.
+3. **Inside every book.** A dark band with nine real pages of one book: logo, construction, clear space, wrong ways, colour, typography, type sizes, business card and social posts. It also names Letterhead, Email signature, Logo on colour and the logo files.
+4. **Free and Pro.** Free: one client, every template, downloads with a small "Made with Brand Book". Pro: **₦15,000, paid once, for one year**, every client, clean downloads and the Figma download. The price comes from the same place as the Pro page (`src/lib/plan.ts`), so the two can't disagree.
+5. **The closing ask.** "Your client said yes to the logo. Send the brand book today.", "Start free" again, "Log in", a real business card page, and the footer.
 
-1. **Type check and build:** both pass.
-2. **A new client:** through New client, I typed the long name "Swivel Motion Studios International" and uploaded your white Swivel wordmark (a light logo). Choose template showed Marquee with that logo, name and colours, and "Use Marquee" opened the book in Marquee.
-3. **Colours suggested from the logo:** its two blues, #0033CC and #0099FF.
-4. **Changing a colour:** I changed Primary to a pale yellow, #F5E6A3. It reached every page. A script checked all text against what it sits on and found nothing hard to read: text on the yellow switched to Dark.
-5. **Changing the font pairing:** in each of the four pairings, every page used only that pairing's two fonts (plus Arial on the email signature page, on purpose). I also checked that the fonts really draw and are not stand-ins.
-6. **PDF:**
-   - I downloaded it in Bodoni Moda with Karla: 14 A4 landscape pages (11 plus the three added layouts), 5.2 MB, about 3 seconds.
-   - I took the page images out of the file and looked at them. They match the screen, and "Made with Brand Book" is on every page, covering nothing.
-7. **Nothing cut off:**
-   - A script checked every page for text running off the page, out of its box, or cut short. That includes text inside the scaled business card and posts.
-   - I first planted a line that was too long, to prove the script catches one.
-   - The final run was clean in all four pairings, with the long name, the light logo, five colours and all three added layouts.
-8. **Screen sizes:** at 1280 × 800, 1024 × 768, 768 × 1024 and 375 × 812:
-   - the three-way template switch fits with no button cut off
-   - nothing scrolls sideways
-   - on all but the phone, the page and its thumbnails stay in view
-   - Choose template shows three cards side by side at laptop size, and one per row on a phone
+**Every brand book page on Home is real.** The templates draw them live, the same way they draw a designer's client, for three made-up businesses: Kola Coffee (Studio), Lagoon Swim Co. (Index) and Marrow & Finch Bakery (Marquee). Their names and logos are invented in `src/lib/samples.ts`. There are no screenshots or pictures of pages. If a template changes, Home changes with it.
 
-### Fixes the checks turned up
+**Buttons.** There is one ask, "Start free", with the same words and look everywhere. It opens the existing sign-up screen on Sign up. "Log in" opens the same screen on Log in. They use `#/start` and `#/log-in` in the address, so Back returns to Home and nothing needs a server route.
 
-- **Wide fonts:** in Unbounded, the lead colour's name was cut off in its circle, and so was the Headline sample on the type sizes page. Big names now shrink to fit, and the sample is shorter.
-- **Long web addresses:** with a long client name, the web address ran under the circle on the card's front, and the email was cut off on its back. The circle moved to the top corner, and the details now sit one per line.
-- **The square post:** the headline's last line and the web address ran under the circle. Both now stay clear of it.
-- **Five colours:** the small circles cut off "Secondary". Names in small circles now shrink to fit.
-- **Construction:** for a wide logo, the circle that holds the logo was cut off at the top and bottom. The logo is now sized so the whole circle fits.
+**The app's screens are unchanged.** The only change outside the new files is in `src/App.tsx`: a signed-out visitor sees Home, and `#/start` or `#/log-in` show the sign-in screen they always had. New files: `src/screens/Landing.tsx`, `src/styles/landing.css`, `src/lib/samples.ts`.
 
-## What you must check on Saturday
+**One bug found and fixed:** after "Log in", logging out later showed the sign-in screen with `/` in the address, instead of Home. Now it opens Home.
 
-1. **Look at it with your own eye.** Open the preview link, sign in, make a client with a real logo, choose Marquee, and go through all 11 pages. The build plan says you judge each template by eye before it ships. My checks prove the pages fit and read; they can't tell you whether they're good enough to send a client.
-2. **Do you want a dark book?** A dark book is the biggest choice here. It looks strong on screen, but printing it uses a lot of ink. If you'd rather have a light third template, say so.
-3. **Try a dark-coloured logo with a dark main colour,** like navy on near-black. The circle of the main colour then gets a thin outline so it still shows, and small text switches to the next brand colour, or Light. I tested this only with the bakery's dark green.
-4. **Download a PDF in Chrome and Safari** and open it in a PDF reader. The browser I worked in doesn't save files to disk, so I checked the PDF's contents inside the page instead. I didn't try the PNG download for Marquee; it uses the same page capture as the PDF.
-5. **The names:** "Marquee" for the template, and the four pairings. Rename anything you like: the name is near the bottom of the template file.
-6. **/preview:** run `npm run dev` and open http://localhost:5173/preview to see Marquee with the made-up client and no login. It's for checking templates; say if you'd rather it went.
-7. **Merge when you're happy.** Open a pull request from `agent/template-3` into `main`. Merging puts Marquee on the live app.
+## What I checked myself
+
+- Type check, build and `npm test` (13 of 13) all pass.
+- **Every button.** I clicked all nine links on Home. Each Start free opens "Make your account" on Sign up, and each Log in opens "Log in". Back returns to Home every time, and the "Brand Book" mark goes to the top.
+- **The whole path:** Log in with the test account on this computer lands on Clients, and logging out lands on Home again.
+- **Nothing cut off,** at 1280 × 800, 1024 × 768, 768 × 1024 and 375 × 812: no sideways scroll, no clipped text, and all 15 real pages drawn. I also looked at each section on a laptop and on the phone.
+
+## What I could not check
+
+- **The preview link itself.** It is behind Vercel's sign-in, so I checked only that it exists, not how it looks there.
+- **How quickly Home opens on a slow phone.** It draws 15 real pages with their bundled fonts, so it is heavier than a picture would be. It felt instant on this computer, but I didn't measure it on a real phone.
+- **The "Forgot password?" line, counting visits, and launch.** These are the rest of stage 4, not part of this draft.
+
+## What you must check on Wednesday
+
+1. Open the preview link in a private window, so you are signed out, and read Home from top to bottom at laptop size. Are the words right, and is ₦15,000 shown the way you want?
+2. Click "Start free" at the top, in the middle and at the bottom. Each should open "Make your account".
+3. Click "Log in" in the top bar and in the closing card. Each should open "Log in". Press Back and you should be on Home.
+4. Open the same link on your phone and scroll to the end. Nothing should be cut off or need sideways scrolling.
+5. Decide whether the three made-up businesses (Kola Coffee, Lagoon Swim Co. and Marrow & Finch Bakery) are the ones you want shown, or whether you'd like others.
+6. If you're happy, tell me to merge `agent/landing` into `main` so Home goes live.
