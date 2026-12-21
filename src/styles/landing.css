@@ -83,3 +83,27 @@
   .ld-looks { grid-template-columns: 1fr; }
   .ld-looks li:nth-child(n) { margin-top: 0; }
 }
+
+/* 3. Inside every book: the one dark band, so the pages' colour is the loudest thing. */
+.ld-pages { background: var(--ink); color: var(--ink-on-dark); }
+.ld-pages-inner { max-width: 1360px; margin: 0 auto; padding: var(--space-16) var(--space-8); display: flex; flex-direction: column; gap: var(--space-12); }
+.ld-pages-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4) var(--space-12); align-items: end; }
+.ld-pages-head .t-label { grid-column: 1 / -1; }
+.ld-pages-lede { margin: 0; font-size: 16px; line-height: 24px; }
+.ld-on-dark-muted { color: var(--ink-on-dark-muted); }
+.ld-pages-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) var(--space-4); }
+.ld-pages-grid li { display: flex; flex-direction: column; gap: var(--space-3); }
+.ld-page-dark { box-shadow: none; }
+.ld-pages-more { margin: 0; font-size: 15px; line-height: 22px; max-width: 46em; }
+
+@media (max-width: 1023px) {
+  .ld-pages-head { grid-template-columns: 1fr; }
+  .ld-pages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .ld-pages-inner { padding: var(--space-12) var(--space-4); gap: var(--space-8); }
+  .ld-pages-grid { gap: var(--space-6) var(--space-3); }
+}
+
+/* Anchored sections clear the sticky bar. */
+.ld section { scroll-margin-top: 72px; }

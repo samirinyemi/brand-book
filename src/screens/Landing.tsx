@@ -47,8 +47,11 @@ const STEPS = [
   { title: 'Download and send', text: 'A PDF, or a PNG of every page, and the logo in full colour, black, white and as an icon.' },
 ];
 
+/** The pages shown in "Inside every book", in book order. */
+const SHOWN_PAGES = ['logo', 'construction', 'clear-space', 'misuse', 'colours', 'typography', 'type-sizes', 'business-card', 'social'];
+
 export function Landing() {
-  const [coffee, , bakery] = SAMPLES;
+  const [coffee, lagoon, bakery] = SAMPLES;
   return (
     <div className="ld">
       <header className="ld-bar">
@@ -105,6 +108,35 @@ export function Landing() {
               );
             })}
           </ul>
+        </section>
+
+        {/* 3. Proof that it looks like their own work: the pages themselves. */}
+        <section className="ld-pages" aria-labelledby="ld-pages-title">
+          <div className="ld-pages-inner">
+            <div className="ld-pages-head">
+              <span className="t-label ld-on-dark-muted">Inside every book</span>
+              <h2 id="ld-pages-title" className="ld-h2">Every page a client expects, in their colours and type.</h2>
+              <p className="ld-on-dark-muted ld-pages-lede">
+                Fixed layouts on a 12-column grid, filled with your client’s own logo, colours and fonts.
+                No stock mockups and no AI-written words. These are {lagoon.name}’s pages, a made-up client.
+              </p>
+            </div>
+            <ul className="ld-pages-grid">
+              {SHOWN_PAGES.map((id) => {
+                const t = getTemplate(lagoon.templateId);
+                const n = t.pages.findIndex((p) => p.id === id);
+                return (
+                  <li key={id}>
+                    <div className="ld-page ld-page-dark"><RealPage client={lagoon} pageId={id} /></div>
+                    <span className="t-label ld-on-dark-muted">{String(n + 1).padStart(2, '0')} · {t.pages[n].title}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="ld-pages-more ld-on-dark-muted">
+              Plus Letterhead, Email signature and Logo on colour, one click away, and the logo in full colour, black, white and as an icon.
+            </p>
+          </div>
         </section>
       </main>
     </div>
