@@ -183,7 +183,30 @@ export function Landing() {
             </article>
           </div>
         </section>
+
+        {/* 5. The ask again, for whoever read this far. */}
+        <section className="ld-close" aria-labelledby="ld-close-title">
+          <div className="ld-close-card">
+            <div className="ld-close-text">
+              <h2 id="ld-close-title" className="ld-h2">Your client said yes to the logo. Send the brand book today.</h2>
+              <div className="ld-hero-ask">
+                <StartFree />
+                <span className="t-small t-muted">Already have an account? <a className="ld-link" href={LOG_IN_HREF}>Log in</a></span>
+              </div>
+            </div>
+            <div className="ld-close-page"><RealPage client={bakery} pageId="business-card" /></div>
+          </div>
+        </section>
       </main>
+
+      <footer className="ld-foot">
+        <span className="ld-mark">Brand Book</span>
+        <span className="t-small t-muted">Brand books and logo files for freelance brand designers. Pro is paid in naira.</span>
+        <nav className="ld-foot-links" aria-label="Account">
+          <a className="ld-link" href={LOG_IN_HREF}>Log in</a>
+          <a className="ld-link" href={START_HREF}>Start free</a>
+        </nav>
+      </footer>
     </div>
   );
 }
