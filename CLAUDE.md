@@ -73,6 +73,16 @@ Rules:
 - .env.example lists the name of every key and where it goes, with no values, and stays in git. A new key gets its name there before it is used.
 - Never set VITE_VERCEL_ENV by hand: Vercel sets it, and a build without it shows no label.
 
+## Payments
+
+- **Pro:** ₦15,000 (1,500,000 kobo), paid once, for one year.
+- **Kobo:** Paystack counts in kobo, 100 kobo to a naira. Every amount sent to or read from Paystack is in kobo: the price in naira × 100.
+- **Test mode until launch day:** use Paystack in test mode, with its test keys, until launch day.
+- **The server starts and checks every payment.** The browser never decides that a payment worked. The server starts the payment, then checks with Paystack that it was paid, in naira, for the full price, and by this person. Only then does it set "Pro until".
+- **The same payment never counts twice.** A payment that has already counted changes nothing.
+- **A webhook does the same:** the same checks, and the same payment never counts twice.
+- **Webhook signature:** the webhook checks the Paystack-Signature header if PAYSTACK_WEBHOOK_SECRET is set, else the x-paystack-signature header.
+
 ## Before you say it is done
 
 1. Run the type check and the build. Both must pass.
