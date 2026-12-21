@@ -28,8 +28,9 @@ export async function startPayment(db: SupabaseClient): Promise<string> {
 /** What the server found when it asked Paystack. */
 export type PayCheck = 'paid' | 'declined' | 'pending' | 'unsure';
 
-export async function verifyPayment(db: SupabaseClient, reference: string): Promise<PayCheck> {
-  const { ok, json } = await call(db, '/api/pay/verify', { reference });
+/** cancelled: they came back by cancelling on Paystack's page. */
+export async function verifyPayment(db: SupabaseClient, reference: string, cancelled = false): Promise<PayCheck> {
+  const { ok, json } = await call(db, '/api/pay/verify', { reference, cancelled });
   const status = json?.status;
   if (ok && (status === 'paid' || status === 'declined' || status === 'pending' || status === 'unsure')) return status;
   return 'unsure';
@@ -49,12 +50,16 @@ export function takeReturn<T>(): T | null {
   try { return raw ? (JSON.parse(raw) as T) : null; } catch { return null; }
 }
 
-/** The payment reference Paystack's return put in the address, if any, taken out of the address. */
-export function takeReturnReference(): string | null {
+/**
+ * The payment Paystack's return put in the address, if any, taken out of the
+ * address. cancelled: they came back by cancelling.
+ */
+export function takeReturnReference(): { reference: string; cancelled: boolean } | null {
   const url = new URL(window.location.href);
-  const ref = url.searchParams.get('pay') ?? url.searchParams.get('reference');
-  if (!ref) return null;
-  for (const key of ['pay', 'reference', 'trxref']) url.searchParams.delete(key);
+  const reference = url.searchParams.get('pay') ?? url.searchParams.get('reference');
+  if (!reference) return null;
+  const cancelled = url.searchParams.get('cancelled') === '1';
+  for (const key of ['pay', 'reference', 'trxref', 'cancelled']) url.searchParams.delete(key);
   window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-  return ref;
+  return { reference, cancelled };
 }

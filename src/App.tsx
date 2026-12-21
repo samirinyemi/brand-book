@@ -128,10 +128,10 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
 
   // Ask the server how the payment went. It checks with Paystack; this page only
   // shows "You're on Pro" once the plan read from the database says so.
-  const confirm = useCallback(async (reference: string) => {
+  const confirm = useCallback(async (reference: string, cancelled = false) => {
     setPayStatus('confirming');
     for (let tries = 0; tries < 8; tries++) {
-      const result = await verifyPayment(db, reference).catch(() => 'unsure' as const);
+      const result = await verifyPayment(db, reference, cancelled).catch(() => 'unsure' as const);
       if (result === 'paid') { await readPlan(); setPayStatus('idle'); return; }
       if (result === 'declined') { setPayStatus('declined'); return; }
       await new Promise((r) => setTimeout(r, 2500));
@@ -139,7 +139,7 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
     await readPlan();
     setPayStatus('unsure');
   }, [db, readPlan]);
-  useEffect(() => { if (returning) confirm(returning); }, [returning, confirm]);
+  useEffect(() => { if (returning) confirm(returning.reference, returning.cancelled); }, [returning, confirm]);
   const openPro = (reason: ProReason, back: Place) => {
     setPayStatus('idle');
     setView({ name: 'pro', reason, back });
@@ -160,7 +160,7 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
         status={payStatus}
         backLabel={back.name === 'book' ? 'Back to the brand book' : 'Back to clients'}
         onBack={() => (back.name === 'clients' ? toClients() : setView(back))}
-        onCheck={returning ? () => confirm(returning) : undefined}
+        onCheck={returning ? () => confirm(returning.reference) : undefined}
         onPay={() => {
           setPayStatus('starting');
           rememberReturn({ reason: view.reason, back });
