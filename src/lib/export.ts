@@ -8,6 +8,7 @@ import { zipSync } from 'fflate';
 import { getFontEmbedCSS, toCanvas } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import type { Pairing } from '../templates/types';
+import { saveBlob, slug } from './files';
 
 export type DownloadFormat = 'pdf' | 'png';
 
@@ -29,23 +30,8 @@ async function fontsReady(pairing: Pairing) {
   await document.fonts.ready;
 }
 
-export function slug(clientName: string): string {
-  return clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client';
-}
-
 export function downloadName(clientName: string, format: DownloadFormat): string {
   return format === 'pdf' ? `${slug(clientName)}-brand-book.pdf` : `${slug(clientName)}-brand-book-png.zip`;
-}
-
-function saveBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 const canvasBlob = (canvas: HTMLCanvasElement, type: string, quality?: number) =>

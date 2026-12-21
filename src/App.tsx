@@ -2,12 +2,15 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 import { loadClient, storeClient, type Client } from './lib/client';
 import { cloudStore, type CloudStore } from './lib/cloud';
+import { startPayment } from './lib/payments';
+import { FREE, loadPlan, type PlanInfo } from './lib/plan';
 import { supabase } from './lib/supabase';
 import { AuthScreen } from './screens/Auth';
 import { BrandBookScreen, type SaveState } from './screens/BrandBook';
 import { ChooseTemplateScreen } from './screens/ChooseTemplate';
 import { ClientsScreen, type ClientsState } from './screens/Clients';
 import { NewClientScreen } from './screens/NewClient';
+import { ProScreen, type PayStatus, type ProReason } from './screens/Pro';
 
 // /preview: a made-up client with no sign-in, for checking templates. Only in `npm run dev`;
 // the build drops it, so the live app has no such page.
@@ -68,11 +71,13 @@ function Account({ db }: { db: SupabaseClient }) {
   return <SignedIn key={session.user.id} db={db} user={session.user} />;
 }
 
-type View =
+type Place =
   | { name: 'clients' }
   | { name: 'new'; draft?: Client }
   | { name: 'choose'; draft: Client }
   | { name: 'book'; id: string; fresh?: Client };
+/** Pro remembers where the designer came from, to take them back there. */
+type View = Place | { name: 'pro'; reason: ProReason; back: Place };
 
 function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
   const store = useMemo(() => cloudStore(db, user.id), [db, user.id]);
@@ -105,6 +110,46 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
 
   const toClients = () => { setView({ name: 'clients' }); refresh(); };
 
+  // The plan is read from the database, never kept in the browser.
+  const [plan, setPlan] = useState<PlanInfo>(FREE);
+  const [planRead, setPlanRead] = useState(false);
+  const readPlan = useCallback(() => loadPlan(db, user.id)
+    .then((p) => { setPlan(p); setPlanRead(true); })
+    .catch((err) => console.error('Reading the plan failed', err)), [db, user.id]);
+  useEffect(() => { readPlan(); }, [readPlan]);
+
+  const [payStatus, setPayStatus] = useState<PayStatus>('idle');
+  const openPro = (reason: ProReason, back: Place) => {
+    setPayStatus('idle');
+    setView({ name: 'pro', reason, back });
+    readPlan();
+  };
+  // Free keeps one client: a second one starts on Pro. (The database holds to this too.)
+  const newClient = () => {
+    if (planRead && plan.plan === 'free' && list.kind === 'ready' && list.clients.length >= 1) openPro('client', { name: 'clients' });
+    else setView({ name: 'new' });
+  };
+
+  if (view.name === 'pro') {
+    const { back } = view;
+    return (
+      <ProScreen
+        plan={plan}
+        reason={view.reason}
+        status={payStatus}
+        backLabel={back.name === 'book' ? 'Back to the brand book' : 'Back to clients'}
+        onBack={() => (back.name === 'clients' ? toClients() : setView(back))}
+        onPay={() => {
+          setPayStatus('starting');
+          startPayment(db).then((url) => window.location.assign(url)).catch((err) => {
+            console.error(err);
+            setPayStatus('failed');
+          });
+        }}
+      />
+    );
+  }
+
   if (view.name === 'new') {
     return (
       <NewClientScreen
@@ -129,14 +174,18 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
     );
   }
   if (view.name === 'book') {
-    return <CloudBook key={view.id} store={store} id={view.id} fresh={view.fresh} onClients={toClients} />;
+    const here = view;
+    return <CloudBook key={view.id} store={store} id={view.id} fresh={view.fresh} plan={plan.plan}
+      onPro={(reason) => openPro(reason, { name: 'book', id: here.id })} onClients={toClients} />;
   }
   return (
     <ClientsScreen
       email={user.email ?? ''}
+      plan={plan}
       state={list}
       onOpen={(id) => setView({ name: 'book', id })}
-      onNew={() => setView({ name: 'new' })}
+      onNew={newClient}
+      onPlan={() => openPro('plan', { name: 'clients' })}
       onRetry={refresh}
       onLogOut={() => db.auth.signOut()}
     />
@@ -144,9 +193,11 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
 }
 
 /** One client's brand book, saved to the account a moment after each change. */
-function CloudBook({ store, id, fresh, onClients }: {
+function CloudBook({ store, id, fresh, plan, onPro, onClients }: {
   store: CloudStore;
   id: string;
+  plan: PlanInfo['plan'];
+  onPro: (reason: ProReason) => void;
   /** A client just made on New client: not saved yet. */
   fresh?: Client;
   onClients: () => void;
@@ -215,6 +266,8 @@ function CloudBook({ store, id, fresh, onClients }: {
     <BrandBookScreen
       client={client}
       saved={saved}
+      plan={plan}
+      onPro={onPro}
       onChange={(c) => { version.current += 1; setClient(c); }}
       onNewClient={async () => {
         // Back to the list: send the last change first, so the list shows it.

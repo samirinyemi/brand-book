@@ -5,7 +5,9 @@ import { isHex, normaliseHex } from '../lib/colour';
 import { addedKey, bookPages } from '../lib/book-pages';
 import { colourName, MAX_COLOURS, newId, type Client } from '../lib/client';
 import { AddPageDialog, LogoAssets } from './BookExtras';
-import { DownloadDialog, type Plan } from './Download';
+import { DownloadDialog } from './Download';
+import type { Plan } from '../lib/plan';
+import type { ProReason } from './Pro';
 import { getTemplate, templates } from '../templates';
 import type { Pairing, Template } from '../templates/types';
 
@@ -17,15 +19,17 @@ const SAVE_NOTE: Record<SaveState, string> = {
   error: 'Not saved yet',
 };
 
-export function BrandBookScreen({ client, onChange, onNewClient, saved = 'browser', plan = 'free' }: {
+export function BrandBookScreen({ client, onChange, onNewClient, saved = 'browser', plan = 'free', onPro }: {
   client: Client;
   onChange: (c: Client) => void;
   /** Without accounts: New client. With them: back to Clients. */
   onNewClient: () => void;
   /** Whether the last change is in: in this browser, or saved to the account. */
   saved?: SaveState;
-  /** Free downloads carry "Made with Brand Book"; Pro comes in stage 3. */
+  /** Free downloads carry "Made with Brand Book"; Pro downloads are clean and add Figma. */
   plan?: Plan;
+  /** Opens Pro, saying why. Only with accounts. */
+  onPro?: (reason: ProReason) => void;
 }) {
   const accounts = saved !== 'browser';
   const savedMark = saved === 'saved' || saved === 'browser';
@@ -206,7 +210,7 @@ export function BrandBookScreen({ client, onChange, onNewClient, saved = 'browse
 
       {downloading && (
         <DownloadDialog template={template} client={client} pairing={pairing} pages={pages} book={book} plan={plan}
-          onClose={() => setDownloading(false)} />
+          onPro={onPro && ((r) => { setDownloading(false); onPro(r); })} onClose={() => setDownloading(false)} />
       )}
     </div>
   );

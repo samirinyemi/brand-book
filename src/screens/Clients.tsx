@@ -1,4 +1,5 @@
 import { LogOut, Plus, RotateCw } from 'lucide-react';
+import type { PlanInfo } from '../lib/plan';
 import { LogoMark } from '../components/book';
 import type { ClientCard } from '../lib/cloud';
 
@@ -16,8 +17,11 @@ function changed(iso: string): string {
   return `Changed ${new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
 }
 
-export function ClientsScreen({ email, state, onOpen, onNew, onRetry, onLogOut }: {
+export function ClientsScreen({ email, plan, state, onOpen, onNew, onPlan, onRetry, onLogOut }: {
   email: string;
+  plan: PlanInfo;
+  /** Opens Pro from the Free or Pro badge. */
+  onPlan: () => void;
   state: ClientsState;
   onOpen: (id: string) => void;
   onNew: () => void;
@@ -29,7 +33,10 @@ export function ClientsScreen({ email, state, onOpen, onNew, onRetry, onLogOut }
       <header className="cl-top">
         <span className="t-label">Brand Book</span>
         <div className="cl-account">
-          <span className="cl-plan t-label">Free</span>
+          <button className={`cl-plan t-label${plan.plan === 'pro' ? ' is-pro' : ''}`} onClick={onPlan}
+            title={plan.plan === 'pro' ? 'Your Pro plan' : 'See what Pro gives'}>
+            {plan.plan === 'pro' ? 'Pro' : 'Free'}
+          </button>
           <span className="t-small t-muted cl-email" title={email}>{email}</span>
           <button className="btn btn-quiet btn-sm" onClick={onLogOut}>
             <LogOut size={16} strokeWidth={1.75} aria-hidden /> Log out

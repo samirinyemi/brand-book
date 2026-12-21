@@ -1,16 +1,20 @@
 /*
- * Download: pick PDF or PNG, then the pages are drawn off screen at full size
- * and saved. On the free plan every page carries a small "Made with Brand Book".
+ * Download: pick PDF, PNG or Figma. For PDF and PNG the pages are drawn off
+ * screen at full size and saved; on the free plan every page carries a small
+ * "Made with Brand Book", and Pro pages are clean. Figma (Pro) is a .zip of SVG
+ * files: the logo's versions and the colours.
  */
-import { FileImage, FileText, Loader2, X } from 'lucide-react';
+import { FileImage, FileText, Loader2, Lock, Shapes, X } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { BookPage } from '../components/book';
 import type { BookPageDef } from '../lib/book-pages';
 import type { Client } from '../lib/client';
-import type { DownloadFormat } from '../lib/export';
+import type { Plan } from '../lib/plan';
 import type { Pairing, Template } from '../templates/types';
+import type { ProReason } from './Pro';
 
-export type Plan = 'free' | 'pro';
+export type { Plan };
+type Format = 'pdf' | 'png' | 'figma';
 
 /**
  * The small mark on every page of a free download: bottom centre, in the
@@ -37,19 +41,24 @@ export function MadeWithMark() {
   );
 }
 
-const FORMATS: { id: DownloadFormat; name: string; detail: string; Icon: typeof FileText }[] = [
+const FORMATS: { id: Format; name: string; detail: string; Icon: typeof FileText; pro?: boolean }[] = [
   { id: 'pdf', name: 'PDF', detail: 'One file with every page, A4 landscape, sharp enough to print.', Icon: FileText },
   { id: 'png', name: 'PNG', detail: 'A .zip with a picture of every page, for slides, posts and messages.', Icon: FileImage },
+  { id: 'figma', name: 'Figma', detail: 'A .zip of SVG files that open in Figma: the logo’s versions and the colours.', Icon: Shapes, pro: true },
 ];
 
-export function DownloadDialog({ template, client, pairing, pages, book, plan, onClose }: {
+export function DownloadDialog({ template, client, pairing, pages, book, plan, onPro, onClose }: {
   template: Template; client: Client; pairing: Pairing;
   pages: BookPageDef[];
   book: { title: string; section?: string }[];
   plan: Plan;
+  /** Opens Pro. Without accounts there is no Pro, and Figma isn't offered. */
+  onPro?: (reason: ProReason) => void;
   onClose: () => void;
 }) {
-  const [format, setFormat] = useState<DownloadFormat>('pdf');
+  const [format, setFormat] = useState<Format>('pdf');
+  const formats = onPro ? FORMATS : FORMATS.filter((f) => !f.pro);
+  const locked = plan === 'free' && format === 'figma';
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
@@ -65,13 +74,21 @@ export function DownloadDialog({ template, client, pairing, pages, book, plan, o
 
   // Once the pages are drawn off screen, capture them.
   useEffect(() => {
-    if (!busy || !exportRef.current) return;
-    const els = Array.from(exportRef.current.querySelectorAll<HTMLElement>('[data-export-page] > .bb-page'));
+    if (!busy) return;
     let live = true;
+    if (format === 'figma') {
+      import('../lib/figma-export')
+        .then(({ saveFigmaFiles }) => saveFigmaFiles(client))
+        .then(() => { if (live) onClose(); })
+        .catch((err) => { console.error(err); if (live) { setFailed(true); setBusy(false); } });
+      return () => { live = false; };
+    }
+    if (!exportRef.current) return;
+    const els = Array.from(exportRef.current.querySelectorAll<HTMLElement>('[data-export-page] > .bb-page'));
     // The download code loads only when someone downloads, to keep the app quick to open.
     import('../lib/export')
       .then(({ savePages }) => savePages({
-        format, pages: els, titles: pages.map((p) => p.title), ...template.tokens.page, pairing,
+        format: format === 'png' ? 'png' : 'pdf', pages: els, titles: pages.map((p) => p.title), ...template.tokens.page, pairing,
         title: `${client.name} brand guidelines`, clientName: client.name, background: client.light,
       }))
       .then(() => { if (live) onClose(); })
@@ -93,37 +110,43 @@ export function DownloadDialog({ template, client, pairing, pages, book, plan, o
         </header>
 
         <div className="dl-options" role="radiogroup" aria-label="File type">
-          {FORMATS.map(({ id, name, detail, Icon }) => (
+          {formats.map(({ id, name, detail, Icon, pro }) => (
             <button key={id} type="button" role="radio" aria-checked={format === id} disabled={busy}
               className={`dl-option${format === id ? ' is-on' : ''}`} onClick={() => setFormat(id)}>
               <Icon size={22} strokeWidth={1.75} aria-hidden />
               <span className="dl-option-text">
-                <strong>{name}</strong>
+                <strong>{name}{pro && plan === 'free' && <span className="dl-pro t-label"><Lock size={10} strokeWidth={2} aria-hidden />Pro</span>}</strong>
                 <span className="t-small t-muted">{detail}</span>
               </span>
             </button>
           ))}
         </div>
 
-        {plan === 'free' && (
+        {plan === 'free' && !locked && format !== 'figma' && (
           <p className="dl-note t-small">
             Free downloads have a small “Made with Brand Book” at the bottom of every page. Pro downloads are clean.
+            {onPro && <> <button type="button" className="dl-link" onClick={() => onPro('clean')}>Get clean files with Pro</button></>}
           </p>
         )}
+        {locked && <p className="dl-note t-small">The Figma download comes with Pro.</p>}
 
         {failed && <p className="t-small dl-error" role="alert">The download didn't finish. Try again.</p>}
 
         <div className="dl-actions">
-          <button className="btn btn-primary" onClick={() => { setFailed(false); setBusy(true); }} disabled={busy} aria-live="polite">
-            {busy
-              ? <><Loader2 size={18} strokeWidth={1.75} className="spin" aria-hidden />Getting your files ready…</>
-              : <>Download {format === 'pdf' ? 'PDF' : 'PNGs'}</>}
-          </button>
+          {locked && onPro ? (
+            <button className="btn btn-pro" onClick={() => onPro('figma')}>Go Pro</button>
+          ) : (
+            <button className="btn btn-primary" onClick={() => { setFailed(false); setBusy(true); }} disabled={busy} aria-live="polite">
+              {busy
+                ? <><Loader2 size={18} strokeWidth={1.75} className="spin" aria-hidden />Getting your files ready…</>
+                : <>Download {format === 'pdf' ? 'PDF' : format === 'png' ? 'PNGs' : 'Figma files'}</>}
+            </button>
+          )}
         </div>
       </div>
 
       {/* The pages at full size, off screen, drawn only while the files are made. */}
-      {busy && (
+      {busy && format !== 'figma' && (
         <div className="bb-export" ref={exportRef} aria-hidden>
           {pages.map((p, i) => (
             <div key={p.key} data-export-page>
