@@ -10,23 +10,27 @@
 
 **When it works:** a stranger opens the live link with a real logo and, without help, downloads a brand book they would send a client, in under 15 minutes.
 
-**Stage we are on:** stages 1 and 2 are done and live (16 and 18 December). Stage 3 (Saturday 19 December) is next: Pro, paid in naira, started and checked on the server, with clean downloads, the Figma download and more than one client; free keeps one client. The stages are in docs/05-build-plan.md.
+**Stage we are on:** stages 1, 2 and 3 are done and live (16, 18 and 21 December). Stage 4 (Wednesday 23 December) is next: the landing page, counting uploads, downloads and return visits, the "Forgot password?" line, a phone check, and launch, then the stranger test and the five-freelancer test. The stages are in docs/05-build-plan.md.
 
-**Where it lives:** the code is at github.com/samirinyemi/brand-book (public), and the app is live at brand-book-nine.vercel.app. Every push to `main` deploys to Vercel on its own.
+**Where it lives:** the code is at github.com/samirinyemi/brand-book (public), and the app is live at www.brandbookdemo.site (also brand-book-nine.vercel.app). Every push to `main` deploys to Vercel on its own.
 
 ## What the app has now
 
 - **Sign-in and data are in Supabase:** sign up and log in with an email and a password, with no email to confirm. Each designer's clients are saved to their account, and each person sees only their own (row level security). The client from stage 1, kept in a browser, moves into the first account that signs in there.
-- **Clients:** every saved client with its logo and name, and "New client".
+- **Clients:** every saved client with its logo and name, "New client", and a Free or Pro badge that opens Pro.
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
 - **Choose template:** opens after New client and shows every ready template with the client's own logo, name and colours. "Back" keeps the name and logo.
 - **Colours from the logo:** bright colours come first, then greys and black. The designer can rename, change, add (up to five) or remove colours. Light and Dark are the two text colours.
 - **Fonts:** four pairings per template, all bundled with the app.
-- **Two templates, each 11 pages:** "Studio" (src/templates/studio.tsx) and "Index" (src/templates/index-manual.tsx): cover, logo, construction, clear space, wrong ways, colours, colour in use, typography, type sizes, business card and social posts. A switch in the panel moves between them.
+- **Three templates, each 11 pages:** "Studio" (src/templates/studio.tsx), "Index" (src/templates/index-manual.tsx) and "Marquee" (src/templates/marquee.tsx, a dark book): cover, logo, construction, clear space, wrong ways, colours, colour in use, typography, type sizes, business card and social posts. A switch in the panel moves between them.
 - **Add a page:** Letterhead, Email signature and Logo on colour, in each template's look. Added pages can be removed.
 - **Logo assets:** full colour, black, white and icon versions of the logo. No logo downloads yet.
 - **The brand book screen:** direction A, docked panel, with a layout for each screen size. It saves to the account a moment after each change and shows "Saved".
-- **Download:** a PDF, or a .zip with a PNG of every page, made in the browser. Every page of a free download has a small "Made with Brand Book". Everyone is on free until Pro comes in stage 3.
+- **Download:** a PDF, or a .zip with a PNG of every page, made in the browser. Every page of a free download has a small "Made with Brand Book"; Pro downloads are clean. Pro also gets the Figma download: a .zip of SVG files of the logo's full colour, black, white and icon versions, and a sheet of the named colours (src/lib/figma-export.ts).
+- **Free and Pro:** the plan is read from the database (the `plans` table, "Pro until"). Free keeps one client: on free with a client, "New client" opens Pro, and the database turns away a second client too. Clean downloads and the Figma download open Pro on free.
+- **Pro page:** what Pro gives, ₦15,000 paid once for a year, and "Pay", with every state from docs/04: "Taking you to pay…", "Confirming your payment…", "Payment didn't go through. You weren't charged.", "The payment page didn't open", "We couldn't confirm your payment yet" with "Check again", and "You're on Pro." with its end date.
+- **Paying:** server functions in api/: api/pay/start opens Paystack's checkout, api/pay/verify checks the payment when the designer comes back, and api/paystack/webhook takes Paystack's webhook. They share api/_lib/pro.ts. Every payment is a row in the `payments` table, which only the server can read or write.
+- **Cheat tests:** tests/payments.test.ts (`npm test`) tries someone else's payment, less than the full price, a webhook with no or a wrong signature, and the same payment twice, against the real api/ code with a pretend Supabase and Paystack. tests/count-once.sql checks the real database counts a payment once.
 
 ## Rules for how it is built
 
@@ -54,15 +58,23 @@
 - **Logo assets** show full colour, black, white and icon versions, and one-colour logos everywhere keep the white details inside them cut out.
 - **Downloads:** a PDF, or a .zip with a PNG of every page. On free, every page carries a small "Made with Brand Book".
 - **Choose template** opens after New client and shows every template that is ready.
-
+- **The plan is read, never written, by the browser:** each person can read their own row in `plans`; only the server, with the secret key, sets "Pro until".
+- **Free keeps one client, in the database too:** the rule that adds a client needs Pro or no other client, and a client the designer already has always saves, whatever their plan.
+- **Server code lives only in api/,** with shared code in api/_lib (not a route) and its own type check (tsconfig.api.json). Nothing in src/ may read a secret key.
+- **Coming back from Paystack** lands on Pro where the designer was (the brand book or Clients), and "Back" returns them there.
+- **Cancelling on Paystack's page** comes back as "Payment didn't go through. You weren't charged.", never as "not confirmed".
+- **A payment that can't be confirmed yet** shows "Check again", never "Pay", so nobody pays twice.
+- **Tests go in tests/, never in api/.** `npm test` must pass before stage work goes into `main`.
+- **Every database change** is made with the Supabase connector and saved as a file in supabase/migrations.
+- **Test payments** use the test account on staging, Paystack's Card option and its test cards. Paystack's test bank step can stall: that is Paystack's page, not this app.
 ## Environments
 
 The app lives in three places:
 - **Development:** this computer, at localhost:5173. Changes show here first.
-- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. Stage 3 is built on the `stage-3` branch, at **staging.brandbookdemo.site** (also brand-book-git-stage-3-samirinyemi.vercel.app). Vercel asks you to sign in to see it.
-- **Production:** the live link, **brandbookdemo.site** (also brand-book-nine.vercel.app), built from `main`.
+- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. **staging.brandbookdemo.site** shows the `stage-3` branch (also brand-book-git-stage-3-samirinyemi.vercel.app) until it moves to the stage 4 branch. Vercel asks you to sign in to see it.
+- **Production:** the live link, **www.brandbookdemo.site** (brandbookdemo.site redirects there; also brand-book-nine.vercel.app), built from `main`.
 
-Both addresses are on the Vercel project, and the domain's DNS is run by Vercel (bought at Name.com, nameservers ns1 and ns2.vercel-dns.com). When stage 3 is done, staging.brandbookdemo.site moves to the next stage's branch in Vercel's Domains settings.
+Both addresses are on the Vercel project, and the domain's DNS is run by Vercel (bought at Name.com, nameservers ns1 and ns2.vercel-dns.com). Stage 3 is done, so staging.brandbookdemo.site moves to the stage 4 branch in Vercel's Domains settings when that branch is made.
 
 Each place says where you are: a small "Development" label in the bottom-left corner on this computer, "Staging" on a preview link, and nothing in production. It reads VITE_VERCEL_ENV, which Vercel sets on every build (src/lib/environment.ts).
 
@@ -72,6 +84,8 @@ Rules:
 - Secret keys go only in Vercel's settings, never in the code or in GitHub.
 - .env.example lists the name of every key and where it goes, with no values, and stays in git. A new key gets its name there before it is used.
 - Never set VITE_VERCEL_ENV by hand: Vercel sets it, and a build without it shows no label.
+- **The secret keys:** PAYSTACK_SECRET_KEY and SUPABASE_SECRET_KEY, in Vercel for Preview and Production. They are never in .env.local, the code or GitHub.
+- **After adding or changing a key in Vercel, redeploy** the deployment that needs it: the newest one of that branch (stage-3 for staging, main for production). A build only has the keys that were there when it was made.
 
 ## Payments
 
@@ -82,10 +96,13 @@ Rules:
 - **The same payment never counts twice.** A payment that has already counted changes nothing.
 - **A webhook does the same:** the same checks, and the same payment never counts twice.
 - **Webhook signature:** the webhook checks the Paystack-Signature header if PAYSTACK_WEBHOOK_SECRET is set, else the x-paystack-signature header.
+- **No webhook signing secret is made:** PAYSTACK_WEBHOOK_SECRET stays unset, so the webhook checks x-paystack-signature with PAYSTACK_SECRET_KEY.
+- **Webhook address:** https://www.brandbookdemo.site/api/paystack/webhook, as Paystack's Test Webhook URL. Use the www address: the address without www redirects, and Paystack may not follow it.
+- **Where the designer comes back:** Paystack returns to /?pay=<reference>, with &cancelled=1 when they cancel. A cancelled payment that Paystack hasn't marked paid counts as declined; a payment Paystack says was paid always counts, after the same checks.
 
 ## Before you say it is done
 
-1. Run the type check and the build. Both must pass.
+1. Run the type check, the build and `npm test`. All three must pass.
 2. Open the page in the browser at laptop size and run that stage's "Done when" checks from docs/05-build-plan.md.
 3. Open it at small laptop (1280 × 800), landscape tablet (1024 × 768), portrait tablet (768 × 1024) and phone (375 × 812): every screen opens, nothing is cut off, and on all but the phone the page stays in view.
 4. If you touched a download, open the file and check that the fonts and colours match the screen.
