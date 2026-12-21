@@ -59,13 +59,17 @@
 
 The app lives in three places:
 - **Development:** this computer, at localhost:5173. Changes show here first.
-- **Staging:** a preview link Vercel builds for every branch pushed to GitHub.
+- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. Stage 3 is built on the `stage-3` branch, and its staging link is brand-book-git-stage-3-samirinyemi.vercel.app (Vercel asks you to sign in).
 - **Production:** the live link, brand-book-nine.vercel.app, built from `main`.
+
+Each place says where you are: a small "Development" label in the bottom-left corner on this computer, "Staging" on a preview link, and nothing in production. It reads VITE_VERCEL_ENV, which Vercel sets on every build (src/lib/environment.ts).
 
 Rules:
 - New work is checked on its branch's preview link before it goes into `main`.
 - Test accounts never touch real people's data: test on their own logins and test clients, never on a real designer's account or clients.
 - Secret keys go only in Vercel's settings, never in the code or in GitHub.
+- .env.example lists the name of every key and where it goes, with no values, and stays in git. A new key gets its name there before it is used.
+- Never set VITE_VERCEL_ENV by hand: Vercel sets it, and a build without it shows no label.
 
 ## Before you say it is done
 

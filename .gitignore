@@ -3,6 +3,8 @@ dist
 .DS_Store
 .vercel
 .env*
+# The list of key names, with no values, is kept in git.
+!.env.example
 
 # Screenshots of other designers' work, kept local only
 Image references./
