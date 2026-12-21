@@ -1,0 +1,53 @@
+/* Home, for visitors. The app's own look (docs/06): a grey room, white cards,
+   one near-black for action. Only the brand book pages carry colour. */
+.ld { min-height: 100vh; background: var(--canvas); color: var(--ink); overflow-x: clip; }
+.ld main { display: flex; flex-direction: column; }
+
+.ld-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-4) var(--space-8);
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+.ld-mark {
+  font-family: var(--font-heading); font-weight: 600; font-size: 18px; letter-spacing: -0.02em;
+  color: var(--ink); text-decoration: none;
+}
+.ld-bar-actions { display: flex; gap: var(--space-2); align-items: center; }
+.ld a.btn { text-decoration: none; }
+.ld a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* The promise. The line is bigger than Display on purpose: it is the whole page's argument. */
+.ld-display {
+  font-family: var(--font-heading); font-weight: 500; letter-spacing: -0.035em;
+  font-size: clamp(40px, 6.2vw, 84px); line-height: 0.98; margin: 0; text-wrap: balance;
+}
+.ld-lede { font-size: 18px; line-height: 28px; color: var(--ink-muted); margin: 0; max-width: 34em; }
+
+.ld-hero {
+  display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); gap: var(--space-12);
+  align-items: center;
+  padding: var(--space-12) var(--space-8) var(--space-16);
+  max-width: 1360px; margin: 0 auto; width: 100%;
+}
+.ld-hero-text { display: flex; flex-direction: column; gap: var(--space-6); }
+.ld-hero-ask { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+
+/* A real cover in front, a real colour page tucked behind it. */
+.ld-hero-pages { position: relative; padding: 0 0 12% 10%; }
+.ld-hero-back, .ld-hero-front { border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.ld-hero-back { position: absolute; top: 14%; left: 0; width: 82%; transform: rotate(-3deg); opacity: 0.96; }
+.ld-hero-front { position: relative; width: 90%; margin-left: auto; box-shadow: 0 0 0 1px var(--line), 0 24px 48px rgba(24, 24, 27, 0.12); }
+
+@media (max-width: 1023px) {
+  .ld-hero { grid-template-columns: 1fr; gap: var(--space-8); }
+  .ld-hero-pages { max-width: 680px; }
+}
+@media (max-width: 767px) {
+  .ld-bar { padding: var(--space-3) var(--space-4); }
+  .ld-hero { padding: var(--space-6) var(--space-4) var(--space-12); }
+  .ld-lede { font-size: 16px; line-height: 24px; }
+  .ld-hero-ask { flex-direction: column; align-items: stretch; }
+  .ld-hero-ask .btn { justify-content: center; }
+}

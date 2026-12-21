@@ -6,6 +6,7 @@ import { rememberReturn, startPayment, takeReturn, takeReturnReference, verifyPa
 import { FREE, loadPlan, type PlanInfo } from './lib/plan';
 import { supabase } from './lib/supabase';
 import { AuthScreen } from './screens/Auth';
+import { Landing, LOG_IN_HREF, START_HREF } from './screens/Landing';
 import { BrandBookScreen, type SaveState } from './screens/BrandBook';
 import { ChooseTemplateScreen } from './screens/ChooseTemplate';
 import { ClientsScreen, type ClientsState } from './screens/Clients';
@@ -66,9 +67,30 @@ function Account({ db }: { db: SupabaseClient }) {
     const { data } = db.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, [db]);
+  // A visitor sees Home; "Start free" (#/start) and "Log in" (#/log-in) open the sign-in screen.
+  const hash = useHash();
+  useEffect(() => {
+    if (session && (hash === START_HREF || hash === LOG_IN_HREF)) history.replaceState(null, '', location.pathname + location.search);
+  }, [session, hash]);
   if (session === undefined) return <div className="app-state" role="status">Opening Brand Book…</div>;
-  if (!session) return <AuthScreen db={db} />;
+  if (!session) {
+    if (hash === START_HREF || hash === LOG_IN_HREF) {
+      return <AuthScreen key={hash} db={db} start={hash === START_HREF ? 'sign-up' : 'log-in'} />;
+    }
+    return <Landing />;
+  }
   return <SignedIn key={session.user.id} db={db} user={session.user} />;
+}
+
+/** The address's #part, kept up to date as links and Back change it. */
+function useHash() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const update = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  return hash;
 }
 
 type Place =
