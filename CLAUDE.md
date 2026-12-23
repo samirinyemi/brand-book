@@ -66,7 +66,7 @@
 - **A payment that can't be confirmed yet** shows "Check again", never "Pay", so nobody pays twice.
 - **Tests go in tests/, never in api/.** `npm test` must pass before stage work goes into `main`.
 - **Every database change** is made with the Supabase connector and saved as a file in supabase/migrations.
-- **Test payments** use the test account on staging, Paystack's Card option and its test cards. Paystack's test bank step can stall: that is Paystack's page, not this app.
+- **Test payments** work on staging and the live site: Card, then "Success". Our own checks use the test account on staging. Paystack's test bank step ("Bank Authentication") can stall: that is Paystack's page, not this app.
 ## Environments
 
 The app lives in three places:
@@ -91,7 +91,8 @@ Rules:
 
 - **Pro:** ₦15,000 (1,500,000 kobo), paid once, for one year.
 - **Kobo:** Paystack counts in kobo, 100 kobo to a naira. Every amount sent to or read from Paystack is in kobo: the price in naira × 100.
-- **Test mode until launch day:** use Paystack in test mode, with its test keys, until launch day.
+- **Test key only, for good:** Brand Book is a class project and never takes real money. Staging and the live site both use Paystack's test secret key (it starts with `sk_test_`). Never use or suggest the live key, on launch day or after.
+- **Checking the mode:** Paystack's page shows a yellow "TEST" label and the options Success, Bank Authentication and Declined. If it asks for card details with no label, the wrong key is in Vercel.
 - **The server starts and checks every payment.** The browser never decides that a payment worked. The server starts the payment, then checks with Paystack that it was paid, in naira, for the full price, and by this person. Only then does it set "Pro until".
 - **The same payment never counts twice.** A payment that has already counted changes nothing.
 - **A webhook does the same:** the same checks, and the same payment never counts twice.
