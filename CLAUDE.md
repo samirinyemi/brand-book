@@ -16,7 +16,7 @@
 
 ## What the app has now
 
-- **On `stage-4`, not live yet:** a landing page draft for visitors who aren't signed in (src/screens/Landing.tsx, src/styles/landing.css), with real pages drawn by the templates for made-up clients (src/lib/samples.ts). "Start free" is #/start and "Log in" is #/log-in.
+- **On `stage-4`, not live yet:** the new landing page for visitors who aren't signed in (src/screens/Landing.tsx, src/styles/landing.css). It reads like a brand book: the promise beside a contents list, an open book the visitor can turn, five chapters, how it works and the price. Every page is drawn by the templates for a made-up client (src/lib/samples.ts). "Start free" is #/start and "Log in" is #/log-in.
 - **Sign-in and data are in Supabase:** sign up and log in with an email and a password, with no email to confirm. Each designer's clients are saved to their account, and each person sees only their own (row level security). The client from stage 1, kept in a browser, moves into the first account that signs in there.
 - **Clients:** every saved client with its logo and name, "New client", and a Free or Pro badge that opens Pro.
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.

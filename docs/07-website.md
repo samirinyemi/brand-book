@@ -4,7 +4,9 @@ This is the look of the landing page, the page a visitor sees before signing in.
 
 **The look in one line:** a white page, big dark words, thin lines, and lime only where we want a click.
 
-**The idea in one line:** one logo goes in and a whole brand book comes out, and the visitor watches it happen.
+**The idea in one line:** the page reads like a brand book. The logo goes in on the first page, and the visitor turns the pages it became.
+
+**The direction:** B, "The page reads like a book", picked on 23 December from three. A was the logo becoming the book, and C was the whole book on one sheet.
 
 We borrow the feel of the pictures, never a brand: no logos, words, pictures, exact colours or whole layouts are copied. The pictures are in "Image references./landing", which stays out of git.
 
@@ -32,14 +34,15 @@ Sizes are measured from the pictures and worked out for a 1440 px wide window, s
 | `--ink` | `#18181B` | Words, the thin dark lines, the small button in the bar | The same near-black as the app. 17.7:1 on white. |
 | `--ink-muted` | `#65656B` | Second lines, notes | 5.8:1 on white, 5.3:1 on the stage. |
 | `--line` | `#E2E2DF` | Thin lines inside a part | Attio, Jitter and Dropbox. |
-| `--accent` | `#D4F25C` | The big "Start free" button and the "Pro" label | Jitter's one bright button. Dark words on it are 14:1. |
+| `--accent` | `#D4F25C` | The big "Start free" button | Jitter's one bright button. Dark words on it are 14:1. |
 | `--accent-hover` | `#C6E64A` | That button under the pointer | |
 
 **Rules**
-- Lime appears three times on the whole page: "Start free" at the top, the "Pro" label, and "Start free" at the end. Never two on one screen.
+- Lime appears twice on the whole page: "Start free" at the top and "Start free" at the end. Never two on one screen.
+- The "Pro" label has a thin dark outline, not lime: it sits close to the last "Start free", and lime there would make two on one screen.
 - Lime is never used for words, lines or backgrounds: it is too pale to read on white (1.3:1).
 - All other colour on the page comes from the clients' brand books.
-- In the app, lime still means Pro and Pay (docs/06). On the website it also means "Start free".
+- In the app, lime still means Pro and Pay (docs/06). On the website it only means "Start free".
 
 ## 3. Fonts and sizes
 
@@ -55,10 +58,10 @@ The same fonts as the app, already bundled, so going from the website to the app
 | Code | Geist Mono 500 | 13 / 18 | same | same | same | Colour codes, page numbers, file names |
 
 **Rules**
-- The headline is on two lines on a laptop: "Your client's brand book," then "done in minutes." At 96 px the longer line is 1,057 px wide, so it fits a 1280 screen. On a phone it takes three lines.
+- The headline is on three lines at every size: "Your client's", "brand book,", "done in minutes." The contents list sits beside it on a laptop.
 - On phones narrower than 375 px, the headline shrinks with the screen, so no word is cut.
 - Prices are in Inter, because Geist has no ₦ sign.
-- No small capital labels above the headings. The big line says enough. Geist Mono is only for facts.
+- Each part has its name and page numbers in plain words on the left, like a book's margin. No small capital labels. Geist Mono is only for facts.
 - Words are on the left, as in Standards and Base. Never centred.
 
 ## 4. Space and lines
@@ -67,7 +70,6 @@ The same fonts as the app, already bundled, so going from the website to the app
 - **Between parts:** 144 on a laptop, 112 on a tablet, 80 on a phone. **Inside a part:** 24, 32 or 48. Big space between ideas and small space inside one is what makes the page calm.
 - **Dark thin line** (1 px, `--ink`): starts each new part, from edge to edge of the grid. It comes from Base.
 - **Pale thin line** (1 px, `--line`): between rows inside a part.
-- **Guide lines** (1 px, `--line`): only around the logo in the first screen, drawn from its real edges. Our own construction page does the same, so this is ours.
 - No cards, no shadows, no gradients. Lines and space do the work.
 
 ## 5. Corners and buttons
@@ -79,7 +81,8 @@ The same fonts as the app, already bundled, so going from the website to the app
 | Big "Start free" | Lime pill, dark words, 56 tall, Inter 500 at 17, arrow icon | Top and end |
 | Small "Start free" | Dark pill, white words, 40 tall | The bar, always in reach |
 | "Log in" | Plain dark words, 44 to tap | The bar, the end, the footer |
-| Client tabs, page list | Plain words on a thin line. The chosen one is dark with a 2 px dark line. The others are grey. | First screen, "Look inside" |
+| Contents list | Plain words on a thin line, 46 tall, with page numbers. The line turns dark under the pointer. | First screen |
+| "Back", "Turn the page" | Plain words, 44 to tap. "Back" is grey on the first page. | Under the open book |
 
 - Under the pointer: lime turns `--accent-hover`, dark turns `#2A2A2E`, plain words get a line under them.
 - Pressed: 0.98 in size for 100 ms. Keyboard: a 2 px dark ring, 2 px away.
@@ -87,32 +90,33 @@ The same fonts as the app, already bundled, so going from the website to the app
 
 ## 6. What moves, and why
 
-Four things move. Everything else stays still.
+Three things move. Everything else stays still.
 
 | What | How | Why |
 |---|---|---|
-| **1. The logo becomes a book.** Once, when the page opens. | Guide lines draw out from the logo's edges, then the inside pages slide out from behind the cover to their places. 1.2 seconds in all. The words and buttons are there from the start. | It shows what we do faster than words can. |
-| **2. Choosing another client.** | The logo, colour codes and pages change together in 300 ms. Nothing changes by itself. | The visitor sees the whole book follow the logo. |
-| **3. Choosing a page in "Look inside".** | The new page fades in over 200 ms, and the dark line slides to its name. | It shows which page is open. |
-| **4. Buttons.** | The small press and colour change above, 100 to 150 ms. | It tells the finger it worked. |
+| **1. The book opens.** Once, when the page opens. | The cover slides out from behind the logo page. 0.9 seconds. The words and buttons are there from the start. | It shows what we do faster than words can: the logo becomes a book. |
+| **2. Turning the page.** | The next two pages fade in over 200 ms. The book never turns by itself. | The visitor is reading a real brand book, at their own pace. |
+| **3. Buttons.** | The small press and colour change above, 100 to 150 ms. | It tells the finger it worked. |
 
 **Nothing else:** no parts fading in on scroll, no loops, no moving backgrounds, no numbers counting up. A calm page has to hold still. For people who ask their device for less motion, everything is in place at once and pages change without sliding.
 
 ## 7. The page
 
 1. **Bar.** "Brand Book" on the left, "Log in" and the small "Start free" on the right. White, with a pale line under it. It stays at the top.
-2. **The promise.** The headline on two lines. Under it, one sentence on the left, and the lime "Start free" with "Free for your first client. No card." Then three tabs, Kola Coffee, Lagoon Swim Co. and Marrow & Finch Bakery (our made-up clients, and the page says so). Under the tabs, the stage: on the left the client's logo with its guide lines and the colours we read from it; on the right their real cover, with four inside pages under it. Choosing a tab changes all of it.
-3. **Three steps.** Three rows with pale lines between them, no boxes: add the client, pick a template, download and send. Numbered, because the order matters.
-4. **Look inside.** The 11 page names in a list on the left, one large real page on the right. Choose a name and that page opens. On a phone, the names become a row above the page that slides sideways.
-5. **Three looks for one logo.** The same client's cover in Studio, Index and Marquee, side by side. This answers "it will look like a template".
-6. **Price.** ₦0 and ₦15,000, very large, in two columns with a thin line between them. "Pro" wears the lime label. "Paid once, for one year. It doesn't renew by itself."
-7. **The end.** "Your client said yes to the logo. Send the brand book today." and the lime "Start free". Then a thin line and a one-line footer.
+2. **The promise.** The headline, the lime "Start free" and "Free for your first client. No card." on the left. The contents on the right: five chapters with their page numbers, then "How it works" and "What it costs". Each one goes to its part of the page.
+3. **The open book.** Under them, on the stage: the logo as uploaded, and the cover it became. "Turn the page" goes through all 11 pages, two at a time.
+4. **Five chapters.** The logo (2–3), the rules (4–5), the colours (6–7), the type (8–9) and in use (10–11). Each has one big line, one sentence and its two real pages. Some sit side by side as a spread, and some have one page large and the other small, so the page has a rhythm.
+5. **How it works.** Three numbered steps, then the same client's cover in Studio, Index and Marquee. This answers "it will look like a template".
+6. **What it costs.** ₦0 and ₦15,000, large, in two rows with thin lines. "Paid once, for one year. It doesn't renew by itself."
+7. **Your turn.** "Your client said yes to the logo. Send the brand book today." and the lime "Start free". Then a thin line and a one-line footer.
+
+**One client all the way through:** Lagoon Swim Co., a client we made up, in the Index template, because Index prints big page numbers that match the chapters.
 
 **What stays from the draft:** the promise, "Start free", "Log in", the real pages drawn by the templates, the price from src/lib/plan.ts, and #/start and #/log-in.
 
-**Words to put right:** the draft says you can download "every logo file". Today only Pro downloads logo files, as SVG in the Figma download. On free, the logo versions can be seen, not downloaded. The new page must say that.
+**Free and Pro, said truthfully:** only Pro downloads logo files, as SVG in the Figma download. On free, the logo versions can be seen, not downloaded.
 
-**On a phone:** one column, in the same order. The stage shows the logo, then the cover, then the inside pages in a row that slides sideways. Nothing is hidden, and the page itself never slides sideways.
+**On a phone:** one column, in the same order. Two pages side by side become one above the other. Nothing is hidden, and the page never slides sideways.
 
 ## 8. How we know it is right
 

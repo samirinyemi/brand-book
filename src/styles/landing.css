@@ -1,172 +1,128 @@
-/* Home, for visitors. The app's own look (docs/06): a grey room, white cards,
-   one near-black for action. Only the brand book pages carry colour. */
-.ld { min-height: 100vh; background: var(--canvas); color: var(--ink); overflow-x: clip; }
-.ld main { display: flex; flex-direction: column; }
+/* Home, for visitors: docs/07-website.md. A white page, big dark words, thin
+   lines, and lime only on the big "Start free". The app's screens keep docs/06. */
+.ld {
+  --site-page: #FFFFFF;
+  --site-stage: #F5F5F3;
+  --accent-hover: #C6E64A;
+  --part: clamp(80px, 10vw, 144px);
+  min-height: 100vh; background: var(--site-page); color: var(--ink);
+  font-size: 16px; line-height: 24px; overflow-x: clip;
+}
+.ld-wrap { width: min(1216px, 100% - 64px); margin-inline: auto; }
+.ld h1, .ld h2, .ld h3, .ld p, .ld ul, .ld ol { margin: 0; padding: 0; }
+.ld p { text-wrap: pretty; }
+.ld ul, .ld ol { list-style: none; }
+.ld a:focus-visible, .ld button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-.ld-bar {
-  position: sticky; top: 0; z-index: 5;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: var(--space-4) var(--space-8);
-  background: color-mix(in srgb, var(--canvas) 88%, transparent);
-  backdrop-filter: blur(12px);
-}
-.ld-mark {
-  font-family: var(--font-heading); font-weight: 600; font-size: 18px; letter-spacing: -0.02em;
-  color: var(--ink); text-decoration: none;
-}
-.ld-bar-actions { display: flex; gap: var(--space-2); align-items: center; }
-.ld a.btn { text-decoration: none; }
-.ld a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Words */
+.ld-h1, .ld-h2, .ld-mark { font-family: var(--font-heading); font-weight: 600; }
+.ld-h1 { font-size: clamp(min(44px, 11.7vw), 7.6vw, 96px); line-height: 0.96; letter-spacing: -0.04em; }
+.ld-h2 { font-size: clamp(32px, 4.3vw, 48px); line-height: 1.05; letter-spacing: -0.03em; max-width: 780px; text-wrap: balance; }
+.ld-h2-big { font-size: clamp(36px, 5.6vw, 72px); line-height: 1; max-width: none; }
+.ld-h3 { font-family: var(--font-body); font-weight: 500; font-size: 20px; line-height: 28px; letter-spacing: -0.01em; }
+.ld-lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.5; color: var(--ink-muted); max-width: 600px; }
+.ld-code { font-family: var(--font-label); font-weight: 500; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.ld-note { font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+/* Geist has no naira sign, so prices are in Inter. */
+.ld .ld-price { font-family: var(--font-body); font-weight: 500; font-size: clamp(48px, 5.6vw, 72px); line-height: 1; letter-spacing: -0.03em; }
 
-/* The promise. The line is bigger than Display on purpose: it is the whole page's argument. */
-.ld-display {
-  font-family: var(--font-heading); font-weight: 500; letter-spacing: -0.035em;
-  font-size: clamp(40px, 6.2vw, 84px); line-height: 0.98; margin: 0; text-wrap: balance;
+/* Buttons: round, and the only round things on the page. */
+.ld-start, .ld-start-small {
+  display: inline-flex; align-items: center; gap: 10px; border-radius: var(--radius-pill);
+  font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: background-color 150ms ease, transform 100ms ease;
 }
-.ld-lede { font-size: 18px; line-height: 28px; color: var(--ink-muted); margin: 0; max-width: 34em; }
+.ld-start { height: 56px; padding: 0 28px; background: var(--accent); color: var(--ink); font-size: 17px; }
+.ld-start:hover { background: var(--accent-hover); }
+.ld-start-small { height: 40px; padding: 0 18px; background: var(--ink); color: var(--ink-on-dark); font-size: 15px; }
+.ld-start-small:hover { background: var(--ink-hover); }
+.ld-start:active, .ld-start-small:active { transform: scale(0.98); }
+.ld-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.ld-word {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none;
+  color: var(--ink); font-size: 16px; font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.ld-word:hover:not([aria-disabled='true']) { text-decoration: underline; text-underline-offset: 4px; }
+.ld-word[aria-disabled='true'] { color: var(--ink-muted); cursor: default; }
 
-.ld-hero {
-  display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); gap: var(--space-12);
-  align-items: center;
-  padding: var(--space-12) var(--space-8) var(--space-16);
-  max-width: 1360px; margin: 0 auto; width: 100%;
-}
-.ld-hero-text { display: flex; flex-direction: column; gap: var(--space-6); }
-.ld-hero-ask { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+/* Bar */
+.ld-bar { position: sticky; top: 0; z-index: 5; background: var(--site-page); border-bottom: 1px solid var(--line); }
+.ld-bar .ld-wrap { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ld-mark { font-size: 19px; letter-spacing: -0.02em; }
+.ld-bar-actions { display: flex; align-items: center; gap: 20px; }
 
-/* A real cover in front, a real colour page tucked behind it. */
-.ld-hero-pages { position: relative; padding: 0 0 12% 10%; }
-.ld-hero-back, .ld-hero-front { border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
-.ld-hero-back { position: absolute; top: 14%; left: 0; width: 82%; transform: rotate(-3deg); opacity: 0.96; }
-.ld-hero-front { position: relative; width: 90%; margin-left: auto; box-shadow: 0 0 0 1px var(--line), 0 24px 48px rgba(24, 24, 27, 0.12); }
+/* The first screen: the promise, the contents, and the open book. */
+.ld-hero { padding-top: clamp(32px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 24px; }
+.ld-hero-words { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.ld-contents p { padding-bottom: 14px; border-bottom: 1px solid var(--ink); color: var(--ink-muted); }
+.ld-contents a {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 46px;
+  border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 500; text-decoration: none;
+}
+.ld-contents a:hover { border-bottom-color: var(--ink); }
 
-@media (max-width: 1023px) {
-  .ld-hero { grid-template-columns: 1fr; gap: var(--space-8); }
-  .ld-hero-pages { max-width: 680px; }
-}
-@media (max-width: 767px) {
-  .ld-bar { padding: var(--space-3) var(--space-4); }
-  .ld-hero { padding: var(--space-6) var(--space-4) var(--space-12); }
-  .ld-lede { font-size: 16px; line-height: 24px; }
-  .ld-hero-ask { flex-direction: column; align-items: stretch; }
-  .ld-hero-ask .btn { justify-content: center; }
-}
+.ld-page { min-width: 0; background: var(--site-page); box-shadow: 0 0 0 1px var(--line); }
+.ld-book { grid-column: 1 / -1; margin-top: clamp(40px, 4.5vw, 64px); }
+.ld-stage { background: var(--site-stage); padding: clamp(12px, 2.3vw, 32px); }
+.ld-spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: clip; overflow-clip-margin: 1px; }
+.ld-logo-page { position: relative; z-index: 1; }
+.ld-logo-sheet { display: grid; place-items: center; }
+.ld-logo-file { position: absolute; left: 0; right: 0; bottom: clamp(16px, 2.6vw, 36px); text-align: center; }
+.ld-turn { display: flex; align-items: center; gap: 24px; min-height: 56px; border-bottom: 1px solid var(--line); }
+.ld-turn-label { margin-right: auto; color: var(--ink-muted); }
 
-/* 2. How it works: steps on one side, the three looks on the other. */
-.ld-h2 {
-  font-family: var(--font-heading); font-weight: 500; letter-spacing: -0.03em;
-  font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; margin: 0; text-wrap: balance;
-}
-.ld-how {
-  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-12); align-items: start;
-  max-width: 1360px; margin: 0 auto; width: 100%;
-  padding: var(--space-16) var(--space-8);
-}
-.ld-how-text { display: flex; flex-direction: column; gap: var(--space-6); position: sticky; top: 96px; }
-.ld-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.ld-steps li { display: grid; grid-template-columns: 48px 1fr; gap: var(--space-4); padding: var(--space-4) 0; border-top: 1px solid var(--line); }
-.ld-step-n { font-family: var(--font-label); font-size: 13px; line-height: 22px; color: var(--ink-muted); }
-.ld-step-text { display: flex; flex-direction: column; gap: var(--space-1); font-size: 15px; line-height: 22px; }
-.ld-looks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
-.ld-looks li { display: flex; flex-direction: column; gap: var(--space-3); background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4); }
-.ld-looks li:nth-child(2) { margin-top: var(--space-12); }
-.ld-looks li:nth-child(3) { margin-top: var(--space-6); }
-.ld-page { border-radius: var(--radius-sm); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
-.ld-look-name { display: flex; flex-direction: column; gap: var(--space-1); }
+/* What moves: the cover comes out from behind the logo, once; a turned page fades in. */
+.is-opening > .ld-page + .ld-page { animation: ld-open 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms backwards; }
+.is-turned { animation: ld-turned 200ms ease-out; }
+@keyframes ld-open { from { transform: translateX(-100%); } }
+@keyframes ld-turned { from { opacity: 0; } }
 
-@media (max-width: 1023px) {
-  .ld-how { grid-template-columns: 1fr; }
-  .ld-how-text { position: static; }
-}
-@media (max-width: 767px) {
-  .ld-how { padding: var(--space-12) var(--space-4); gap: var(--space-8); }
-  .ld-looks { grid-template-columns: 1fr; }
-  .ld-looks li:nth-child(n) { margin-top: 0; }
-}
+/* A part: a thin dark line, its name on the left, its words on the right. */
+.ld-part { margin-top: var(--part); padding-top: 24px; border-top: 1px solid var(--ink); scroll-margin-top: 96px; }
+.ld-part-head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 20px 24px; }
+.ld-part-name { font-weight: 500; }
+.ld-part-name .ld-code { display: block; margin-top: 4px; }
+.ld-part-words .ld-lead { margin-top: 16px; }
+.ld-part-words .ld-ask { margin-top: 40px; }
 
-/* 3. Inside every book: the one dark band, so the pages' colour is the loudest thing. */
-.ld-pages { background: var(--ink); color: var(--ink-on-dark); }
-.ld-pages-inner { max-width: 1360px; margin: 0 auto; padding: var(--space-16) var(--space-8); display: flex; flex-direction: column; gap: var(--space-12); }
-.ld-pages-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4) var(--space-12); align-items: end; }
-.ld-pages-head .t-label { grid-column: 1 / -1; }
-.ld-pages-lede { margin: 0; font-size: 16px; line-height: 24px; }
-.ld-on-dark-muted { color: var(--ink-on-dark-muted); }
-.ld-pages-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) var(--space-4); }
-.ld-pages-grid li { display: flex; flex-direction: column; gap: var(--space-3); }
-.ld-page-dark { box-shadow: none; }
-.ld-pages-more { margin: 0; font-size: 15px; line-height: 22px; max-width: 46em; }
+.ld-pages { margin-top: 48px; display: grid; gap: 24px; }
+.ld-pages-spread { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; }
+.ld-pages-large-first { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; }
+.ld-pages-large-last { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
 
-@media (max-width: 1023px) {
-  .ld-pages-head { grid-template-columns: 1fr; }
-  .ld-pages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 767px) {
-  .ld-pages-inner { padding: var(--space-12) var(--space-4); gap: var(--space-8); }
-  .ld-pages-grid { gap: var(--space-6) var(--space-3); }
+.ld .ld-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin-top: 48px; }
+.ld-three p { color: var(--ink-muted); max-width: 340px; }
+.ld-steps li { border-top: 1px solid var(--line); padding-top: 20px; }
+.ld .ld-steps .ld-h3 { margin: 12px 0 6px; }
+.ld .ld-looks { margin-top: 64px; }
+.ld .ld-looks .ld-h3 { margin: 16px 0 2px; }
+
+.ld-plans { margin-top: 48px; }
+.ld-plan { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); gap: 16px 24px; padding: 32px 0; border-top: 1px solid var(--line); }
+.ld-pro { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--ink); font-size: 15px; letter-spacing: 0; }
+
+.ld-foot { margin-top: clamp(80px, 9vw, 128px); border-top: 1px solid var(--line); }
+.ld-foot .ld-wrap { min-height: 72px; padding-block: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; font-size: 15px; color: var(--ink-muted); }
+
+/* Portrait tablet: the contents go under the promise, in two columns. */
+@media (max-width: 899px) {
+  .ld-hero { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
+  .ld-contents ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .ld-book { margin-top: 0; }
+  .ld-part-head { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Anchored sections clear the sticky bar. */
-.ld section { scroll-margin-top: 72px; }
-
-/* 4. Free and Pro: the price set large, two plain cards, the accent only on "Pro". */
-.ld-plans {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-12); align-items: center;
-  max-width: 1360px; margin: 0 auto; width: 100%; padding: var(--space-16) var(--space-8);
-}
-.ld-plans-head { display: flex; flex-direction: column; gap: var(--space-6); }
-.ld-plan-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: stretch; }
-.ld-plan { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-8) var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
-.ld-plan-pro { box-shadow: inset 0 0 0 2px var(--ink); }
-.ld-chip {
-  align-self: flex-start; background: var(--accent); color: var(--ink); border-radius: var(--radius-pill);
-  font-family: var(--font-label); font-weight: 500; font-size: 11px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 4px 10px;
-}
-.ld-price {
-  font-family: var(--font-heading); font-weight: 500; font-size: 56px; line-height: 60px; letter-spacing: -0.03em;
-  margin: var(--space-2) 0 0; font-variant-numeric: tabular-nums;
-}
-.ld-price-note { margin: 0 0 var(--space-4); }
-.ld-plan-list { list-style: none; margin: 0; padding: var(--space-4) 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--space-3); }
-.ld-plan-list li { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-3); font-size: 15px; line-height: 22px; }
-.ld-plan-list svg { margin-top: 2px; }
-
-@media (max-width: 1023px) {
-  .ld-plans { grid-template-columns: 1fr; }
-}
-@media (max-width: 767px) {
-  .ld-plans { padding: var(--space-12) var(--space-4); gap: var(--space-8); }
-  .ld-plan-cards { grid-template-columns: 1fr; }
-  .ld-price { font-size: 40px; line-height: 44px; }
-}
-.ld-chip-free { background: var(--surface-sunken); color: var(--ink-muted); }
-
-/* 5. The closing ask: one white card, the promise restated, a real page beside it. */
-.ld-close { max-width: 1360px; margin: 0 auto; width: 100%; padding: 0 var(--space-8) var(--space-16); }
-.ld-close-card {
-  background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-12);
-  display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-12); align-items: center;
-}
-.ld-close-text { display: flex; flex-direction: column; gap: var(--space-6); }
-.ld-close-page { border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 0 0 1px var(--line); transform: rotate(2deg); }
-.ld-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.ld-link:hover { text-decoration-thickness: 2px; }
-
-.ld-foot {
-  max-width: 1360px; margin: 0 auto; width: 100%;
-  display: flex; align-items: center; gap: var(--space-6); flex-wrap: wrap;
-  padding: var(--space-8); border-top: 1px solid var(--line);
-}
-.ld-foot-links { display: flex; gap: var(--space-6); margin-left: auto; font-size: 15px; }
-
-@media (max-width: 1023px) {
-  .ld-close-card { grid-template-columns: 1fr; }
-  .ld-close-page { max-width: 560px; }
-}
-@media (max-width: 767px) {
-  .ld-close { padding: 0 var(--space-4) var(--space-12); }
-  .ld-close-card { padding: var(--space-6); gap: var(--space-8); }
-  .ld-close-page { transform: none; }
-  .ld-foot { padding: var(--space-6) var(--space-4) var(--space-16); flex-direction: column; align-items: flex-start; gap: var(--space-3); }
-  .ld-foot-links { margin-left: 0; }
+/* Phone: one column, same order. */
+@media (max-width: 639px) {
+  .ld-wrap { width: calc(100% - 32px); }
+  .ld-hero { row-gap: 40px; }
+  .ld-contents ul { grid-template-columns: minmax(0, 1fr); }
+  .ld-spread, .ld-pages, .ld .ld-three, .ld-plan { grid-template-columns: minmax(0, 1fr); }
+  .ld-pages, .ld .ld-three { margin-top: 32px; }
+  .ld-pages-spread { gap: 1px; }
+  .ld .ld-looks { margin-top: 48px; }
+  .ld-turn { gap: 20px; }
+  .ld-turn-label { font-size: 15px; line-height: 20px; }
+  .ld-foot .ld-wrap { padding-bottom: 48px; }
+  @keyframes ld-open { from { transform: translateY(-100%); } }
 }
