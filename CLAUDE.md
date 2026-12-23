@@ -67,7 +67,7 @@
 - **A payment that can't be confirmed yet** shows "Check again", never "Pay", so nobody pays twice.
 - **Tests go in tests/, never in api/.** `npm test` must pass before stage work goes into `main`.
 - **Don't touch the live app in stage 4:** nothing goes into `main`, and no setting the live app uses changes, until I say so.
-- **The landing page's look** comes from the pictures in "Image references./landing". Borrow the feel, never copy a brand. The app's own screens keep docs/06-design-system.md.
+- **The landing page's look** follows docs/07-website.md, made from the pictures in "Image references./landing": light, calm, big dark words, thin lines, one bright colour. Borrow the feel, never copy a brand. The app's own screens keep docs/06-design-system.md.
 - **Brand book pages on the landing page are real,** drawn by the templates, never pictures or made-up screenshots.
 - **Emails:** Supabase makes the links, Resend sends them, from an address at brandbookdemo.site.
 - **"Confirm email" goes on last:** staging and the live app share one Supabase project, so turning it on early stops new people signing up on the live app. The screens that handle it go live first, then the switch, on my yes.
@@ -125,3 +125,4 @@ Rules:
 - docs/04-flows-and-screens.md and docs/04-screen-map.svg: flows, screens, states and words
 - docs/05-build-plan.md: the four stages and their checks
 - docs/06-design-system.md: the app's own colours, fonts, sizes, spacing, corners, buttons and the brand book screen's layout
+- docs/07-website.md: the landing page's look, what moves and why, and the page's order
