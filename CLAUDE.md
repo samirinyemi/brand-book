@@ -16,8 +16,9 @@
 
 ## What the app has now
 
+- **On `stage-4`, not live yet:** real emails. "Forgot password?" sends a link that opens "Choose a new password"; after Sign up, "Check your email" has "Send it again"; an old or used link says so and offers a new one (src/screens/Email.tsx, src/lib/auth-links.ts).
 - **On `stage-4`, not live yet:** the new landing page for visitors who aren't signed in (src/screens/Landing.tsx, src/website/, src/styles/landing.css). Pick one of three made-up clients' logos (src/lib/samples.ts) and the book, the background, the buttons and the lines change to that client. Scrolling turns the pages of a real 11-page brand book, and visitors can try colours, fonts, templates and extra pages. Its code, with GSAP and Lenis for the motion, loads only for visitors who aren't signed in. "Start free" is #/start and "Log in" is #/log-in (src/lib/links.ts).
-- **Sign-in and data are in Supabase:** sign up and log in with an email and a password, with no email to confirm. Each designer's clients are saved to their account, and each person sees only their own (row level security). The client from stage 1, kept in a browser, moves into the first account that signs in there.
+- **Sign-in and data are in Supabase:** sign up and log in with an email and a password. Each designer's clients are saved to their account, and each person sees only their own (row level security). The client from stage 1, kept in a browser, moves into the first account that signs in there.
 - **Clients:** every saved client with its logo and name, "New client", and a Free or Pro badge that opens Pro.
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
 - **Choose template:** opens after New client and shows every ready template with the client's own logo, name and colours. "Back" keeps the name and logo.
@@ -71,7 +72,9 @@
 - **Brand book pages on the landing page are real,** drawn by the templates, never pictures or made-up screenshots.
 - **Emails:** Supabase makes the links, Resend sends them, from an address at brandbookdemo.site.
 - **"Confirm email" goes on last:** staging and the live app share one Supabase project, so turning it on early stops new people signing up on the live app. The screens that handle it go live first, then the switch, on my yes.
-- **"Forgot password?" never says whether an email has an account.**
+- **No screen ever says whether an email has an account,** not Sign up, "Forgot password?" or "Check your email". When Supabase answers differently for an email that has one, show the same words.
+- **Each link in an email goes back to the site it came from.** That site's address must be on Supabase's list (Authentication, URL Configuration, Redirect URLs). List exact addresses, never a wildcard that another site's name could match.
+- **"Choose a new password" comes first** after a password link, even after a refresh, until a password is saved.
 - **Every database change** is made with the Supabase connector and saved as a file in supabase/migrations.
 - **Test payments** work on staging and the live site: Card, then "Success". Our own checks use the test account on staging. Paystack's test bank step ("Bank Authentication") can stall: that is Paystack's page, not this app.
 ## Environments

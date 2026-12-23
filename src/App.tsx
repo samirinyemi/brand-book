@@ -2,7 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 import { loadClient, storeClient, type Client } from './lib/client';
 import { cloudStore, type CloudStore } from './lib/cloud';
-import { LOG_IN_HREF, START_HREF } from './lib/links';
+import { recoveringId, setRecovering, setWaitingEmail } from './lib/auth-links';
+import { FORGOT_HREF, LOG_IN_HREF, OLD_LINK_HREF, START_HREF } from './lib/links';
 import { rememberReturn, startPayment, takeReturn, takeReturnReference, verifyPayment } from './lib/payments';
 import { FREE, loadPlan, type PlanInfo } from './lib/plan';
 import { supabase } from './lib/supabase';
@@ -10,6 +11,7 @@ import { AuthScreen } from './screens/Auth';
 import { BrandBookScreen, type SaveState } from './screens/BrandBook';
 import { ChooseTemplateScreen } from './screens/ChooseTemplate';
 import { ClientsScreen, type ClientsState } from './screens/Clients';
+import { ForgotPasswordScreen, NewPasswordScreen, OldLinkScreen } from './screens/Email';
 import { NewClientScreen } from './screens/NewClient';
 import { ProScreen, type PayStatus, type ProReason } from './screens/Pro';
 
@@ -65,23 +67,57 @@ function LocalStudio() {
 
 function Account({ db }: { db: SupabaseClient }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
+  // Set when someone came through a "Choose a new password" link, until they save one.
+  const [recovering, setRecoveringNow] = useState(recoveringId);
   useEffect(() => {
     db.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = db.auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    const { data } = db.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_OUT') setRecovering(null);
+      setRecoveringNow(recoveringId());
+      setSession(s);
+    });
+    // The link may have opened in another tab: this one follows.
+    const follow = () => setRecoveringNow(recoveringId());
+    window.addEventListener('storage', follow);
+    return () => { data.subscription.unsubscribe(); window.removeEventListener('storage', follow); };
   }, [db]);
   // A visitor sees Home; "Start free" (#/start) and "Log in" (#/log-in) open the sign-in screen.
   const [hash, clearHash] = useHash();
   // Once signed in, #/start or #/log-in leaves the address, so logging out later opens Home.
   useEffect(() => {
-    if (session && (hash === START_HREF || hash === LOG_IN_HREF)) clearHash();
+    if (session) setWaitingEmail(null);
+    if (session && [START_HREF, LOG_IN_HREF, FORGOT_HREF].includes(hash)) clearHash();
   }, [session, hash, clearHash]);
   if (session === undefined) return <div className="app-state" role="status">Opening Brand Book…</div>;
+  if (hash.startsWith(OLD_LINK_HREF)) {
+    return <OldLinkScreen db={db} kind={hash.endsWith('confirm') ? 'confirm' : 'reset'} onContinue={session ? clearHash : undefined} />;
+  }
   if (!session) {
+    // A good link that Supabase couldn't check, for example with no connection: it still works on another try.
+    if (hash.startsWith('#access_token=')) {
+      return (
+        <div className="app-state" role="alert">
+          <div className="app-state-in">
+            Brand Book can’t be reached. Check your connection and try again.
+            <button type="button" className="btn btn-secondary" onClick={() => window.location.reload()}>Try again</button>
+          </div>
+        </div>
+      );
+    }
+    if (hash === FORGOT_HREF) return <ForgotPasswordScreen db={db} />;
     if (hash === START_HREF || hash === LOG_IN_HREF) {
       return <AuthScreen key={hash} db={db} start={hash === START_HREF ? 'sign-up' : 'log-in'} />;
     }
     return <Suspense fallback={<div className="app-state" role="status">Opening Brand Book…</div>}><Landing /></Suspense>;
+  }
+  if (recovering === session.user.id) {
+    return (
+      <NewPasswordScreen db={db} user={session.user} onSaved={() => {
+        localStorage.removeItem(openKey(session.user.id)); // Clients opens next, not the last book.
+        setRecovering(null);
+        setRecoveringNow(null);
+      }} />
+    );
   }
   return <SignedIn key={session.user.id} db={db} user={session.user} />;
 }
@@ -101,6 +137,9 @@ function useHash(): [string, () => void] {
   return [hash, clear];
 }
 
+/** Where the browser keeps which book a designer had open. */
+const openKey = (userId: string) => `brandbook.open.${userId}`;
+
 type Place =
   | { name: 'clients' }
   | { name: 'new'; draft?: Client }
@@ -113,7 +152,7 @@ function SignedIn({ db, user }: { db: SupabaseClient; user: User }) {
   const store = useMemo(() => cloudStore(db, user.id), [db, user.id]);
 
   // A reload opens the book the designer was in.
-  const OPEN = `brandbook.open.${user.id}`;
+  const OPEN = openKey(user.id);
   // Back from Paystack: the address holds the payment's reference.
   const [returning] = useState(() => takeReturnReference());
   const [view, setView] = useState<View>(() => {

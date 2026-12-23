@@ -23,7 +23,7 @@ This plans only the Now list in docs/03-mvp.md. ⚠ marks where someone could st
 3. They pick one, and it is added after the current page in the client's colours and fonts. ⚠ No layout fits.
 
 **Coming back to a saved client**
-1. They open the link and log in. ⚠ They forgot their password, and there is no reset yet.
+1. They open the link and log in. If they forgot their password, "Forgot password?" emails them a link to choose a new one.
 2. **Clients** lists their saved clients.
 3. They open one, and **Brand book** is as they left it.
 
@@ -39,6 +39,10 @@ This plans only the Now list in docs/03-mvp.md. ⚠ marks where someone could st
 |---|---|---|
 | Home | What it does, a sample page, "Start free," "Log in" | Start free |
 | Sign up / Log in | Email, password, "Forgot password?" | Get in |
+| Check your email | The address, "Send it again", "Use a different email" | Open the link in the email |
+| Forgot password | Email | Ask for a link |
+| Choose a new password | New password | Save it |
+| Old link | What happened, email | Get a new link |
 | Clients | Saved clients, "New client," Free or Pro | Open a client |
 | New client | Business name, logo upload | Create the client |
 | Choose template | Three templates with their logo | Pick one |
@@ -56,8 +60,15 @@ This plans only the Now list in docs/03-mvp.md. ⚠ marks where someone could st
 **Sign up / Log in**
 - Loading: Given they submit, When we check, Then "Signing you in…"
 - Error: Given a wrong password, When they submit, Then "That email and password don't match."
-- Error: Given a forgotten password, When they click "Forgot password?", Then "Email help@brandbook to get back in."
+- Error: Given an email they can't sign up with, When they submit, Then "We couldn't make an account with that. If you've used Brand Book before, log in or choose a new password."
+- Done: Given a new person and "Confirm email" on, When they sign up, Then "Check your email", with "Send it again" after a minute.
 - Done: Given valid details, When they submit, Then **Clients** opens.
+
+**Forgot password**
+- Done: Given any email, When they ask for a link, Then "If that email has an account, a link to choose a new password is on its way." The words are the same whether or not it has one.
+- Done: Given a good link, When they open it, Then **Choose a new password** opens first, and still does after a refresh, until they save one.
+- Done: Given a new password, When they save it, Then **Clients** opens, and anywhere else they were signed in is logged out.
+- Error: Given an old or used link, When they open it, Then "This link is old or already used", with a way to get a new one.
 
 **Clients**
 - Empty: Given no clients, When it opens, Then "No clients yet. Make your first brand book."
