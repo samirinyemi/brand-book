@@ -40,6 +40,8 @@ export function AuthScreen({ db, start = 'sign-up' }: { db: SupabaseClient; star
     const checkEmail = () => { setWaitingEmail(creds.email); setWaiting(creds.email); setPassword(''); setBusy(false); };
     if (mode === 'sign-up') {
       const { data, error: e } = await db.auth.signUp({ ...creds, options: { emailRedirectTo: linkTarget('confirm') } });
+      // Signed up again within a minute: Supabase won't send a second email yet, but the first is on its way.
+      if (e?.code === 'over_email_send_rate_limit' && e.message.includes('security purposes')) { checkEmail(); return; }
       if (e) { setError(message(mode, e.message)); setBusy(false); return; }
       // With "Confirm email" on, no session comes back until the link in the email is opened.
       // Supabase answers the same way for an email that already has an account, and so do we.

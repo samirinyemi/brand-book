@@ -61,7 +61,7 @@ This plans only the Now list in docs/03-mvp.md. ⚠ marks where someone could st
 - Loading: Given they submit, When we check, Then "Signing you in…"
 - Error: Given a wrong password, When they submit, Then "That email and password don't match."
 - Error: Given an email they can't sign up with, When they submit, Then "We couldn't make an account with that. If you've used Brand Book before, log in or choose a new password."
-- Done: Given a new person and "Confirm email" on, When they sign up, Then "Check your email", with "Send it again" after a minute.
+- Done: Given a new person and "Confirm email" on, When they sign up, Then "Check your email", with "Send it again" after a minute. Signing up again within that minute shows the same screen.
 - Done: Given valid details, When they submit, Then **Clients** opens.
 
 **Forgot password**
