@@ -81,7 +81,7 @@
 
 The app lives in three places:
 - **Development:** this computer, at localhost:5173. Changes show here first.
-- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. **staging.brandbookdemo.site** still shows the `stage-3` branch until it is moved to `stage-4` in Vercel's Domains settings. Stage 4's own preview link is brand-book-git-stage-4-samirinyemi.vercel.app. Vercel asks you to sign in to see it.
+- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. **staging.brandbookdemo.site** shows the newest `stage-4` build. Stage 4's own preview link, brand-book-git-stage-4-samirinyemi.vercel.app, shows the same, but Vercel asks you to sign in to see it.
 - **Production:** the live link, **www.brandbookdemo.site** (brandbookdemo.site redirects there; also brand-book-nine.vercel.app), built from `main`.
 
 Both addresses are on the Vercel project, and the domain's DNS is run by Vercel (bought at Name.com, nameservers ns1 and ns2.vercel-dns.com).
