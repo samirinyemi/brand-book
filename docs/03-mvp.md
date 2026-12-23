@@ -16,6 +16,7 @@ A designer signs up, creates a client, picks one of three templates, uploads the
 - **The logo assets.** Every logo version in one place, which ends the hand exporting.
 - **Downloads as PDF and PNG, with a small watermark on free.** The download is the finish line. The watermark is what makes Pro worth paying for.
 - **Sign-up and saved clients.** Designers come back for revisions and new clients, and this is what return visits (number 2) rely on.
+- **Real emails (stage 4).** A link for a forgotten password, and a link that checks a new person's email.
 - **Pro, paid in naira.** It tests the second guess in the problem doc, whether freelancers will pay, from day one. Pro gives:
   - clean downloads with no watermark
   - the Figma download: SVG files that open in Figma
@@ -37,7 +38,6 @@ A designer signs up, creates a client, picks one of three templates, uploads the
 ## Next (straight after launch)
 
 - **Pitch deck and social posts.** These are more pages in the same templates, so they come straight after launch.
-- **Password reset.** Until then, a "Forgot password?" line tells people who to email.
 - **Words drafted by AI.** Nice, but fixed wording with the business name passes the test (see below).
 - **Clicking on a page to edit any words.** The pages work with the template's wording for now.
 - **Layout for phones.** Designers with logo files are at a desk.

@@ -17,7 +17,7 @@ Create a client, upload their logo, pick a template, and download a brand book a
 
 ## 4. The appetite
 
-Four classes, Wednesday 16 to Wednesday 23 December. The time is fixed. We build the Now list in docs/03-mvp.md: saved clients, three templates, Add a page, logo assets, watermarked downloads and Pro in naira. Deck, social posts and password reset come after launch.
+Four classes, Wednesday 16 to Wednesday 23 December. The time is fixed. We build the Now list in docs/03-mvp.md: saved clients, three templates, Add a page, logo assets, watermarked downloads and Pro in naira. Deck and social posts come after launch.
 
 ## 5. The main job
 
@@ -71,7 +71,6 @@ As a freelance designer, I want to pay in naira for clean files, Figma files and
 ## 7. What is out
 
 - **Pitch deck and social posts.** Next: more pages in the same templates.
-- **Password reset.** After launch; until then, people email us.
 - **Words drafted by AI.** Next: fixed wording looks less "AI-made."
 - **PNG or JPG logo uploads.** Turning pictures into clean shapes is its own project.
 - **More templates, and phone layouts.** Three great templates, at a desk, first.

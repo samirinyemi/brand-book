@@ -1,6 +1,6 @@
 # Brand Book: Build Plan
 
-Four stages, one per class, for the Now list in docs/03-mvp.md. Each ends live on Vercel; each check runs in the browser on your laptop.
+Four stages for the Now list in docs/03-mvp.md. Each ends live on Vercel; each check runs in the browser on your laptop.
 
 **Riskiest first:** the brand book pages. If they look "AI-made," nothing else matters, so stage 1 starts with template 1's pages and the PDF.
 
@@ -43,17 +43,43 @@ Four stages, one per class, for the Now list in docs/03-mvp.md. Each ends live o
 - Given I set my plan to Pro in the browser without paying, When I reload, Then I am still on free.
 - Given Pro, When I download, Then there is no watermark, and the Figma SVG files open in Figma.
 
-## Stage 4: Wednesday 23 December
+## Stage 4: from Wednesday 23 December
 
-**What we build:** the landing page, counting uploads, downloads and return visits, the "Forgot password?" line, a phone check, and launch. Then the stranger test and the five-freelancer test.
+The last part of the plan. All of it is built on the `stage-4` branch, which starts from the landing page draft (`agent/landing`). The live app does not change until I say so.
 
-**Not in it yet:** anything in Next.
+**What we build:** only two things, one at a time. We stop after each so I can check it on the preview link.
+
+### 1. A new look for the landing page
+
+The look comes from pictures of websites I like, put in "Image references./landing" (kept out of git).
+
+1. Write a short look for the landing page from the pictures: colours, fonts, type sizes, spacing and layout, with one reason for each. Borrow the feel, never copy a brand. Stop for my yes.
+2. Build it. Keep what is true now: the promise, "Start free", "Log in", real pages drawn by the templates, and Pro at ₦15,000, paid once, for one year.
+
+The app's own screens keep their look (docs/06-design-system.md).
 
 **Done when:**
 - Given a visitor, When the landing page opens, Then they see "Your client's brand book, done in minutes" and "Start free."
-- Given my phone, When I open the live link, Then every screen opens and nothing is cut off.
-- Given a stranger with a real logo, When they open the live link, Then they download a brand book in under 15 minutes without help.
-- Given five freelancers who are not friends or classmates, When each makes a kit from a real client logo, Then at least three would send it with only small edits.
+- Given my pictures, When I put the landing page beside them, Then I can see what it borrowed, and it copies none of them.
+- Given a laptop, a tablet or my phone, When I open the page, Then nothing is cut off and every button goes where it says.
+
+### 2. Real emails
+
+Supabase makes the links and Resend sends the emails, from an address at brandbookdemo.site.
+
+1. **A forgotten password:** "Forgot password?" asks for an email and sends a link. The link opens "Choose a new password", and then Clients.
+2. **Checking a new person's email:** after Sign up, "Check your email" shows the address, with "Send it again". The link in the email opens Clients.
+
+**Going live, in this order:** staging and the live app share one Supabase project, so its "Confirm email" switch changes both at once. If it goes on before the live app has the new screens, nobody new can sign up there. So the new screens work with the switch on or off. First they go live, then the switch goes on, then I sign up on the live link with a new email to check it.
+
+**Done when:**
+- Given a forgotten password, When I ask for a link, Then the email arrives, and I can choose a new password and log in with it.
+- Given an email with no account, When someone asks for a link, Then they see the same message, so nobody can find out who has an account.
+- Given a new person, When they sign up, Then they get into Clients only after they click the link in their email.
+- Given a link that is old or already used, When I open it, Then I am told so and can send a new one.
+- Given an account made before this, When its owner logs in, Then it opens as it always did.
+
+**Not in stage 4:** counting uploads, downloads and return visits, the stranger test and the five-freelancer test. They wait until I ask. Nothing in Next either.
 
 ## Templates 2 and 3
 

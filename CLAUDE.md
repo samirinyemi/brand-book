@@ -6,16 +6,17 @@
 
 **What is in (Now):** create a client; three templates; upload a logo and type the business name; change the colours, typography and font pairing; the brand book with Add a page; the logo assets; PDF and PNG downloads with a small "Made with Brand Book" on free; sign-up and saved clients; Pro, paid in naira, with clean downloads, the Figma download (SVG files that open in Figma) and more than one client. Free gets one client.
 
-**What is out:** the pitch deck and social posts (Next), password reset (after launch), AI-drafted words, PNG or JPG logos, more templates. Don't build these unless asked.
+**What is out:** the pitch deck and social posts (Next), AI-drafted words, PNG or JPG logos, more templates. Don't build these unless asked.
 
 **When it works:** a stranger opens the live link with a real logo and, without help, downloads a brand book they would send a client, in under 15 minutes.
 
-**Stage we are on:** stages 1, 2 and 3 are done and live (16, 18 and 21 December). Stage 4 (Wednesday 23 December) is next: the landing page, counting uploads, downloads and return visits, the "Forgot password?" line, a phone check, and launch, then the stranger test and the five-freelancer test. The stages are in docs/05-build-plan.md.
+**Stage we are on:** stage 4, the last part of the plan. Stages 1, 2 and 3 are done and live (16, 18 and 21 December). Stage 4 is only two things, one at a time, on the `stage-4` branch: (1) a new look for the landing page, from pictures of websites I like; (2) real emails, for a forgotten password and to check a new person's email. Stop after each so I can check it. Counting visits, the stranger test and the five-freelancer test wait until I ask. The plan is in docs/05-build-plan.md.
 
 **Where it lives:** the code is at github.com/samirinyemi/brand-book (public), and the app is live at www.brandbookdemo.site (also brand-book-nine.vercel.app). Every push to `main` deploys to Vercel on its own.
 
 ## What the app has now
 
+- **On `stage-4`, not live yet:** a landing page draft for visitors who aren't signed in (src/screens/Landing.tsx, src/styles/landing.css), with real pages drawn by the templates for made-up clients (src/lib/samples.ts). "Start free" is #/start and "Log in" is #/log-in.
 - **Sign-in and data are in Supabase:** sign up and log in with an email and a password, with no email to confirm. Each designer's clients are saved to their account, and each person sees only their own (row level security). The client from stage 1, kept in a browser, moves into the first account that signs in there.
 - **Clients:** every saved client with its logo and name, "New client", and a Free or Pro badge that opens Pro.
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
@@ -36,7 +37,7 @@
 
 - React, Vite and TypeScript, live on Vercel.
 - Laptop first: design for a laptop screen, and it must still open on a phone.
-- Supabase for data and sign-in: email and password, with "Confirm email" off. The app sends no email.
+- Supabase for data and sign-in: email and password, with "Confirm email" off, and no emails sent, until the second part of stage 4 is live.
 - Payments are started and checked on the server, never trusted from the browser.
 - Secret keys go only into Vercel's settings, never into the code.
 - **Templates:** each template is a design system (colour, font and spacing tokens) plus a list of pages, in one file. Every page and ready-made layout reads the tokens, never fixed values. A layout added to a template takes on its look, and a page added later takes its place and page number from the list.
@@ -65,27 +66,33 @@
 - **Cancelling on Paystack's page** comes back as "Payment didn't go through. You weren't charged.", never as "not confirmed".
 - **A payment that can't be confirmed yet** shows "Check again", never "Pay", so nobody pays twice.
 - **Tests go in tests/, never in api/.** `npm test` must pass before stage work goes into `main`.
+- **Don't touch the live app in stage 4:** nothing goes into `main`, and no setting the live app uses changes, until I say so.
+- **The landing page's look** comes from the pictures in "Image references./landing". Borrow the feel, never copy a brand. The app's own screens keep docs/06-design-system.md.
+- **Brand book pages on the landing page are real,** drawn by the templates, never pictures or made-up screenshots.
+- **Emails:** Supabase makes the links, Resend sends them, from an address at brandbookdemo.site.
+- **"Confirm email" goes on last:** staging and the live app share one Supabase project, so turning it on early stops new people signing up on the live app. The screens that handle it go live first, then the switch, on my yes.
+- **"Forgot password?" never says whether an email has an account.**
 - **Every database change** is made with the Supabase connector and saved as a file in supabase/migrations.
 - **Test payments** work on staging and the live site: Card, then "Success". Our own checks use the test account on staging. Paystack's test bank step ("Bank Authentication") can stall: that is Paystack's page, not this app.
 ## Environments
 
 The app lives in three places:
 - **Development:** this computer, at localhost:5173. Changes show here first.
-- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. **staging.brandbookdemo.site** shows the `stage-3` branch (also brand-book-git-stage-3-samirinyemi.vercel.app) until it moves to the stage 4 branch. Vercel asks you to sign in to see it.
+- **Staging:** a preview link Vercel builds for every branch pushed to GitHub. **staging.brandbookdemo.site** still shows the `stage-3` branch until it is moved to `stage-4` in Vercel's Domains settings. Stage 4's own preview link is brand-book-git-stage-4-samirinyemi.vercel.app. Vercel asks you to sign in to see it.
 - **Production:** the live link, **www.brandbookdemo.site** (brandbookdemo.site redirects there; also brand-book-nine.vercel.app), built from `main`.
 
-Both addresses are on the Vercel project, and the domain's DNS is run by Vercel (bought at Name.com, nameservers ns1 and ns2.vercel-dns.com). Stage 3 is done, so staging.brandbookdemo.site moves to the stage 4 branch in Vercel's Domains settings when that branch is made.
+Both addresses are on the Vercel project, and the domain's DNS is run by Vercel (bought at Name.com, nameservers ns1 and ns2.vercel-dns.com).
 
 Each place says where you are: a small "Development" label in the bottom-left corner on this computer, "Staging" on a preview link, and nothing in production. It reads VITE_VERCEL_ENV, which Vercel sets on every build (src/lib/environment.ts).
 
 Rules:
 - New work is checked on its branch's preview link before it goes into `main`.
 - Test accounts never touch real people's data: test on their own logins and test clients, never on a real designer's account or clients.
-- Secret keys go only in Vercel's settings, never in the code or in GitHub.
+- Secret keys go only in Vercel's settings, never in the code or in GitHub. One exception: the Resend key goes only in Supabase's email settings, because Supabase sends the emails.
 - .env.example lists the name of every key and where it goes, with no values, and stays in git. A new key gets its name there before it is used.
 - Never set VITE_VERCEL_ENV by hand: Vercel sets it, and a build without it shows no label.
 - **The secret keys:** PAYSTACK_SECRET_KEY and SUPABASE_SECRET_KEY, in Vercel for Preview and Production. They are never in .env.local, the code or GitHub.
-- **After adding or changing a key in Vercel, redeploy** the deployment that needs it: the newest one of that branch (stage-3 for staging, main for production). A build only has the keys that were there when it was made.
+- **After adding or changing a key in Vercel, redeploy** the deployment that needs it: the newest one of that branch (stage-4 for staging, main for production). A build only has the keys that were there when it was made.
 
 ## Payments
 
