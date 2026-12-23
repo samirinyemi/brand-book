@@ -1,5 +1,7 @@
 # Brand Book: The website's look
 
+> **Not in use.** This was the first version of the landing page. On 23 December the second version was picked instead: docs/08-website-second-version.md decides the look now. This file is kept as a record. The first version's code is in git, at commit 9369bcb.
+
 This is the look of the landing page, the page a visitor sees before signing in. It is not the app's own screens (docs/06-design-system.md) or the brand book pages (the templates).
 
 **The look in one line:** a white page, big dark words, thin lines, and lime only where we want a click.

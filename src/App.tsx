@@ -2,16 +2,19 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 import { loadClient, storeClient, type Client } from './lib/client';
 import { cloudStore, type CloudStore } from './lib/cloud';
+import { LOG_IN_HREF, START_HREF } from './lib/links';
 import { rememberReturn, startPayment, takeReturn, takeReturnReference, verifyPayment } from './lib/payments';
 import { FREE, loadPlan, type PlanInfo } from './lib/plan';
 import { supabase } from './lib/supabase';
 import { AuthScreen } from './screens/Auth';
-import { Landing, LOG_IN_HREF, START_HREF } from './screens/Landing';
 import { BrandBookScreen, type SaveState } from './screens/BrandBook';
 import { ChooseTemplateScreen } from './screens/ChooseTemplate';
 import { ClientsScreen, type ClientsState } from './screens/Clients';
 import { NewClientScreen } from './screens/NewClient';
 import { ProScreen, type PayStatus, type ProReason } from './screens/Pro';
+
+// The website, with its motion code, loads only for visitors who aren't signed in.
+const Landing = lazy(() => import('./screens/Landing').then((m) => ({ default: m.Landing })));
 
 // /preview: a made-up client with no sign-in, for checking templates. Only in `npm run dev`;
 // the build drops it, so the live app has no such page.
@@ -78,7 +81,7 @@ function Account({ db }: { db: SupabaseClient }) {
     if (hash === START_HREF || hash === LOG_IN_HREF) {
       return <AuthScreen key={hash} db={db} start={hash === START_HREF ? 'sign-up' : 'log-in'} />;
     }
-    return <Landing />;
+    return <Suspense fallback={<div className="app-state" role="status">Opening Brand Book…</div>}><Landing /></Suspense>;
   }
   return <SignedIn key={session.user.id} db={db} user={session.user} />;
 }

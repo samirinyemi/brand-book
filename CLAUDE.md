@@ -16,7 +16,7 @@
 
 ## What the app has now
 
-- **On `stage-4`, not live yet:** the new landing page for visitors who aren't signed in (src/screens/Landing.tsx, src/styles/landing.css). It reads like a brand book: the promise, an open book the visitor can turn, five chapters, how it works and the price. Every page is drawn by the templates for a made-up client (src/lib/samples.ts). "Start free" is #/start and "Log in" is #/log-in.
+- **On `stage-4`, not live yet:** the new landing page for visitors who aren't signed in (src/screens/Landing.tsx, src/website/, src/styles/landing.css). Pick one of three made-up clients' logos (src/lib/samples.ts) and the book, the background, the buttons and the lines change to that client. Scrolling turns the pages of a real 11-page brand book, and visitors can try colours, fonts, templates and extra pages. Its code, with GSAP and Lenis for the motion, loads only for visitors who aren't signed in. "Start free" is #/start and "Log in" is #/log-in (src/lib/links.ts).
 - **Sign-in and data are in Supabase:** sign up and log in with an email and a password, with no email to confirm. Each designer's clients are saved to their account, and each person sees only their own (row level security). The client from stage 1, kept in a browser, moves into the first account that signs in there.
 - **Clients:** every saved client with its logo and name, "New client", and a Free or Pro badge that opens Pro.
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
@@ -67,7 +67,7 @@
 - **A payment that can't be confirmed yet** shows "Check again", never "Pay", so nobody pays twice.
 - **Tests go in tests/, never in api/.** `npm test` must pass before stage work goes into `main`.
 - **Don't touch the live app in stage 4:** nothing goes into `main`, and no setting the live app uses changes, until I say so.
-- **The landing page's look** follows docs/07-website.md, made from the pictures in "Image references./landing": light, calm, big dark words, thin lines, one bright colour. Borrow the feel, never copy a brand. The app's own screens keep docs/06-design-system.md.
+- **The landing page's look** follows docs/08-website-second-version.md. Borrow the feel of the websites I like, never copy a brand. The app's own screens keep docs/06-design-system.md.
 - **Brand book pages on the landing page are real,** drawn by the templates, never pictures or made-up screenshots.
 - **Emails:** Supabase makes the links, Resend sends them, from an address at brandbookdemo.site.
 - **"Confirm email" goes on last:** staging and the live app share one Supabase project, so turning it on early stops new people signing up on the live app. The screens that handle it go live first, then the switch, on my yes.
@@ -125,4 +125,5 @@ Rules:
 - docs/04-flows-and-screens.md and docs/04-screen-map.svg: flows, screens, states and words
 - docs/05-build-plan.md: the four stages and their checks
 - docs/06-design-system.md: the app's own colours, fonts, sizes, spacing, corners, buttons and the brand book screen's layout
-- docs/07-website.md: the landing page's look, what moves and why, and the page's order
+- docs/07-website.md: the first version of the landing page, not in use, kept as a record
+- docs/08-website-second-version.md: the landing page's look, what moves and why, and the page's order

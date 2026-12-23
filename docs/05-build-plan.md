@@ -53,7 +53,7 @@ The last part of the plan. All of it is built on the `stage-4` branch, which sta
 
 The look comes from pictures of websites I like, put in "Image references./landing" (kept out of git).
 
-1. Write a short look for the landing page from the pictures: colours, fonts, type sizes, spacing and layout, with one reason for each. Borrow the feel, never copy a brand. It is in docs/07-website.md. Stop for my yes.
+1. Write a short look for the landing page from the pictures: colours, fonts, type sizes, spacing and layout, with one reason for each. Borrow the feel, never copy a brand. The version picked is in docs/08-website-second-version.md. Stop for my yes.
 2. Build it. Keep what is true now: the promise, "Start free", "Log in", real pages drawn by the templates, and Pro at ₦15,000, paid once, for one year.
 
 The app's own screens keep their look (docs/06-design-system.md).
