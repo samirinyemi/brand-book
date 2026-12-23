@@ -1,12 +1,12 @@
 /*
  * Home, for a visitor who isn't signed in (docs/07-website.md). The page reads
- * like a book: a contents list and an open spread first, then one chapter for
- * each part of a real brand book, then how it works and the price.
+ * like a book: the promise and an open spread first, then one chapter for each
+ * part of a real brand book, then how it works and the price.
  * Every brand book page here is drawn live by the real templates, for made-up
  * clients (src/lib/samples.ts): never a picture. "Start free" opens Sign up,
  * "Log in" opens Log in.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { BookPage, fitLogo, LogoMark, PageFrame } from '../components/book';
 import type { Client } from '../lib/client';
@@ -92,7 +92,7 @@ function OpenBook() {
       </div>
       <div className="ld-turn">
         <span className="ld-turn-label" aria-live="polite">
-          {at === 0 ? 'The logo, and the cover it became' : `Pages ${first}–${first + SPREADS[at - 1].length - 1} of ${TOTAL}`}
+          {at === 0 ? 'A made-up client’s logo, and the cover it became' : `Pages ${first}–${first + SPREADS[at - 1].length - 1} of ${TOTAL}`}
         </span>
         <button type="button" className="ld-word" aria-disabled={at === 0} onClick={() => { if (at > 0) turn(at - 1); }}>Back</button>
         <button type="button" className="ld-word" onClick={() => turn(last ? 0 : at + 1)}>{last ? 'Start again' : 'Turn the page'}</button>
@@ -133,12 +133,6 @@ function pageRange(pages: string[]): string {
   return `${Math.min(...n)}–${Math.max(...n)}`;
 }
 
-const CONTENTS = [
-  ...CHAPTERS.map((c) => ({ id: c.id, name: c.name, pages: pageRange(c.pages) })),
-  { id: 'how-it-works', name: 'How it works', pages: '' },
-  { id: 'price', name: 'What it costs', pages: '' },
-];
-
 const STEPS = [
   { title: 'Add the client', text: 'Type the business name and drop in the SVG logo.' },
   { title: 'Pick a template', text: 'See your client in all three. Change any colour or font.' },
@@ -171,12 +165,6 @@ function Part({ id, name, pages, title, text, big, children, ask }: {
 }
 
 export function Landing() {
-  // Home draws after the account is checked, so a link to a chapter has to be followed by hand.
-  useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (CONTENTS.some((c) => c.id === id)) document.getElementById(id)?.scrollIntoView();
-  }, []);
-
   return (
     <div className="ld">
       <header className="ld-bar">
@@ -192,17 +180,9 @@ export function Landing() {
       <main className="ld-wrap">
         <section className="ld-hero" aria-labelledby="ld-title">
           <div className="ld-hero-words">
-            <h1 id="ld-title" className="ld-h1">Your client’s<br />brand book,<br />done in minutes.</h1>
+            <h1 id="ld-title" className="ld-h1">Your client’s brand book,<br />done in minutes.</h1>
             <StartFree />
           </div>
-          <nav className="ld-contents" aria-label="Contents">
-            <p>Every page below was made by Brand Book, for a client we made up.</p>
-            <ul>
-              {CONTENTS.map((c) => (
-                <li key={c.id}><a href={`#${c.id}`}>{c.name}{c.pages && <> <span className="ld-code"><span className="sr-only">pages </span>{c.pages}</span></>}</a></li>
-              ))}
-            </ul>
-          </nav>
           <OpenBook />
         </section>
 

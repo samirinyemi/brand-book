@@ -51,18 +51,12 @@
 .ld-mark { font-size: 19px; letter-spacing: -0.02em; }
 .ld-bar-actions { display: flex; align-items: center; gap: 20px; }
 
-/* The first screen: the promise, the contents, and the open book. */
-.ld-hero { padding-top: clamp(32px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 24px; }
-.ld-hero-words { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
-.ld-contents p { padding-bottom: 14px; border-bottom: 1px solid var(--ink); color: var(--ink-muted); }
-.ld-contents a {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 46px;
-  border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 500; text-decoration: none;
-}
-.ld-contents a:hover { border-bottom-color: var(--ink); }
+/* The first screen: the promise, and the open book. */
+.ld-hero { padding-top: clamp(32px, 5vw, 72px); }
+.ld-hero-words { display: flex; flex-direction: column; gap: clamp(28px, 3.4vw, 48px); }
 
 .ld-page { min-width: 0; background: var(--site-page); box-shadow: 0 0 0 1px var(--line); }
-.ld-book { grid-column: 1 / -1; margin-top: clamp(40px, 4.5vw, 64px); }
+.ld-book { margin-top: clamp(40px, 4.5vw, 64px); }
 .ld-stage { background: var(--site-stage); padding: clamp(12px, 2.3vw, 32px); }
 .ld-spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: clip; overflow-clip-margin: 1px; }
 .ld-logo-page { position: relative; z-index: 1; }
@@ -104,19 +98,14 @@
 .ld-foot { margin-top: clamp(80px, 9vw, 128px); border-top: 1px solid var(--line); }
 .ld-foot .ld-wrap { min-height: 72px; padding-block: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; font-size: 15px; color: var(--ink-muted); }
 
-/* Portrait tablet: the contents go under the promise, in two columns. */
+/* Portrait tablet: each part's name goes above its words. */
 @media (max-width: 899px) {
-  .ld-hero { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
-  .ld-contents ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
-  .ld-book { margin-top: 0; }
   .ld-part-head { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Phone: one column, same order. */
 @media (max-width: 639px) {
   .ld-wrap { width: calc(100% - 32px); }
-  .ld-hero { row-gap: 40px; }
-  .ld-contents ul { grid-template-columns: minmax(0, 1fr); }
   .ld-spread, .ld-pages, .ld .ld-three, .ld-plan { grid-template-columns: minmax(0, 1fr); }
   .ld-pages, .ld .ld-three { margin-top: 32px; }
   .ld-pages-spread { gap: 1px; }

@@ -58,7 +58,7 @@ The same fonts as the app, already bundled, so going from the website to the app
 | Code | Geist Mono 500 | 13 / 18 | same | same | same | Colour codes, page numbers, file names |
 
 **Rules**
-- The headline is on three lines at every size: "Your client's", "brand book,", "done in minutes." The contents list sits beside it on a laptop.
+- The headline is on two lines on a laptop and tablet: "Your client's brand book," then "done in minutes." At 96 px the longer line is 1,057 px wide, so it fits a 1280 screen. On a phone it takes three lines.
 - On phones narrower than 375 px, the headline shrinks with the screen, so no word is cut.
 - Prices are in Inter, because Geist has no ₦ sign.
 - Each part has its name and page numbers in plain words on the left, like a book's margin. No small capital labels. Geist Mono is only for facts.
@@ -81,7 +81,6 @@ The same fonts as the app, already bundled, so going from the website to the app
 | Big "Start free" | Lime pill, dark words, 56 tall, Inter 500 at 17, arrow icon | Top and end |
 | Small "Start free" | Dark pill, white words, 40 tall | The bar, always in reach |
 | "Log in" | Plain dark words, 44 to tap | The bar, the end, the footer |
-| Contents list | Plain words on a thin line, 46 tall, with page numbers. The line turns dark under the pointer. | First screen |
 | "Back", "Turn the page" | Plain words, 44 to tap. "Back" is grey on the first page. | Under the open book |
 
 - Under the pointer: lime turns `--accent-hover`, dark turns `#2A2A2E`, plain words get a line under them.
@@ -103,8 +102,8 @@ Three things move. Everything else stays still.
 ## 7. The page
 
 1. **Bar.** "Brand Book" on the left, "Log in" and the small "Start free" on the right. White, with a pale line under it. It stays at the top.
-2. **The promise.** The headline, the lime "Start free" and "Free for your first client. No card." on the left. The contents on the right: five chapters with their page numbers, then "How it works" and "What it costs". Each one goes to its part of the page.
-3. **The open book.** Under them, on the stage: the logo as uploaded, and the cover it became. "Turn the page" goes through all 11 pages, two at a time.
+2. **The promise.** The headline, then the lime "Start free" and "Free for your first client. No card." Nothing beside it: a contents list was tried and taken out, so the headline has the whole width.
+3. **The open book.** Under them, on the stage: the logo as uploaded, and the cover it became. The line under it says the client is made up. "Turn the page" goes through all 11 pages, two at a time.
 4. **Five chapters.** The logo (2–3), the rules (4–5), the colours (6–7), the type (8–9) and in use (10–11). Each has one big line, one sentence and its two real pages. Some sit side by side as a spread, and some have one page large and the other small, so the page has a rhythm.
 5. **How it works.** Three numbered steps, then the same client's cover in Studio, Index and Marquee. This answers "it will look like a template".
 6. **What it costs.** ₦0 and ₦15,000, large, in two rows with thin lines. "Paid once, for one year. It doesn't renew by itself."
