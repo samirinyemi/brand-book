@@ -65,12 +65,12 @@ The app's own screens keep their look (docs/06-design-system.md).
 
 ### 2. Real emails
 
-Supabase makes the links and Resend sends the emails, from an address at brandbookdemo.site.
+Supabase makes the links and Brevo sends the emails. They should come from an address at brandbookdemo.site once that domain is set up in Brevo; for now they come from another domain.
 
 1. **A forgotten password:** "Forgot password?" asks for an email and sends a link. The link opens "Choose a new password", and then Clients.
 2. **Checking a new person's email:** after Sign up, "Check your email" shows the address, with "Send it again". The link in the email opens Clients.
 
-**Going live, in this order:** staging and the live app share one Supabase project, so its "Confirm email" switch changes both at once. If it goes on before the live app has the new screens, nobody new can sign up there. So the new screens work with the switch on or off. First they go live, then the switch goes on, then I sign up on the live link with a new email to check it.
+**Going live, in this order:** staging and the live app share one Supabase project, so its "Confirm email" switch changes both at once. If it goes on before the live app has the new screens, nobody new can sign up there. So the new screens work with the switch on or off. First they go live, then the switch goes on, then I sign up on the live link with a new email to check it. (The switch went on early, on 23 December, so stage 4 should go live soon after its checks.)
 
 **Done when:**
 - Given a forgotten password, When I ask for a link, Then the email arrives, and I can choose a new password and log in with it.

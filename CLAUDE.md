@@ -38,7 +38,7 @@
 
 - React, Vite and TypeScript, live on Vercel.
 - Laptop first: design for a laptop screen, and it must still open on a phone.
-- Supabase for data and sign-in: email and password, with "Confirm email" off, and no emails sent, until the second part of stage 4 is live.
+- Supabase for data and sign-in: email and password, with "Confirm email" on since 23 December.
 - Payments are started and checked on the server, never trusted from the browser.
 - Secret keys go only into Vercel's settings, never into the code.
 - **Templates:** each template is a design system (colour, font and spacing tokens) plus a list of pages, in one file. Every page and ready-made layout reads the tokens, never fixed values. A layout added to a template takes on its look, and a page added later takes its place and page number from the list.
@@ -70,8 +70,8 @@
 - **Don't touch the live app in stage 4:** nothing goes into `main`, and no setting the live app uses changes, until I say so.
 - **The landing page's look** follows docs/08-website-second-version.md. Borrow the feel of the websites I like, never copy a brand. The app's own screens keep docs/06-design-system.md.
 - **Brand book pages on the landing page are real,** drawn by the templates, never pictures or made-up screenshots.
-- **Emails:** Supabase makes the links, Resend sends them, from an address at brandbookdemo.site.
-- **"Confirm email" goes on last:** staging and the live app share one Supabase project, so turning it on early stops new people signing up on the live app. The screens that handle it go live first, then the switch, on my yes.
+- **Emails:** Supabase makes the links, Brevo sends them. For now they come from an address at another domain of mine that is already set up in Brevo. Before they can come from brandbookdemo.site, that domain must be added in Brevo and its records put in Vercel. Brevo's log (Transactional, Email, Logs) shows whether an email was delivered.
+- **"Confirm email" is one switch for staging and the live app,** because they share one Supabase project. It went on, on 23 December, before stage 4 was live, so until then a new person on the live app sees "This account can't open yet" and isn't told to check their email.
 - **No screen ever says whether an email has an account,** not Sign up, "Forgot password?" or "Check your email". When Supabase answers differently for an email that has one, show the same words.
 - **Each link in an email goes back to the site it came from.** That site's address must be on Supabase's list (Authentication, URL Configuration, Redirect URLs). List exact addresses, never a wildcard that another site's name could match.
 - **"Choose a new password" comes first** after a password link, even after a refresh, until a password is saved.
@@ -91,7 +91,7 @@ Each place says where you are: a small "Development" label in the bottom-left co
 Rules:
 - New work is checked on its branch's preview link before it goes into `main`.
 - Test accounts never touch real people's data: test on their own logins and test clients, never on a real designer's account or clients.
-- Secret keys go only in Vercel's settings, never in the code or in GitHub. One exception: the Resend key goes only in Supabase's email settings, because Supabase sends the emails.
+- Secret keys go only in Vercel's settings, never in the code or in GitHub. One exception: the Brevo SMTP key goes only in Supabase's email settings, because Supabase sends the emails.
 - .env.example lists the name of every key and where it goes, with no values, and stays in git. A new key gets its name there before it is used.
 - Never set VITE_VERCEL_ENV by hand: Vercel sets it, and a build without it shows no label.
 - **The secret keys:** PAYSTACK_SECRET_KEY and SUPABASE_SECRET_KEY, in Vercel for Preview and Production. They are never in .env.local, the code or GitHub.
