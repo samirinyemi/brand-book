@@ -10,14 +10,14 @@
 
 **When it works:** a stranger opens the live link with a real logo and, without help, downloads a brand book they would send a client, in under 15 minutes.
 
-**Stage we are on:** stage 4, the last part of the plan. Stages 1, 2 and 3 are done and live (16, 18 and 21 December). Stage 4 is only two things, one at a time, on the `stage-4` branch: (1) a new look for the landing page, from pictures of websites I like; (2) real emails, for a forgotten password and to check a new person's email. Stop after each so I can check it. Counting visits, the stranger test and the five-freelancer test wait until I ask. The plan is in docs/05-build-plan.md.
+**Stage we are on:** the plan is finished. All four stages are done and live (16, 18, 21 and 24 December). Stage 4 was the new landing page and real emails. Counting visits, the stranger test and the five-freelancer test wait until I ask. The plan is in docs/05-build-plan.md.
 
 **Where it lives:** the code is at github.com/samirinyemi/brand-book (public), and the app is live at www.brandbookdemo.site (also brand-book-nine.vercel.app). Every push to `main` deploys to Vercel on its own.
 
 ## What the app has now
 
-- **On `stage-4`, not live yet:** real emails. "Forgot password?" sends a link that opens "Choose a new password"; after Sign up, "Check your email" has "Send it again"; an old or used link says so and offers a new one (src/screens/Email.tsx, src/lib/auth-links.ts).
-- **On `stage-4`, not live yet:** the new landing page for visitors who aren't signed in (src/screens/Landing.tsx, src/website/, src/styles/landing.css). Pick one of three made-up clients' logos (src/lib/samples.ts) and the book, the background, the buttons and the lines change to that client. Scrolling turns the pages of a real 11-page brand book, and visitors can try colours, fonts, templates and extra pages. Its code, with GSAP and Lenis for the motion, loads only for visitors who aren't signed in. "Start free" is #/start and "Log in" is #/log-in (src/lib/links.ts).
+- **Real emails:** "Forgot password?" sends a link that opens "Choose a new password"; after Sign up, "Check your email" has "Send it again"; an old or used link says so and offers a new one (src/screens/Email.tsx, src/lib/auth-links.ts).
+- **The landing page** for visitors who aren't signed in (src/screens/Landing.tsx, src/website/, src/styles/landing.css). Pick one of three made-up clients' logos (src/lib/samples.ts) and the book, the background, the buttons and the lines change to that client. Scrolling turns the pages of a real 11-page brand book, and visitors can try colours, fonts, templates and extra pages. Its code, with GSAP and Lenis for the motion, loads only for visitors who aren't signed in. "Start free" is #/start and "Log in" is #/log-in (src/lib/links.ts).
 - **Sign-in and data are in Supabase:** sign up and log in with an email and a password. Each designer's clients are saved to their account, and each person sees only their own (row level security). The client from stage 1, kept in a browser, moves into the first account that signs in there.
 - **Clients:** every saved client with its logo and name, "New client", and a Free or Pro badge that opens Pro.
 - **New client:** a business name and an SVG logo. Any other file is turned away with a plain message. Empty space around the logo is trimmed.
@@ -52,7 +52,7 @@
 - **Light logos:** a logo that is mostly white is shown on a dark background wherever it would vanish on a light one.
 - **Public repository:** the "Image references." folder holds other designers' work. It stays out of git and is never pushed.
 - **The app's own look** follows docs/06-design-system.md: its colours, fonts, type sizes, spacing, corners, buttons and the brand book screen's layout. It is not the look of the brand book pages, which come from the templates.
-- **This app is the one at localhost:5173,** built from this folder on `main`. The brand-book-os folder (brand-os branch, port 5174) is a separate project: never build this app's work there.
+- **This app is the one at localhost:5173,** built from this folder. The brand-book-os folder (brand-os branch, port 5174) is a separate project: never build this app's work there.
 - **Each designer sees only their own clients:** every table has row level security, and the tables and rules are made with the Supabase connector.
 - **Keep a designer's existing work:** a client saved in the browser before sign-up moves into their account and is never lost.
 - **One test login:** tester@example.com, with its password in .env.test.local, which stays out of git. Test on [::1]:5173 so a browser's real client never moves into the test account, and delete other test accounts when done.
@@ -67,11 +67,11 @@
 - **Cancelling on Paystack's page** comes back as "Payment didn't go through. You weren't charged.", never as "not confirmed".
 - **A payment that can't be confirmed yet** shows "Check again", never "Pay", so nobody pays twice.
 - **Tests go in tests/, never in api/.** `npm test` must pass before stage work goes into `main`.
-- **Don't touch the live app in stage 4:** nothing goes into `main`, and no setting the live app uses changes, until I say so.
+- **Don't touch the live app without my yes:** nothing goes into `main`, and no setting the live app uses changes, until I say so. Staging and the live app share one Supabase project, so a change there reaches both.
 - **The landing page's look** follows docs/08-website-second-version.md. Borrow the feel of the websites I like, never copy a brand. The app's own screens keep docs/06-design-system.md.
 - **Brand book pages on the landing page are real,** drawn by the templates, never pictures or made-up screenshots.
 - **Emails:** Supabase makes the links, Brevo sends them. For now they come from an address at another domain of mine that is already set up in Brevo. Before they can come from brandbookdemo.site, that domain must be added in Brevo and its records put in Vercel. Brevo's log (Transactional, Email, Logs) shows whether an email was delivered.
-- **"Confirm email" is one switch for staging and the live app,** because they share one Supabase project. It went on, on 23 December, before stage 4 was live, so until then a new person on the live app sees "This account can't open yet" and isn't told to check their email.
+- **"Confirm email" is one switch for staging and the live app,** because they share one Supabase project. It is on, and the screens work with it on or off.
 - **No screen ever says whether an email has an account,** not Sign up, "Forgot password?" or "Check your email". When Supabase answers differently for an email that has one, show the same words.
 - **Each link in an email goes back to the site it came from.** That site's address must be on Supabase's list (Authentication, URL Configuration, Redirect URLs). List exact addresses, never a wildcard that another site's name could match.
 - **"Choose a new password" comes first** after a password link, even after a refresh, until a password is saved.
